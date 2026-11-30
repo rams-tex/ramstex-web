@@ -465,7 +465,7 @@ const addD=n=>new Date(today.getTime()+n*DAY).toISOString().slice(0,10);
 const COLS=[["pedir","Pedir ropa","Falta pedir la ropa al proveedor"],["comprado","Comprado","Pedida, esperando que llegue"],["recibido","Recibido","En el taller, lista para marcar"],["fuera","En producción","Serigrafía o bordado de fuera"],["marcado","Marcado","Estampada, lista para entregar"],["entregado","Entregado","Falta hacer la factura"],["facturado","Entregado y facturado","Terminado · aquí salen los 10 últimos"]];
 const TAGS={dtf:["DTF pedido","t-dtf"],fac:["Factura hecha","t-fac"],urg:["Urgente","t-urg"],lis:["Lista para facturar","t-lis"]};
 const Q=[10,25,50,100,250];
-const SZ=["XS","S","M","L","XL","XXL","3XL"];
+const SZ=["XS","S","M","L","XL","XXL","3XL"],SZ4=["XS","S","M","L","XL","XXL","3XL","4XL"];
 /* tallas de cada prenda: las de la web; si no hay, las de siempre. Las que ya tienen unidades nunca se pierden */
 const zs=l=>{const b=l.z||(PR[l.pr]&&PR[l.pr].z)||SZ;const extra=Object.keys(l.qs||{}).filter(k=>!b.includes(k));return extra.length?b.concat(extra):b;};
 const zsAll=ls=>{const u=[];ls.forEach(l=>zs(l).forEach(z=>{if(!u.includes(z))u.push(z);}));return u.every(z=>SZ.includes(z))?SZ:u.filter(z=>ls.some(l=>+l.qs[z]>0));};
@@ -699,7 +699,7 @@ function updArch(){const n=S.orders.filter(o=>o.arch).length,b=$("f-arch"); b.hi
 $("board").addEventListener("keydown",e=>{const c=e.target.closest(".card");if(c&&e.key==="Enter")openPanel(+c.dataset.id);});
 
 function renderCompras(){
-  const g={};S.orders.filter(o=>o.st==="pedir"&&!o.arch).forEach(o=>o.ln.forEach(l=>{const p=P(l);const k=l.pr+"|"+l.co;(g[p.s]=g[p.s]||{})[k]=g[p.s][k]||{pr:l.pr,co:l.co,l,qs:{},os:new Set()};Object.entries(l.qs).forEach(([z,n])=>{g[p.s][k].qs[z]=(g[p.s][k].qs[z]||0)+n;});g[p.s][k].os.add(o.id);}));
+  const g={};S.orders.filter(o=>o.st==="pedir"&&!o.arch).forEach(o=>o.ln.forEach(l=>{const p={...P(l)};if(!p.s||p.s==="—")p.s="Sin proveedor";const k=(l.pr||l.pn)+"|"+l.co;(g[p.s]=g[p.s]||{})[k]=g[p.s][k]||{pr:l.pr,co:l.co,l,qs:{},os:new Set()};Object.entries(l.qs).forEach(([z,n])=>{g[p.s][k].qs[z]=(g[p.s][k].qs[z]||0)+n;});g[p.s][k].os.add(o.id);}));
   const sinL=S.orders.filter(o=>o.st==="pedir"&&!o.ln.length&&!o.arch);
   const sups=Object.keys(g);
   $("compras").innerHTML=sups.length?sups.map(s=>{const it=Object.values(g[s]),ids=[...new Set(it.flatMap(x=>[...x.os]))];
@@ -734,27 +734,30 @@ const catTxt=k=>PR[k]?k+" — "+PR[k].n+" ("+PR[k].s+")":"";
 function nRender(){
   $("n-lines").innerHTML=D.ln.map((l,i)=>{const p=PR[l.pr]||{c:l.co?[[l.co,l.hex||"#ccc"]]:[],n:l.pn||""};return `<div class="nl" data-i="${i}">
    <div class="nl-h"><span>Prenda ${i+1}</span>${D.ln.length>1?`<button type="button" data-rm="${i}">Quitar</button>`:""}</div>
-   <div class="field combo"><label for="nb-${i}">Prenda del catálogo</label><input id="nb-${i}" data-k="buscar" value="${esc(catTxt(l.pr)||(l.pn?(l.pr?l.pr+" — ":"")+l.pn:""))}" placeholder="${S.catOk?"Busca por nombre o referencia":"Cargando catálogo…"}" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="nbl-${i}"><ul class="cbl" id="nbl-${i}" role="listbox" hidden></ul></div>
-   <div class="row2"><label class="field">Color<select data-k="co" ${p.c.length?"":"disabled"}>${p.c.length?p.c.map(c=>`<option ${c[0]===l.co?"selected":""}>${esc(c[0])}</option>`).join(""):"<option>Elige primero la prenda</option>"}</select></label>
+   <div class="field combo"><label for="nb-${i}">Prenda (de la web o propia)</label><input id="nb-${i}" data-k="buscar" value="${esc(catTxt(l.pr)||(l.pn?(l.pr?l.pr+" — ":"")+l.pn+(l.custom?" (propia)":""):""))}" placeholder="${S.catOk?"Busca en la web o escribe una prenda nueva":"Cargando catálogo…"}" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="nbl-${i}"><ul class="cbl" id="nbl-${i}" role="listbox" hidden></ul></div>
+   ${l.custom?`<label class="field">Proveedor<input data-k="ps" value="${esc(l.ps||"")}" placeholder="Por ejemplo: partida de Juan, Gildan, Amazon…"></label>`:""}
+   <div class="row2">${l.custom?`<label class="field">Color<input data-k="cot" value="${esc(l.co||"")}" placeholder="Por ejemplo: negro"></label>`:`<label class="field">Color<select data-k="co" ${p.c.length?"":"disabled"}>${p.c.length?p.c.map(c=>`<option ${c[0]===l.co?"selected":""}>${esc(c[0])}</option>`).join(""):"<option>Elige primero la prenda</option>"}</select></label>`}
    <label class="field">Corte<select data-k="corte">${["Normal","Cropped","Infantil"].map(c=>`<option ${c===l.corte?"selected":""}>${c}</option>`).join("")}</select></label></div>
    <div class="field">Estampados<div class="radio">${[[1,"1 · delante"],[2,"2 · delante y detrás"],["o","Otros"]].map(([v,t])=>`<label><input type="radio" name="est${i}" data-k="est" value="${v}" ${String(l.est)===String(v)?"checked":""}>${t}</label>`).join("")}</div></div>
    ${l.est=="o"?`<label class="field">¿Dónde va el estampado?<input data-k="estTxt" value="${esc(l.estTxt)}" placeholder="Por ejemplo: nuca y manga izquierda"></label>`:""}
    <div class="field">Unidades por talla<div class="sizes">${zs(l).map(z=>`<label class="sz"><b>${esc(zLbl(z))}</b><input type="number" min="0" inputmode="numeric" data-k="qs" data-z="${esc(z)}" value="${l.qs[z]||""}" aria-label="Talla ${esc(z)}"></label>`).join("")}</div></div>
-   <div class="pu"><span class="note" data-k="info"></span><label>Precio/ud <input type="number" min="0" step="0.05" inputmode="decimal" data-k="pu" placeholder="tarifa"></label></div></div>`;}).join("");
+   <div class="pu"><span class="note" data-k="info"></span><label>Precio/ud <input type="number" min="0" step="0.05" inputmode="decimal" data-k="pu" value="${l.pu||""}" placeholder="${l.custom?"pon el precio":"tarifa"}"></label></div></div>`;}).join("");
   nCalc();
 }
 function nCalc(){
   const n=D.ln.reduce((a,l)=>a+uds(l),0); let tot=0;
   D.ln.forEach((l,i)=>{const u=unit(l,Math.max(n,10)),box=$("n-lines").querySelector(`[data-i="${i}"]`);tot+=u*uds(l);
-    if(box){box.querySelector('[data-k="info"]').textContent=uds(l)+" uds × "+eur(u)+(l.pu>0?" (precio a mano)":l.est=="o"?" (tarifa de 1 estampado, revísalo)":"");const pi=box.querySelector('[data-k="pu"]');if(document.activeElement!==pi)pi.placeholder=eur(unit({...l,pu:0},Math.max(n,10))).replace("\u00a0€","");}});
+    if(box){box.querySelector('[data-k="info"]').textContent=uds(l)+" uds × "+eur(u)+(l.pu>0?" (precio a mano)":l.custom?" · prenda propia: pon el precio por unidad":l.est=="o"?" (tarifa de 1 estampado, revísalo)":"");const pi=box.querySelector('[data-k="pu"]');if(document.activeElement!==pi&&!l.custom)pi.placeholder=eur(unit({...l,pu:0},Math.max(n,10))).replace("\u00a0€","");}});
   $("n-sum").textContent=n+" uds en "+D.ln.length+" prenda"+(D.ln.length>1?"s":"");
   $("n-tot").textContent=n?eur(tot):"—"; $("n-unit").textContent=n?"Tramo de "+Q[tier(n)]+" uds para todo el pedido (a partir de 10) · sin IVA":"Pon las unidades por talla";
-  $("n-ok").disabled=n<1||(!D.edit&&D.ln.some(l=>uds(l)>0&&!l.pr&&!(l.pu>0)));
+  $("n-ok").disabled=n<1||D.ln.some(l=>uds(l)>0&&!l.pr&&!l.pn);
 }
 $("n-lines").addEventListener("input",e=>{const t=e.target,box=t.closest(".nl");if(!box)return;const l=D.ln[+box.dataset.i],k=t.dataset.k;
   if(k==="qs"){if(+t.value>0)l.qs[t.dataset.z]=+t.value;else delete l.qs[t.dataset.z];nCalc();}
   else if(k==="pu"){l.pu=+t.value||0;nCalc();}
   else if(k==="estTxt"){l.estTxt=t.value;}
+  else if(k==="ps"){l.ps=t.value.trim();}
+  else if(k==="cot"){l.co=t.value.trim();}
   else if(k==="buscar"){prodList(t);}});
 $("n-lines").addEventListener("change",e=>{const t=e.target,box=t.closest(".nl");if(!box)return;const l=D.ln[+box.dataset.i],k=t.dataset.k;
   if(k==="co"||k==="corte"){l[k]=t.value;}
@@ -960,15 +963,19 @@ async function shrink(f){try{const bm=await createImageBitmap(f),m=1800,k=Math.m
 let catP=null,PRK=[],PRN={};
 function loadCat(){return catP||(catP=fetch("catalogo.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{PR={};j.items.forEach(([r,n,s,c,t,tb,z])=>{PR[r]={n,s,c,p1:t,p2:tb||null,z:z||null};});PRK=Object.keys(PR);PRK.forEach(k=>PRN[k]=norm(k+" "+PR[k].n+" "+PR[k].s));S.catOk=true;})
   .catch(e=>{console.error(e);catP=null;toast("No se ha podido cargar el catálogo. Prueba otra vez en un momento.");}));}
-function snapLine(l){const p=PR[l.pr];if(!p)return {...l};const hex=(p.c.find(c=>c[0]===l.co)||["","#ccc"])[1];return {...l,pn:p.n,ps:p.s,hex,p1:p.p1,p2:p.p2||p.p1,z:p.z||null};}
+function snapLine(l){const p=PR[l.pr];if(!p||l.custom)return {...l,z:l.z||(l.custom?SZ4:null)};const hex=(p.c.find(c=>c[0]===l.co)||["","#ccc"])[1];return {...l,pn:p.n,ps:p.s,hex,p1:p.p1,p2:p.p2||p.p1,z:p.z||null};}
 function prodList(inp){const ul=inp.parentElement.querySelector(".cbl");const q=norm(inp.value);
-  if(!q||!S.catOk){ul.hidden=true;inp.setAttribute("aria-expanded","false");return;}
+  if(!q){ul.hidden=true;inp.setAttribute("aria-expanded","false");return;}
   const toks=q.split(/\s+/).filter(Boolean),res=[];
-  for(const k of PRK){const kk=k.toLowerCase();let sc=-1;if(kk===q)sc=0;else if(kk.startsWith(q))sc=1;else if(toks.every(t=>PRN[k].includes(t)))sc=2;if(sc>=0){res.push([sc,k]);if(res.length>400)break;}}
-  res.sort((a,b)=>a[0]-b[0]||PR[a[1]].n.localeCompare(PR[b[1]].n,"es"));const top=res.slice(0,8).map(x=>x[1]);inp._items=top;inp._act=0;
-  ul.innerHTML=top.length?top.map((k,i)=>`<li role="option" data-pr="${esc(k)}" aria-selected="${i===0}"><b>${esc(k)}</b> ${esc(PR[k].n)}<small>${esc(PR[k].s)}</small></li>`).join(""):`<li class="none">Ninguna prenda con «${esc(inp.value)}»</li>`;
+  if(S.catOk)for(const k of PRK){const kk=k.toLowerCase();let sc=-1;if(kk===q)sc=0;else if(kk.startsWith(q))sc=1;else if(toks.every(t=>PRN[k].includes(t)))sc=2;if(sc>=0){res.push([sc,k]);if(res.length>400)break;}}
+  res.sort((a,b)=>a[0]-b[0]||PR[a[1]].n.localeCompare(PR[b[1]].n,"es"));const top=res.slice(0,7).map(x=>x[1]),txt=inp.value.trim();inp._items=top.concat([{nueva:txt}]);inp._act=0;
+  ul.innerHTML=top.map((k,i)=>`<li role="option" data-pr="${esc(k)}" aria-selected="${i===0}"><b>${esc(k)}</b> ${esc(PR[k].n)}<small>${esc(PR[k].s)}</small></li>`).join("")
+    +`<li role="option" class="new" data-nueva="1" aria-selected="${!top.length}">+ Crear prenda «${esc(txt)}» (no está en la web)</li>`;
   ul.hidden=false;inp.setAttribute("aria-expanded","true");}
-function prodPick(inp,ref){const i=+inp.closest(".nl").dataset.i,l=D.ln[i],p=PR[ref];if(!p)return;
+function prodPick(inp,ref){const i=+inp.closest(".nl").dataset.i,l=D.ln[i];
+  if(ref&&ref.nueva){if(!ref.nueva)return;l.pr="";l.custom=1;l.pn=ref.nueva;l.z=SZ4.slice();["hex","p1","p2"].forEach(k=>delete l[k]);if(!l.ps)l.ps="";l.co="";nRender();
+    const b=$("n-lines").querySelector(`[data-i="${i}"] [data-k="ps"]`);if(b&&finePointer.matches)b.focus();return;}
+  const p=PR[ref];if(!p)return;delete l.custom;
   l.pr=ref;l.co=p.c[0]?p.c[0][0]:"";["pn","ps","hex","p1","p2","z"].forEach(k=>delete l[k]);const z=p.z||SZ;Object.keys(l.qs).forEach(k=>{if(!z.includes(k))delete l.qs[k];});nRender();
   if(finePointer.matches){const z=$("n-lines").querySelector(`[data-i="${i}"] [data-k="qs"]`);if(z)z.focus();}}
 $("n-lines").addEventListener("keydown",e=>{const t=e.target;if(t.dataset.k!=="buscar")return;const ul=t.parentElement.querySelector(".cbl");const it=t._items||[];
@@ -977,7 +984,7 @@ $("n-lines").addEventListener("keydown",e=>{const t=e.target;if(t.dataset.k!=="b
   else if(e.key==="Enter"){e.preventDefault();prodPick(t,it[t._act||0]);}
   else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();ul.hidden=true;}});
 $("n-lines").addEventListener("pointerdown",e=>{if(e.target.closest(".cbl"))e.preventDefault();});
-$("n-lines").addEventListener("click",e=>{const li=e.target.closest("li[data-pr]");if(li){prodPick(li.closest(".combo").querySelector("input"),li.dataset.pr);}});
+$("n-lines").addEventListener("click",e=>{const li=e.target.closest("li[data-pr],li[data-nueva]");if(li){const inp=li.closest(".combo").querySelector("input");prodPick(inp,li.dataset.nueva?{nueva:inp.value.trim()}:li.dataset.pr);}});
 $("n-lines").addEventListener("focusout",e=>{const t=e.target;if(t.dataset&&t.dataset.k==="buscar")setTimeout(()=>{if(document.activeElement!==t){const ul=t.parentElement&&t.parentElement.querySelector(".cbl");if(ul)ul.hidden=true;}},150);});
 
 /* ================= Importar contactos de Holded (Excel exportado) ================= */
