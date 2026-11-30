@@ -2,10 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ramstex · Gestión</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#a8322f">
+<meta name="theme-color" content="#6e1513">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ramstex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,11 +27,12 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{background:#6e1513;overflow-x:hidden}
 body{margin:0;background:var(--page) var(--grad) fixed;min-height:100dvh;color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(2vw,16px);color:var(--on)}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(2vw,16px);padding-top:max(12px,env(safe-area-inset-top));color:var(--on)}
 .logo{display:flex;align-items:center;gap:10px;color:var(--on)}
 .logo img{display:block;height:22px;width:auto}
 .logo span{color:var(--onm);font-weight:500;font-size:15px}
@@ -296,7 +298,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 @media (max-width:700px){nav button{padding:8px 10px}.col p.hint{display:none}.board{padding-bottom:10px}.sample{display:none}header{gap:6px 12px;padding-block:8px}.logo span{display:none}nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:22px}.bar h1{display:none}.search{flex:1;width:auto}.chips{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.chip{flex:none}.col{flex-basis:84vw}.me span{display:none}.row2,.toggles{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:700px){
-  header{padding:8px 14px;gap:8px;flex-wrap:nowrap}
+  header{padding:max(8px,env(safe-area-inset-top)) 14px 8px;gap:8px;flex-wrap:nowrap}
   .logo img{height:18px}
   .hamb{display:inline-grid;place-items:center;padding:6px 10px}
   nav{position:fixed;top:56px;right:12px;z-index:45;width:auto;min-width:200px;flex-direction:column;align-items:stretch;gap:2px;background:var(--bg);border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.3);display:none;order:0}
@@ -501,10 +503,22 @@ function renderBoard(){
   $("board").innerHTML=COLS.map(([k,n,h])=>{const os=S.orders.filter(o=>o.st===k&&visible(o)).sort((a,b)=>(a.ord||0)-(b.ord||0));const u=os.reduce((a,o)=>a+oUds(o),0);
     return `<section class="col" aria-label="${n}"><h2>${n}<small>${os.length}${u?" · "+u+" uds":""}</small></h2><p class="hint">${h}</p><div class="list" data-st="${k}">${os.map(cardHTML).join("")||'<div class="empty">Arrastra aquí un pedido</div>'}</div>${S.f.arch?"":`<div class="addc">${S.add===k?addForm(k):`<button class="addb" data-add="${k}"><span aria-hidden="true" style="font-size:18px;line-height:1">+</span> Añadir pedido</button>`}</div>`}</section>`;}).join("")+`<datalist id="cli-dl">${CLI.map(c=>`<option value="${esc(c.n)}">`).join("")}</datalist>`;
   if(S.add&&$("a-cli")){combo($("a-cli"),$("a-cl"),c=>{if(c&&document.activeElement===$("a-cli"))$("a-t").focus();});enterNext(document.querySelector(".addf"),()=>finePointer.matches);if(document.activeElement?.id!=="q")$("a-cli").focus({preventScroll:true});}
-  if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:200,delayOnTouchOnly:true,touchStartThreshold:6,filter:".empty,.qb",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:true,scrollSensitivity:90,scrollSpeed:18,bubbleScroll:true,
-    onStart:()=>document.body.classList.add("arrastrando"),onEnd:e=>{document.body.classList.remove("arrastrando");const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
+  if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:200,delayOnTouchOnly:true,touchStartThreshold:6,filter:".empty,.qb",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:false,
+    onStart:e=>{document.body.classList.add("arrastrando");dragStart(e);},onEnd:e=>{document.body.classList.remove("arrastrando");DRAG=null;const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
   renderKpis(); if(typeof fillImgs==="function")fillImgs($("board")); paintDots();
 }
+/* desplazamiento propio mientras se arrastra: solo el tablero (a los lados) y la columna (arriba y abajo), nunca la página */
+let DRAG=null;
+function dragStart(e){const oe=e.originalEvent||{},t=oe.touches&&oe.touches[0]||oe;DRAG={x:t.clientX??-1,y:t.clientY??-1};requestAnimationFrame(dragLoop);}
+function dragLoop(){if(!DRAG)return;const {x,y}=DRAG;
+  if(x>=0){const b=$("board"),r=b.getBoundingClientRect(),E=Math.min(60,r.width*.12);
+    if(x<r.left+E)b.scrollLeft-=Math.ceil((r.left+E-x)/2.5);else if(x>r.right-E)b.scrollLeft+=Math.ceil((x-(r.right-E))/2.5);
+    const el=document.elementFromPoint(x,y),col=el&&el.closest&&el.closest(".col"),l=col&&col.querySelector(".list");
+    if(l){const lr=l.getBoundingClientRect(),V=50;if(y<lr.top+V)l.scrollTop-=Math.ceil((lr.top+V-y)/2.5);else if(y>lr.bottom-V)l.scrollTop+=Math.ceil((y-(lr.bottom-V))/2.5);}}
+  requestAnimationFrame(dragLoop);}
+document.addEventListener("pointermove",e=>{if(DRAG){DRAG.x=e.clientX;DRAG.y=e.clientY;}},{passive:true});
+document.addEventListener("touchmove",e=>{if(DRAG&&e.touches[0]){DRAG.x=e.touches[0].clientX;DRAG.y=e.touches[0].clientY;}},{passive:true});
+document.addEventListener("mousemove",e=>{if(DRAG){DRAG.x=e.clientX;DRAG.y=e.clientY;}},{passive:true});
 function paintDots(){const b=$("board"),cs=[...b.querySelectorAll(".col")];if(!cs.length)return;const w=cs[0].offsetWidth+parseFloat(getComputedStyle(b).columnGap||10),i=Math.min(cs.length-1,Math.round(b.scrollLeft/w));
   $("dots").innerHTML=cs.map((c,k)=>`<i class="${k===i?"on":""}"></i>`).join("");}
 $("board").addEventListener("scroll",()=>{cancelAnimationFrame(paintDots._r);paintDots._r=requestAnimationFrame(paintDots);},{passive:true});
