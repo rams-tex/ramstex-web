@@ -61,7 +61,10 @@ body.arrastrando .board{align-items:stretch}
 body.arrastrando .list{min-height:160px}
 body.arrastrando .addc{opacity:.35;pointer-events:none}
 .sortable-ghost{opacity:.35}
-.sortable-fallback{opacity:1!important;transform:rotate(2deg);box-shadow:0 14px 34px rgba(0,0,0,.28)!important;cursor:grabbing}
+.sortable-fallback{opacity:1!important;transition:none!important;rotate:3deg;box-shadow:0 14px 34px rgba(0,0,0,.28)!important;cursor:grabbing;pointer-events:none}
+body.arrastrando .board{scroll-snap-type:none}
+.card .mi{display:none}
+.dots{display:none}
 body.arrastrando,body.arrastrando *{cursor:grabbing!important;user-select:none}
 body:has(.panel.on) .zb,body:has(.login:not([hidden])) .zb,body:has(.loading:not([hidden])) .zb{display:none}
 .mebtn{border:0;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
@@ -289,6 +292,41 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 @keyframes qmup{from{transform:translateY(40px);opacity:.4}}
 @media (max-width:700px){nav button{padding:8px 10px}.col p.hint{display:none}.board{padding-bottom:10px}.sample{display:none}header{gap:6px 12px;padding-block:8px}.logo span{display:none}nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:22px}.bar h1{display:none}.search{flex:1;width:auto}.chips{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.chip{flex:none}.col{flex-basis:84vw}.me span{display:none}.row2,.toggles{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:700px){
+  header{padding:8px 14px;gap:8px;flex-wrap:nowrap}
+  .logo img{height:18px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:40;order:0;width:auto;background:var(--bg);display:flex;justify-content:space-around;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line);overflow:visible}
+  nav button{flex:1;color:var(--mut);font-size:12.5px;padding:6px 4px;min-height:44px;border-radius:10px}
+  nav button[aria-current=page]{background:var(--col);color:var(--red)}
+  main{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  #v-tablero .bar{padding:2px 12px 8px;gap:8px}
+  #v-tablero .search{min-height:38px}
+  #nuevo{min-height:38px;padding:6px 14px}
+  #v-tablero .chips{gap:6px}
+  #v-tablero .chip{min-height:32px;padding:4px 10px;font-size:13px}
+  .board{gap:10px;padding:2px 12px 6px;scroll-snap-type:x mandatory;min-height:0}
+  .col{flex-basis:86vw;border-radius:12px}
+  .col h2{padding:10px 12px 6px;font-size:14px}
+  .list{padding:2px 8px 8px;gap:6px}
+  .card{padding:8px 10px;border-radius:10px;display:flex;flex-direction:column;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .card .hd{margin:0}
+  .card .tt{font-size:14px;font-weight:600;line-height:1.3}
+  .card .ln,.card .ln.desc,.card .foot,.card .uds,.card .qb{display:none}
+  .card .cardimg{height:72px;margin:6px 0 0}
+  .card .tags{order:-1;margin:0 0 6px;gap:4px}
+  .card .tag{font-size:0;padding:0;width:36px;height:7px;border-radius:4px}
+  .card .t-dtf{background:var(--blue)}.card .t-fac{background:var(--amb)}.card .t-urg{background:var(--urg)}.card .t-lis{background:var(--grn)}
+  .card .mi{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--mut);font-weight:600}
+  .card .mi:empty{display:none}
+  .card .mi .late{color:var(--urg)}
+  .addc{padding:0 8px 8px}
+  .addb{min-height:38px;font-size:14px}
+  .dots{display:flex;justify-content:center;gap:6px;padding:0 0 8px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}
+  .dots i.on{background:#fff}
+  .zb{bottom:calc(64px + env(safe-area-inset-bottom));right:12px;padding:9px;min-height:40px}
+  .zb span{display:none}
+}
 </style>
 </head>
 <body>
@@ -326,6 +364,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button class="btn pri" id="nuevo" style="margin-left:auto">+ Nuevo pedido</button>
     </div>
     <div class="board" id="board"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
     <p class="sample" id="sample">Los cambios se guardan solos y los ve todo el equipo al momento.</p>
   </section>
   <section class="view" id="v-resumen">
@@ -452,17 +491,20 @@ function visible(o){
 function cardHTML(o){
   const tags=Object.keys(TAGS).filter(k=>k==="urg"?isUrg(o):o.tg[k]).map(k=>`<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span>`).join("");
   const lines=o.ln.map(l=>`<div class="ln"><i class="sw" style="background:${color(l.pr,l.co,l)}"></i>${uds(l)} ${esc(P(l).n)} ${esc(l.co.toLowerCase())}${l.corte!=="Normal"?" "+esc(l.corte.toLowerCase()):""} · ${esc(estTxt(l))}</div>`).join("");
-  return `<div class="card" data-id="${o.id}" tabindex="0" role="button"><div class="hd"><div class="tt">${ttl(o)}</div>${oUds(o)?`<span class="uds">${oUds(o)} uds</span>`:""}<button class="qb" data-q="${o.id}" aria-label="Acciones rápidas" aria-haspopup="true" aria-expanded="${S.qm===o.id}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg></button></div>${(o.imgs||[]).length?`<img class="cardimg" alt="Montaje" ${imgAttr(o.imgs[0])}>`:""}${lines}${!o.ln.length&&o.nota?`<div class="ln desc">${esc(o.nota.split("\n").filter(Boolean).slice(0,3).join("\n"))}${o.nota.split("\n").filter(Boolean).length>3?"…":""}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}${o.due||o.who?`<div class="foot"><span class="due ${isUrg(o)?"late":""}">${o.due?dueTxt(o):""}</span>${o.who?`<span class="av" title="Responsable">${esc(o.who)}</span>`:""}</div>`:""}</div>`;
+  return `<div class="card" data-id="${o.id}" tabindex="0" role="button"><div class="hd"><div class="tt">${ttl(o)}</div>${oUds(o)?`<span class="uds">${oUds(o)} uds</span>`:""}<button class="qb" data-q="${o.id}" aria-label="Acciones rápidas" aria-haspopup="true" aria-expanded="${S.qm===o.id}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg></button></div>${(o.imgs||[]).length?`<img class="cardimg" alt="Montaje" ${imgAttr(o.imgs[0])}>`:""}${lines}${!o.ln.length&&o.nota?`<div class="ln desc">${esc(o.nota.split("\n").filter(Boolean).slice(0,3).join("\n"))}${o.nota.split("\n").filter(Boolean).length>3?"…":""}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}<div class="mi">${o.nota?`<span title="Tiene descripción">≡</span>`:""}${(o.imgs||[]).length?`<span title="Tiene montaje">▣</span>`:""}${oUds(o)?`<span>${oUds(o)} uds</span>`:""}${o.due?`<span class="${isUrg(o)?"late":""}">${dueTxt(o)}</span>`:""}${o.who?`<span>${esc(o.who)}</span>`:""}</div>${o.due||o.who?`<div class="foot"><span class="due ${isUrg(o)?"late":""}">${o.due?dueTxt(o):""}</span>${o.who?`<span class="av" title="Responsable">${esc(o.who)}</span>`:""}</div>`:""}</div>`;
 }
 const addForm=k=>`<form class="addf" data-addf="${k}" autocomplete="off"><div class="combo"><input id="a-cli" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="a-cl" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" placeholder="Cliente" aria-label="Cliente"><ul class="cbl" id="a-cl" role="listbox" hidden></ul></div><input id="a-t" placeholder="Producción (opcional)" aria-label="Nombre de la producción"><div class="ar"><button class="btn pri">Añadir</button><button type="button" class="ax" data-addx aria-label="Cancelar">×</button><button type="button" class="more" data-addfull="${k}">Con prendas y precios</button></div></form>`;
 function renderBoard(){
   $("board").innerHTML=COLS.map(([k,n,h])=>{const os=S.orders.filter(o=>o.st===k&&visible(o)).sort((a,b)=>(a.ord||0)-(b.ord||0));const u=os.reduce((a,o)=>a+oUds(o),0);
     return `<section class="col" aria-label="${n}"><h2>${n}<small>${os.length}${u?" · "+u+" uds":""}</small></h2><p class="hint">${h}</p><div class="list" data-st="${k}">${os.map(cardHTML).join("")||'<div class="empty">Arrastra aquí un pedido</div>'}</div>${S.f.arch?"":`<div class="addc">${S.add===k?addForm(k):`<button class="addb" data-add="${k}"><span aria-hidden="true" style="font-size:18px;line-height:1">+</span> Añadir pedido</button>`}</div>`}</section>`;}).join("")+`<datalist id="cli-dl">${CLI.map(c=>`<option value="${esc(c.n)}">`).join("")}</datalist>`;
   if(S.add&&$("a-cli")){combo($("a-cli"),$("a-cl"),c=>{if(c&&document.activeElement===$("a-cli"))$("a-t").focus();});enterNext(document.querySelector(".addf"),()=>finePointer.matches);if(document.activeElement?.id!=="q")$("a-cli").focus({preventScroll:true});}
-  if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:120,delayOnTouchOnly:true,filter:".empty,.qb",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:true,scrollSensitivity:90,scrollSpeed:18,bubbleScroll:true,
+  if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:200,delayOnTouchOnly:true,touchStartThreshold:6,filter:".empty,.qb",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:true,scrollSensitivity:90,scrollSpeed:18,bubbleScroll:true,
     onStart:()=>document.body.classList.add("arrastrando"),onEnd:e=>{document.body.classList.remove("arrastrando");const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
-  renderKpis(); if(typeof fillImgs==="function")fillImgs($("board"));
+  renderKpis(); if(typeof fillImgs==="function")fillImgs($("board")); paintDots();
 }
+function paintDots(){const b=$("board"),cs=[...b.querySelectorAll(".col")];if(!cs.length)return;const w=cs[0].offsetWidth+10,i=Math.min(cs.length-1,Math.round(b.scrollLeft/w));
+  $("dots").innerHTML=cs.map((c,k)=>`<i class="${k===i?"on":""}"></i>`).join("");}
+$("board").addEventListener("scroll",()=>{cancelAnimationFrame(paintDots._r);paintDots._r=requestAnimationFrame(paintDots);},{passive:true});
 function renderKpis(){
   const open=S.orders.filter(o=>o.st!=="facturado"&&!o.arch),wk=open.filter(o=>days(o)>=0&&days(o)<=7&&o.st!=="entregado");
   const pf=S.orders.filter(o=>o.st==="entregado"&&!o.tg.fac&&!o.arch);
