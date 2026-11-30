@@ -27,8 +27,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-html{background:#6e1513;overflow-x:hidden}
-body{margin:0;background:var(--page) var(--grad) fixed;min-height:100dvh;color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+html{background:#c4453b;overflow-x:hidden}
+body{margin:0;background:#6e1513 var(--grad) fixed;min-height:100dvh;color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -64,7 +64,8 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.05;letter-spacing:-.02em;margin:
 body.arrastrando .board{align-items:stretch}
 body.arrastrando .list{min-height:160px}
 body.arrastrando .addc{opacity:.35;pointer-events:none}
-.sortable-ghost{opacity:.35}
+.card.sortable-ghost,.sortable-ghost{opacity:1!important;background:rgba(60,20,20,.10)!important;border:2px dashed rgba(60,20,20,.28)!important;box-shadow:none!important;border-radius:12px}
+.card.sortable-ghost>*{visibility:hidden}
 .sortable-fallback{opacity:1!important;transition:none!important;rotate:3deg;box-shadow:0 14px 34px rgba(0,0,0,.28)!important;cursor:grabbing;pointer-events:none}
 body.arrastrando .board{scroll-snap-type:none}
 .card .mi{display:none}
@@ -388,7 +389,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     </div></div>
   </section>
   <section class="view" id="v-clientes">
-    <div class="bar"><h1>Clientes</h1><span class="note">Toca un cliente para completar sus datos. Más adelante se enlazarán con Holded.</span><button class="btn" id="nuevocli" style="margin-left:auto">+ Nuevo cliente</button></div>
+    <div class="bar"><h1>Clientes</h1><input class="search" id="cq" type="search" placeholder="Buscar cliente, NIF o población" aria-label="Buscar cliente"><span class="note" id="c-count"></span><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="display:inline-flex;align-items:center">Importar de Holded (Excel)<input type="file" id="c-xls" accept=".xlsx,.xls,.csv" hidden></label><button class="btn pri" id="nuevocli">+ Nuevo cliente</button></div></div>
     <div class="wrap"><div class="box scroll"><table id="clientes"></table></div></div>
   </section>
 </main>
@@ -426,10 +427,13 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <dialog id="dlge"><form id="f-ecli" method="dialog">
   <div class="dh"><h3>Datos del cliente</h3></div>
   <div class="db">
-    <label class="field">Nombre o razón social<input id="ec-n" required></label>
+    <div class="row2"><label class="field">Nombre comercial<input id="ec-n" required></label><label class="field">Razón social<input id="ec-rs"></label></div>
     <div class="row2"><label class="field">NIF<input id="ec-nif" autocapitalize="characters"></label><label class="field">Teléfono<input id="ec-tel" type="tel"></label></div>
     <div class="row2"><label class="field">Correo<input id="ec-m" type="email" autocapitalize="off"></label><label class="field">Persona de contacto<input id="ec-p"></label></div>
-    <label class="field">Código en Holded (opcional)<input id="ec-h" placeholder="Se rellenará solo cuando enlacemos Holded"></label>
+    <label class="field">Dirección<input id="ec-dir"></label>
+    <div class="row2"><label class="field">Población<input id="ec-pob"></label><label class="field">Código postal<input id="ec-cp" inputmode="numeric"></label></div>
+    <div class="row2"><label class="field">Provincia<input id="ec-prov"></label><label class="field">Código en Holded (opcional)<input id="ec-h" placeholder="Se rellenará al enlazar Holded"></label></div>
+    <div class="box" id="ec-unir"><div class="field combo"><label for="ec-jq">¿Es el mismo cliente que otro? Únelos</label><input id="ec-jq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ec-jl" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Busca el cliente bueno (por ejemplo, el de Holded)"><ul class="cbl" id="ec-jl" role="listbox" hidden></ul></div><p class="note" style="margin:6px 0 0">Sus pedidos pasarán al cliente que elijas y este se borrará.</p></div>
   </div>
   <div class="df"><span></span><div style="display:flex;gap:8px"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div></div>
 </form></dialog>
@@ -504,11 +508,14 @@ function renderBoard(){
     return `<section class="col" aria-label="${n}"><h2>${n}<small>${os.length}${u?" · "+u+" uds":""}</small></h2><p class="hint">${h}</p><div class="list" data-st="${k}">${os.map(cardHTML).join("")||'<div class="empty">Arrastra aquí un pedido</div>'}</div>${S.f.arch?"":`<div class="addc">${S.add===k?addForm(k):`<button class="addb" data-add="${k}"><span aria-hidden="true" style="font-size:18px;line-height:1">+</span> Añadir pedido</button>`}</div>`}</section>`;}).join("")+`<datalist id="cli-dl">${CLI.map(c=>`<option value="${esc(c.n)}">`).join("")}</datalist>`;
   if(S.add&&$("a-cli")){combo($("a-cli"),$("a-cl"),c=>{if(c&&document.activeElement===$("a-cli"))$("a-t").focus();});enterNext(document.querySelector(".addf"),()=>finePointer.matches);if(document.activeElement?.id!=="q")$("a-cli").focus({preventScroll:true});}
   if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:200,delayOnTouchOnly:true,touchStartThreshold:6,filter:".empty,.qb",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:false,
-    onStart:e=>{document.body.classList.add("arrastrando");dragStart(e);},onEnd:e=>{document.body.classList.remove("arrastrando");DRAG=null;const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
+    onStart:e=>{document.body.classList.add("arrastrando");dragStart(e);vibra();},onChange:()=>vibra(),onEnd:e=>{document.body.classList.remove("arrastrando");DRAG=null;const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
   renderKpis(); if(typeof fillImgs==="function")fillImgs($("board")); paintDots();
 }
 /* desplazamiento propio mientras se arrastra: solo el tablero (a los lados) y la columna (arriba y abajo), nunca la página */
 let DRAG=null;
+/* vibración corta (Android con vibrate; iPhone con el truco del interruptor nativo de Safari) */
+const VIB=(()=>{const l=document.createElement("label");l.setAttribute("aria-hidden","true");l.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0";const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;l.append(i);document.body.append(l);return l;})();
+function vibra(){try{if(navigator.vibrate&&navigator.vibrate(8))return;VIB.click();}catch(e){}}
 function dragStart(e){const oe=e.originalEvent||{},t=oe.touches&&oe.touches[0]||oe;DRAG={x:t.clientX??-1,y:t.clientY??-1};requestAnimationFrame(dragLoop);}
 function dragLoop(){if(!DRAG)return;const {x,y}=DRAG;
   if(x>=0){const b=$("board"),r=b.getBoundingClientRect(),E=Math.min(60,r.width*.12);
@@ -553,7 +560,8 @@ function openPanel(id){
   const log=(S.log[o.id]||[]).map(([w,t,d])=>`<li><b>${esc(w)}</b> ${esc(t)} · ${esc(d)}</li>`).join("");
   $("p-body").innerHTML=`
    <div class="sec row2"><label class="field">Fase<select id="p-st">${COLS.map(([k,nm])=>`<option value="${k}" ${k===o.st?"selected":""}>${nm}</option>`).join("")}</select></label><label class="field">Entrega<input type="date" id="p-due" value="${o.due||""}"></label></div>
-   <div class="sec"><div class="box cli"><div><b>${esc(c.n)}</b>${c.nif!=="—"?`<small>NIF ${esc(c.nif)} · ${esc(c.p)}</small><small>${esc(c.m)}</small>`:`<small>Datos fiscales: se traerán de Holded</small>`}</div>${c.h?`<span class="hold">✓ En Holded · ${esc(c.h)}</span>`:`<span class="note">Pendiente de enlazar con Holded</span>`}</div></div>
+   <div class="sec"><div class="box cli"><div><b>${esc(c.n)}</b>${c.rs?`<small>${esc(c.rs)}</small>`:""}${c.nif!=="—"?`<small>NIF ${esc(c.nif)}${c.pob?" · "+esc(c.pob):""}</small>`:`<small style="color:var(--urg)">Sin datos fiscales</small>`}${c.tel||c.m!=="—"?`<small>${esc([c.tel,c.m!=="—"?c.m:""].filter(Boolean).join(" · "))}</small>`:""}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn" type="button" id="p-cc" style="min-height:34px;padding:4px 12px;font-size:13px">Cambiar cliente</button><button class="btn" type="button" id="p-ce" style="min-height:34px;padding:4px 12px;font-size:13px">Datos</button></div></div>
+     <div class="combo" id="p-ccb" hidden style="margin-top:8px"><input id="p-cq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p-cl" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Escribe el cliente correcto" class="desc-ed" style="min-height:42px;resize:none"><ul class="cbl" id="p-cl" role="listbox" hidden></ul></div></div>
    <div class="sec"><h4>Descripción</h4><textarea class="desc-ed" id="p-nota" placeholder="Qué lleva el pedido, tallas, detalles…">${esc(o.nota||"")}</textarea></div>
    <div class="sec"><h4 style="display:flex;align-items:center;gap:8px">Prendas<button class="btn" type="button" id="p-edln" style="margin-left:auto;min-height:34px;padding:4px 12px;font-size:13px">${o.ln.length?"Editar prendas":"+ Añadir prendas del catálogo"}</button></h4>${o.ln.length?"":`<p class="note" style="margin:0">Todavía sin prendas del catálogo. Añádelas para tener precio, lista de compra y ficha completas.</p>`}${lines}${n?"":"<!--"}<div class="total"><span>Total pedido · ${n} uds <span class="note">(precio del tramo de ${Q[tier(n)]} uds, sin IVA)</span></span><b>${eur(oTot(o))}</b></div>${n?"":"-->"}</div>
    <div class="sec"><h4>Etiquetas</h4><div class="ptags">${ptags}</div>${autoU?`<div class="note">Urgente porque se entrega en 7 días o menos.</div>`:""}</div>
@@ -607,6 +615,8 @@ $("p-body").addEventListener("click",e=>{const pt=e.target.closest("[data-ptag]"
   if(e.target.id==="p-ficha"){ficha(o0);return;}
   const rm=e.target.closest("[data-rmimg]");if(rm){const [x]=o0.imgs.splice(+rm.dataset.rmimg,1);DB.rmImg(x);addLog(o0,"quitó una imagen del montaje");renderBoard();openPanel(o0.id);return;}
   if(e.target.closest("#p-edln")){openNew(o0.st,o0);return;}
+  if(e.target.closest("#p-ce")){editCli(cli(o0.cli));return;}
+  if(e.target.closest("#p-cc")){const b=$("p-ccb");b.hidden=!b.hidden;if(!b.hidden){combo($("p-cq"),$("p-cl"),(c,nuevo)=>{if(!c||c.id===o0.cli)return;o0.cli=c.id;addLog(o0,"cambió el cliente a "+c.n);renderAll();openPanel(o0.id);toast("Cliente cambiado"+(nuevo?" (nuevo)":""));});$("p-cq").focus();}return;}
   const b=e.target.closest(".sz");if(!b)return;const o=S.orders.find(x=>x.id===S.open),l=o.ln[+b.dataset.l],z=b.dataset.z;l.rec[z]=!l.rec[z];
   const all=o.ln.every(x=>Object.keys(x.qs).filter(k=>x.qs[k]).every(k=>x.rec[k]));
   addLog(o,(l.rec[z]?"recibió ":"desmarcó ")+z+" de "+P(l).n.toLowerCase());
@@ -694,9 +704,15 @@ function renderCompras(){
 $("compras").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;b.dataset.buy.split(",").forEach(id=>{const o=S.orders.find(x=>x.id==id);if(o&&o.st==="pedir"){o.st="comprado";o.ord=topOrd("comprado");addLog(o,"marcó la ropa como comprada");}});toast("Pedido al proveedor: pasa a «Comprado»");renderAll();});
 
 function renderClientes(){
-  $("clientes").innerHTML=`<tr><th>Cliente</th><th style="text-align:left">NIF</th><th style="text-align:left">Contacto</th><th>Pedidos abiertos</th><th>Pendiente de facturar</th><th>Holded</th></tr>`+CLI.map(c=>{const os=S.orders.filter(o=>o.cli===c.id),op=os.filter(o=>o.st!=="facturado"),pf=os.filter(o=>o.st==="entregado"&&!o.tg.fac);
-    return `<tr class="cli-row" data-cli="${c.id}"><td><b>${esc(c.n)}</b><div class="note">${esc(c.m)}</div></td><td style="text-align:left">${esc(c.nif)}</td><td style="text-align:left">${esc(c.p)}</td><td>${op.length}</td><td>${pf.length?eur(pf.reduce((a,o)=>a+oTot(o),0)):"—"}</td><td>${c.h?`<span class="hold">✓ ${esc(c.h)}</span>`:`<span class="note">Por enlazar</span>`}</td></tr>`;}).join("");
+  const q=norm($("cq").value||""),by={};S.orders.forEach(o=>{(by[o.cli]=by[o.cli]||[]).push(o);});
+  let ls=CLI.filter(c=>!q||norm(c.n+" "+(c.rs||"")+" "+c.nif+" "+(c.pob||"")+" "+(c.m||"")).includes(q));
+  ls.sort((a,b)=>((by[b.id]||[]).some(o=>o.st!=="facturado")-(by[a.id]||[]).some(o=>o.st!=="facturado"))||a.n.localeCompare(b.n,"es"));
+  $("c-count").textContent=CLI.length+" clientes";
+  $("clientes").innerHTML=`<tr><th>Cliente</th><th style="text-align:left">NIF</th><th style="text-align:left">Población</th><th style="text-align:left">Contacto</th><th>Pedidos abiertos</th><th>Pendiente de facturar</th></tr>`+ls.slice(0,300).map(c=>{const os=by[c.id]||[],op=os.filter(o=>o.st!=="facturado"),pf=os.filter(o=>o.st==="entregado"&&!o.tg.fac);
+    return `<tr class="cli-row" data-cli="${c.id}"><td><b>${esc(c.n)}</b>${c.rs?`<div class="note">${esc(c.rs)}</div>`:""}${c.nif==="—"?`<div class="note" style="color:var(--urg)">Sin datos fiscales</div>`:""}</td><td style="text-align:left">${esc(c.nif)}</td><td style="text-align:left">${esc(c.pob||"")}</td><td style="text-align:left">${esc([c.p!=="—"?c.p:"",c.tel,c.m!=="—"?c.m:""].filter(Boolean).join(" · "))}</td><td>${op.length||""}</td><td>${pf.length?eur(pf.reduce((a,o)=>a+oTot(o),0)):""}</td></tr>`;}).join("")
+    +(ls.length>300?`<tr><td colspan="6" class="note">Y ${ls.length-300} más: usa el buscador.</td></tr>`:"");
 }
+$("cq").addEventListener("input",()=>renderClientes());
 function renderAll(){renderBoard();renderCompras();renderClientes();}
 
 $("hamb").onclick=e=>{e.stopPropagation();const n=$("secciones"),on=!n.classList.contains("abierto");n.classList.toggle("abierto",on);$("hamb").setAttribute("aria-expanded",on);};
@@ -800,9 +816,22 @@ $("f-new").addEventListener("submit",e=>{if(!e.submitter||e.submitter.value!=="o
 $("nuevocli").onclick=()=>{$("f-cli").reset();$("dlgc").showModal();};
 $("f-cli").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value!=="ok")return;const c=newCli($("c-n").value);c.nif=$("c-nif").value.trim()||"—";c.m=$("c-m").value.trim()||"—";c.p=$("c-p").value.trim()||"—";renderAll();DB.soon();toast("Cliente guardado");});
 $("clientes").addEventListener("click",e=>{const r=e.target.closest("[data-cli]");if(!r)return;const c=cli(+r.dataset.cli);if(!c)return;S.ecli=c.id;
-  $("ec-n").value=c.n;$("ec-nif").value=c.nif==="—"?"":c.nif;$("ec-m").value=c.m==="—"?"":c.m;$("ec-p").value=c.p==="—"?"":c.p;$("ec-tel").value=c.tel||"";$("ec-h").value=c.h||"";$("dlge").showModal();});
+  editCli(c);});
+function editCli(c){S.ecli=c.id;$("ec-n").value=c.n;$("ec-nif").value=c.nif==="—"?"":c.nif;$("ec-m").value=c.m==="—"?"":c.m;$("ec-p").value=c.p==="—"?"":c.p;$("ec-tel").value=c.tel||"";$("ec-h").value=c.h||"";
+  $("ec-rs").value=c.rs||"";$("ec-dir").value=c.dir||"";$("ec-pob").value=c.pob||"";$("ec-cp").value=c.cp||"";$("ec-prov").value=c.prov||"";$("ec-jq").value="";$("dlge").showModal();}
+combo($("ec-jq"),$("ec-jl"),async(t,nuevo)=>{const a=cli(S.ecli);if(!t||!a||t.id===a.id)return;
+  if(nuevo){toast("Elige un cliente que ya exista");return;}
+  const n=S.orders.filter(o=>o.cli===a.id).length;
+  if(!confirm(`¿Unir «${a.n}» con «${t.n}»?\n\nSus ${n} pedidos pasarán a «${t.n}» y «${a.n}» se borrará.`)){$("ec-jq").value="";return;}
+  $("dlge").close();await mergeCli(a,t);});
+async function mergeCli(a,t){try{await DB.flush();
+    const {error:e1}=await SB.from("pedidos").update({cliente_id:t.id}).eq("cliente_id",a.id);if(e1)throw e1;
+    S.orders.filter(o=>o.cli===a.id).forEach(o=>{o.cli=t.id;DB.snap.set(o.id,stable(toRow(o)));DB.pend.push({o,q:ME,t:`unió el cliente «${a.n}» con «${t.n}»`,e:[ME,`unió el cliente «${a.n}» con «${t.n}»`,now()]});});
+    const {error:e2}=await SB.from("clientes").delete().eq("id",a.id);if(e2)throw e2;
+    CLI.splice(CLI.indexOf(a),1);DB.csnap.delete(a.id);renderAll();if(S.open)openPanel(S.open);toast(`«${a.n}» unido con «${t.n}»`);}
+  catch(err){console.error(err);toast("No se ha podido unir: "+(err.message||err));}}
 $("f-ecli").addEventListener("submit",e=>{if(!e.submitter||e.submitter.value!=="ok")return;const c=cli(S.ecli);if(!c)return;
-  c.n=$("ec-n").value.trim()||c.n;c.nif=$("ec-nif").value.trim()||"—";c.m=$("ec-m").value.trim()||"—";c.p=$("ec-p").value.trim()||"—";c.tel=$("ec-tel").value.trim();c.h=$("ec-h").value.trim()||null;c.dirty=1;
+  c.n=$("ec-n").value.trim()||c.n;c.nif=$("ec-nif").value.trim()||"—";c.m=$("ec-m").value.trim()||"—";c.p=$("ec-p").value.trim()||"—";c.tel=$("ec-tel").value.trim();c.h=$("ec-h").value.trim()||null;c.rs=$("ec-rs").value.trim();c.dir=$("ec-dir").value.trim();c.pob=$("ec-pob").value.trim();c.cp=$("ec-cp").value.trim();c.prov=$("ec-prov").value.trim();
   CLI.sort((a,b)=>a.n.localeCompare(b.n,"es"));renderAll();DB.soon();toast("Cliente guardado");});
 
 /* ================= Datos: Supabase (guardado automático y tiempo real) ================= */
@@ -812,8 +841,8 @@ const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="
 const fmtD=t=>new Date(t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const toRow=o=>({cliente_id:o.cli,titulo:o.t||"",fase:o.st,orden:o.ord||0,entrega:o.due||null,responsable:o.who||"",etiquetas:Object.keys(o.tg||{}).filter(k=>o.tg[k]),tecnicas:o.tec&&o.tec.length?o.tec:["DTF"],nota:o.nota||"",obs:o.obs||"",envio:o.env||{},lineas:o.ln||[],imagenes:(o.imgs||[]).filter(x=>!String(x).startsWith("data:")),archivado:!!o.arch});
 const fromRow=r=>({id:r.id,cli:r.cliente_id,t:r.titulo||"",st:r.fase,ord:r.orden||0,due:r.entrega||"",who:r.responsable||"",tg:Object.fromEntries((r.etiquetas||[]).map(k=>[k,1])),tec:r.tecnicas||["DTF"],nota:r.nota||"",obs:r.obs||"",env:r.envio&&r.envio.u?r.envio:null,ln:r.lineas||[],imgs:r.imagenes||[],arch:!!r.archivado,trello:!!r.trello_id});
-const cliRow=c=>({nombre:c.n,nif:c.nif&&c.nif!=="—"?c.nif:null,email:c.m&&c.m!=="—"?c.m:null,contacto:c.p&&c.p!=="—"?c.p:null,telefono:c.tel||null,holded_id:c.h||null});
-const cliFrom=r=>({id:r.id,n:r.nombre,nif:r.nif||"—",m:r.email||"—",p:r.contacto||"—",tel:r.telefono||"",h:r.holded_id||null});
+const cliRow=c=>({nombre:c.n,nif:c.nif&&c.nif!=="—"?c.nif:null,email:c.m&&c.m!=="—"?c.m:null,contacto:c.p&&c.p!=="—"?c.p:null,telefono:c.tel||null,holded_id:c.h||null,razon_social:c.rs||null,direccion:c.dir||null,poblacion:c.pob||null,cp:c.cp||null,provincia:c.prov||null,pais:c.pais||null,marca:c.marca||null});
+const cliFrom=r=>({id:r.id,n:r.nombre,nif:r.nif||"—",m:r.email||"—",p:r.contacto||"—",tel:r.telefono||"",h:r.holded_id||null,rs:r.razon_social||"",dir:r.direccion||"",pob:r.poblacion||"",cp:r.cp||"",prov:r.provincia||"",pais:r.pais||"",marca:r.marca||"",origen:r.origen||""});
 function status(k){const e=$("sv");e.classList.toggle("err",k==="err");e.textContent=k==="ok"?"Guardado ✓":k==="err"?"Sin guardar · reintentando":k==="off"?"Sin conexión":"Guardando…";}
 
 const DB={snap:new Map(),csnap:new Map(),pend:[],busy:false,again:false,t:null,n:0,logOk:{},
@@ -890,7 +919,7 @@ const DB={snap:new Map(),csnap:new Map(),pend:[],busy:false,again:false,t:null,n
     let down=false;
     SB.channel("gestion")
       .on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},p=>this.remoteP(p.new))
-      .on("postgres_changes",{event:"*",schema:"public",table:"clientes"},p=>this.remoteC(p.new))
+      .on("postgres_changes",{event:"*",schema:"public",table:"clientes"},p=>{if(p.eventType==="DELETE"){const c=cli(p.old&&p.old.id);if(c&&!S.orders.some(o=>o.cli===c.id)){CLI.splice(CLI.indexOf(c),1);soft(null);}}else this.remoteC(p.new);})
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"historial"},p=>this.remoteH(p.new))
       .subscribe(st=>{if(st==="SUBSCRIBED"){if(down){down=false;this.refresh();}}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED")down=true;});
   },
@@ -944,6 +973,31 @@ $("n-lines").addEventListener("keydown",e=>{const t=e.target;if(t.dataset.k!=="b
 $("n-lines").addEventListener("pointerdown",e=>{if(e.target.closest(".cbl"))e.preventDefault();});
 $("n-lines").addEventListener("click",e=>{const li=e.target.closest("li[data-pr]");if(li){prodPick(li.closest(".combo").querySelector("input"),li.dataset.pr);}});
 $("n-lines").addEventListener("focusout",e=>{const t=e.target;if(t.dataset&&t.dataset.k==="buscar")setTimeout(()=>{if(document.activeElement!==t){const ul=t.parentElement&&t.parentElement.querySelector(".cbl");if(ul)ul.hidden=true;}},150);});
+
+/* ================= Importar contactos de Holded (Excel exportado) ================= */
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>ko(new Error("No se ha podido cargar el lector de Excel"));document.head.append(sc);});}
+async function importHolded(file){
+  toast("Leyendo el Excel…");await loadXLSX();
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null,raw:false});
+  const hi=rows.findIndex(r=>r&&r.includes("Nombre")&&r.includes("ID"));if(hi<0)throw new Error("No encuentro las columnas «Nombre» e «ID»: ¿es el Excel de contactos de Holded?");
+  const H=rows[hi],v=(r,k)=>{const i=H.indexOf(k);const x=i<0?null:r[i];return x==null||x===""||x==="0"||x==="0.0"?null:String(x).trim();};
+  const seen=new Set(),list=[];
+  for(const r of rows.slice(hi+1)){const full=v(r,"Nombre");if(!full||v(r,"Tipo")==="Proveedor")continue;
+    const parts=full.split(" - "),com=parts[0].trim(),rs=parts.slice(1).join(" - ").trim(),nif=(v(r,"ID")||"").toUpperCase().replace(/\s/g,"")||null;
+    if(nif){if(seen.has(nif))continue;seen.add(nif);}
+    const tags=(v(r,"Tags")||"").toUpperCase(),marca=[tags.includes("RAMSTEX")?"Ramstex":"",tags.includes("RAMS23")?"Rams 23":""].filter(Boolean).join(", ")||null;
+    list.push({nombre:com,razon_social:rs&&norm(rs)!==norm(com)?rs:null,nif,email:v(r,"Email"),telefono:v(r,"Teléfono")||v(r,"Móvil"),direccion:v(r,"Dirección"),poblacion:v(r,"Población"),cp:v(r,"Código postal"),provincia:v(r,"Provincia"),pais:v(r,"País"),marca,origen:"holded"});}
+  if(!list.length)throw new Error("El Excel no tiene clientes");
+  const byNif=new Map(CLI.filter(c=>c.nif&&c.nif!=="—").map(c=>[c.nif.toUpperCase().replace(/\s/g,""),c]));
+  const nuevos=list.filter(x=>!x.nif||!byNif.has(x.nif)),viejos=list.filter(x=>x.nif&&byNif.has(x.nif));
+  status("save");
+  for(let i=0;i<nuevos.length;i+=200){const {data,error}=await SB.from("clientes").insert(nuevos.slice(i,i+200)).select("*");if(error)throw error;
+    data.forEach(r=>{if(cli(r.id))return;const c=cliFrom(r);CLI.push(c);DB.csnap.set(c.id,stable(cliRow(c)));});}
+  for(const x of viejos){const c=byNif.get(x.nif),{origen,...upd}=x;Object.keys(upd).forEach(k=>{if(upd[k]==null)delete upd[k];});
+    const {data,error}=await SB.from("clientes").update(upd).eq("id",c.id).select("*").single();if(error)throw error;Object.assign(c,cliFrom(data));DB.csnap.set(c.id,stable(cliRow(c)));}
+  CLI.sort((a,b)=>a.n.localeCompare(b.n,"es"));status("ok");renderAll();
+  toast(`Holded: ${nuevos.length} clientes nuevos y ${viejos.length} actualizados`);}
+$("c-xls").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{await importHolded(f);}catch(err){console.error(err);status("ok");toast(err.message||String(err));}});
 
 /* ================= Equipo (solo administrador) ================= */
 async function fn(body){const {data:{session}}=await SB.auth.getSession();
