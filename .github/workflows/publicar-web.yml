@@ -52,7 +52,8 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html logo.png favicon.ico favicon-32.png favicon-192.png apple-touch-icon.png portada.webp portada-900.webp portada-900.png taller.jpg taller-900.jpg merch-home.jpg merch-home-900.jpg _site/
-          cp -r foto img portada casos fichar _site/
+          cp -r foto img portada casos fichar gestion _site/
+          node scripts/gestion-catalogo.mjs _site/gestion
           cp data/catalogo.json _site/data/
           if [ -f data/precios.json ]; then cp data/precios.json _site/data/; fi
           if [ -d data/encuadres ]; then cp -r data/encuadres _site/data/; fi
