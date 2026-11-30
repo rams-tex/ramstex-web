@@ -1,5 +1,5 @@
-Productos activos: 2829 (de 3044)
-Descarga: intento 1: 200 | intento 2: 200 | archivo: 3044 productos
+Productos activos: 2887 (de 3107)
+Descarga: intento 1: 200 | intento 2: 200 | archivo: 3107 productos
 
 Ropa: 1620
    - Camisetas: 266
@@ -26,24 +26,24 @@ Ropa: 1620
    - Monos: 8
    - Bodys: 4
    - Bañadores: 3
-Headwear & Accesorios: 444
-   - Gorras: 242
-   - Gorros: 80
+Headwear & Accesorios: 503
+   - Gorras: 300
+   - Gorros: 81
    - Guantes: 27
+   - Sombreros & accesorios: 19
    - Gorro Bobs: 19
-   - Sombreros & accesorios: 18
    - Pañuelos / Bufandas / Bragas de cuello: 17
-   - Cascos: 16
+   - Cascos: 15
    - Cintas Cabeza: 7
    - Bandanas: 6
    - Boinas: 5
    - Pasamontañas: 4
    - Sombreros bandana: 2
    - Tapones: 1
-Equipaje: 401
-   - Bolsas: 372
+Equipaje: 400
+   - Bolsas: 370
+   - Maletas: 13
    - Accesorios Equipaje: 12
-   - Maletas: 12
    - Fundas: 4
    - Cestas: 1
 Calzado y accesorios: 88
@@ -89,7 +89,7 @@ Drinkwear: 7
    - Botellas de deporte: 4
    - Portabotellas: 3
 
-VISTAS DE COLOR: {"BACK":20258,"FACE":28658,"SIDE":17872,"FACE SIDE":3740,"undefined":34,"FLATSHOT FACE":398,"FACE CAP":394,"FLATSHOT BACK":180}
+VISTAS DE COLOR: {"BACK":20550,"FACE":28964,"SIDE":18122,"FACE SIDE":4050,"undefined":34,"FLATSHOT FACE":404,"FACE CAP":486,"FLATSHOT BACK":180}
 
 CAMPOS PRODUCTO:
   2in1 = "0"
@@ -125,7 +125,7 @@ CAMPOS PRODUCTO:
   images = [{"image_id":"634497","last_update":"2025-06-12 01:15:52.000000","rights_end":"2027-12-31-00-00-00","rights_start":"2024-11-20-00-00-00","url":"https://media.eu…
   labelType = "no_label"
   largeSizes = "1"
-  lastChange = "2026-11-19 11:21:10"
+  lastChange = "2026-11-30 10:59:39"
   lining = [{"es":""}]
   mainMaterials = []
   moreThanTenColors = "1"
@@ -171,7 +171,7 @@ CAMPOS COLOR:
   colorsPantoneTCX = ["Based on 13-4108TCX"]
   colorsRGB = []
   createdDate = "2022-04-17 13:56:35"
-  lastChange = "2026-11-19 13:22:52"
+  lastChange = "2026-11-30 11:10:56"
   packshots = {"BACK":{"image_id":"385693","last_update":"2025-09-11 05:55:15.000000","rights_end":null,"rights_start":null,"url":"https://media.europeancatalog.com/ws.php?ac…
   saleState = "active"
 CAMPOS TALLA:

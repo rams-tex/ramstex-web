@@ -1,10 +1,10 @@
-JHK: 230 modelos
-  Camisetas: 79
+JHK: 232 modelos
+  Camisetas: 80
   Sudaderas: 40
   Pantalones: 24
   Camisas / Sobrecamisas: 24
+  Chaquetas: 22
   Polos: 22
-  Chaquetas: 21
   Chalecos: 6
   Bodys: 5
   Delantales: 4

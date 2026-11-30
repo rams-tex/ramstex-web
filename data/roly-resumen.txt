@@ -1,5 +1,5 @@
-roly: 409 modelos | stamina: 1595 modelos
-Roly + Stamina: 1996 modelos (23045 referencias de color y talla)
+roly: sin datos (Expected property name or '}' in JSON at position 1) | stamina: sin datos (Expected property name or '}' in JSON at position 1) | roly: se mantienen 401 modelos de la importación anterior | stamina: se mantienen 1595 modelos de la importación anterior
+Roly + Stamina: 1996 modelos (0 referencias de color y talla)
   Merchandising / Bolsas: 153
   Merchandising / Mochilas: 110
   Merchandising / Bolígrafos: 94
