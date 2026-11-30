@@ -16,6 +16,21 @@ const prov = (it) => {
   if (/^ST[A-Z]{2}\d/.test(it.r)) return "Stanley/Stella";
   return "TopTex";
 };
+// Tallas de cada prenda, tal como salen en la web (fichas por categoría)
+const TALLAS = new Map();
+if (fs.existsSync("data/fichas")) for (const f of fs.readdirSync("data/fichas")) {
+  if (!f.endsWith(".json")) continue;
+  const d = JSON.parse(fs.readFileSync("data/fichas/" + f, "utf8"));
+  for (const [ref, v] of Object.entries(d)) if (v && Array.isArray(v.sizes) && v.sizes.length) TALLAS.set(ref, v.sizes);
+}
+const limpia = (z) => {
+  let t = String(z).trim();
+  if (/^(one size|única|unica|talla única|tu|os)$/i.test(t)) return "Única";
+  t = t.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+ES$/i, "").replace(/\s+EU$/i, "").replace(/\bAños\b/, "años");
+  if (/^2XL$/i.test(t)) return "XXL";
+  return t;
+};
+const UNICA = new Set(["gorras", "bolsas", "complementos", "hogar"]);
 const min = (ls) => ls[0].map((_, k) => Math.min(...ls.map((l) => l[k])));
 const items = [];
 for (const it of cat.items) {
@@ -25,7 +40,9 @@ for (const it of cat.items) {
   if (!t) continue;
   const tb = p.tb || (p.lb && min(p.lb)) || null;
   const cols = (it.k || []).map((c) => [c[0], c[1]]);
-  items.push([it.r, it.n, prov(it), cols, t, tb]);
+  const tz = TALLAS.get(it.r);
+  const z = tz ? [...new Set(tz.map(limpia))] : UNICA.has(it.c) || String(it.c).startsWith("m-") ? ["Única"] : null;
+  items.push([it.r, it.n, prov(it), cols, t, tb, z]);
 }
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(`${out}/catalogo.json`, JSON.stringify({ fecha: pr.fecha || cat.updated, q: pr.q, items }));

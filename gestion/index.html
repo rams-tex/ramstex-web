@@ -466,6 +466,10 @@ const COLS=[["pedir","Pedir ropa","Falta pedir la ropa al proveedor"],["comprado
 const TAGS={dtf:["DTF pedido","t-dtf"],fac:["Factura hecha","t-fac"],urg:["Urgente","t-urg"],lis:["Lista para facturar","t-lis"]};
 const Q=[10,25,50,100,250];
 const SZ=["XS","S","M","L","XL","XXL","3XL"];
+/* tallas de cada prenda: las de la web; si no hay, las de siempre. Las que ya tienen unidades nunca se pierden */
+const zs=l=>{const b=l.z||(PR[l.pr]&&PR[l.pr].z)||SZ;const extra=Object.keys(l.qs||{}).filter(k=>!b.includes(k));return extra.length?b.concat(extra):b;};
+const zsAll=ls=>{const u=[];ls.forEach(l=>zs(l).forEach(z=>{if(!u.includes(z))u.push(z);}));return u.every(z=>SZ.includes(z))?SZ:u.filter(z=>ls.some(l=>+l.qs[z]>0));};
+const zLbl=z=>z==="XXL"?"2XL":z;
 let PR={}, PRQ=[10,25,50,100,250];
 const CLI=[];
 let S={f:{},q:"",orders:[],log:{}};
@@ -553,7 +557,7 @@ function move(id,st,keepOrd){
 function openPanel(id){
   const o=S.orders.find(x=>x.id===id); S.open=id; const c=cli(o.cli), n=oUds(o);
   $("p-cli").textContent=""; $("p-cli").hidden=true; $("p-tt").innerHTML=ttl(o);
-  const lines=o.ln.map((l,i)=>{const p={...P(l),z:SZ},u=unit(l,n);
+  const lines=o.ln.map((l,i)=>{const p={...P(l),z:zs(l)},u=unit(l,n);
     return `<div class="box" style="margin-bottom:10px"><div class="cli"><div><b>${esc(p.n)}</b><small><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(l.pr,l.co,l)}"></i> ${esc(l.co)} · ${esc(l.corte)} · ${esc(estTxt(l))} · ${esc(p.s)}</small></div><div style="text-align:right"><b>${eur(u*uds(l))}</b><small>${uds(l)} uds × ${eur(u)}</small></div></div>
     <div class="note" style="margin:10px 0 6px">Recepción: toca cada talla cuando llegue</div><div class="sizes">${p.z.filter(z=>l.qs[z]).map(z=>`<button class="sz ${l.rec[z]?"ok":""}" data-l="${i}" data-z="${z}" aria-pressed="${!!l.rec[z]}"><b>${l.qs[z]}</b>${z}${l.rec[z]?" ✓":""}</button>`).join("")}</div></div>`;}).join("");
   const ptags=Object.keys(TAGS).map(k=>`<button type="button" class="${TAGS[k][1]}" data-ptag="${k}" aria-pressed="${k==="urg"?(!!o.tg.urg||isUrg(o)):!!o.tg[k]}">${TAGS[k][0]}</button>`).join("");
@@ -596,14 +600,15 @@ $("p-body").addEventListener("dragleave",e=>{const d=e.target.closest("#p-drop")
 $("p-body").addEventListener("drop",e=>{const d=e.target.closest("#p-drop");if(!d)return;e.preventDefault();addImgs(S.orders.find(x=>x.id===S.open),e.dataTransfer.files);});
 function ficha(o){const c=cli(o.cli),n=oUds(o),tec=o.tec||["DTF"];
   const sup=[...new Set(o.ln.map(l=>P(l).s))].join(", "),ref=[...new Set(o.ln.map(l=>P(l).n+(l.pr?" ("+l.pr+")":"")))].join(", ");
-  const rows=o.ln.map(l=>`<tr><td>${esc((P(l).n+" "+l.co+" · "+estTxt(l)).toUpperCase())}</td><td><b>${esc(l.corte)}</b></td>${SZ.map(z=>`<td>${l.qs[z]||""}</td>`).join("")}<td class="tot">${uds(l)}</td><td><b>${eur(unit(l,n))}</b></td></tr>`).join("");
+  const ZF=zsAll(o.ln);
+  const rows=o.ln.map(l=>`<tr><td>${esc((P(l).n+" "+l.co+" · "+estTxt(l)).toUpperCase())}</td><td><b>${esc(l.corte)}</b></td>${ZF.map(z=>`<td>${l.qs[z]||""}</td>`).join("")}<td class="tot">${uds(l)}</td><td><b>${eur(unit(l,n))}</b></td></tr>`).join("");
   $("sheet").innerHTML=`<div class="sh-h"><img src="logo.png" alt="Ramstex" width="180" height="30"><div>Ficha de producción</div></div>
    <div class="sh-l">CLIENTE</div><div class="sh-v">${esc(c.n.toUpperCase())}</div>
    <div class="sh-2"><div><div class="sh-l">PROVEEDOR</div><div class="sh-v">${esc(sup.toUpperCase())}</div></div><div><div class="sh-l">PRODUCTO O REFERENCIA</div><div class="sh-v">${esc(ref.toUpperCase())}</div></div></div>
    <div class="sh-2"><div><div class="sh-l">ENTREGA</div><div class="sh-v">${o.due?esc(new Date(o.due).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})):"Sin fecha"}</div></div><div><div class="sh-l">PEDIDO</div><div class="sh-v">${esc(o.t)}</div></div></div>
    <div class="sh-l">TÉCNICA DE MARCAJE</div><div class="sh-tec">${["DTF","Serigrafía","Bordado"].map(t=>`<span>${tec.includes(t)?"☑":"☐"} ${t}</span>`).join("")}</div>
    <div class="sh-l" style="margin-top:16px">UNIDADES Y PRECIO POR MODELO Y TALLA</div>
-   <div class="scroll"><table class="sh-t"><tr><th>MODELO</th><th>CORTE</th>${SZ.map(z=>`<th>${z==="XXL"?"2XL":z}</th>`).join("")}<th class="tot">TOTAL</th><th>PRECIO</th></tr>${rows}</table></div>
+   <div class="scroll"><table class="sh-t"><tr><th>MODELO</th><th>CORTE</th>${ZF.map(z=>`<th>${esc(zLbl(z)).toUpperCase()}</th>`).join("")}<th class="tot">TOTAL</th><th>PRECIO</th></tr>${rows}</table></div>
    ${o.env?`<table class="sh-t" style="margin-top:10px"><tr><th style="width:30%">ENVÍO</th><td>Unidades: <b>${o.env.u}</b></td><td>Precio unitario: <b>${eur(o.env.p)}</b></td></tr></table>`:""}
    <div class="sh-l" style="margin-top:16px">MONTAJE</div><div class="sh-mont">${(o.imgs||[]).length?o.imgs.map(u=>`<img alt="Montaje" ${imgAttr(u)}>`).join(""):`<div class="ph0"><div><b>Montaje del frontal y de la espalda</b><br>Añade la imagen aprobada en el pedido</div></div>`}</div>
    <div class="sh-l" style="margin-top:16px">OBSERVACIONES</div><div class="sh-obs">${esc(o.obs||"")}</div>`;
@@ -698,7 +703,7 @@ function renderCompras(){
   const sinL=S.orders.filter(o=>o.st==="pedir"&&!o.ln.length&&!o.arch);
   const sups=Object.keys(g);
   $("compras").innerHTML=sups.length?sups.map(s=>{const it=Object.values(g[s]),ids=[...new Set(it.flatMap(x=>[...x.os]))];
-    return `<div class="box sup"><h3>${esc(s)}</h3><div class="note">${ids.length} pedido${ids.length>1?"s":""}: ${ids.map(i=>{const o=S.orders.find(o=>o.id===i);return esc(cli(o.cli).n+(o.t?" · "+o.t:""));}).join(", ")}</div><div class="scroll"><table><tr><th>Prenda</th>${["XS","S","M","L","XL","XXL"].map(z=>`<th>${z}</th>`).join("")}<th>Total</th></tr>${it.map(x=>`<tr><td><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(x.pr,x.co,x.l)}"></i> ${esc(P(x.l).n)} ${esc(x.co.toLowerCase())}</td>${["XS","S","M","L","XL","XXL"].map(z=>`<td>${x.qs[z]||""}</td>`).join("")}<td><b>${Object.values(x.qs).reduce((a,b)=>a+b,0)}</b></td></tr>`).join("")}</table></div><div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn pri" data-buy="${ids.join(",")}">Marcar como pedido a ${esc(s)}</button></div></div>`;}).join("")
+    return `<div class="box sup"><h3>${esc(s)}</h3><div class="note">${ids.length} pedido${ids.length>1?"s":""}: ${ids.map(i=>{const o=S.orders.find(o=>o.id===i);return esc(cli(o.cli).n+(o.t?" · "+o.t:""));}).join(", ")}</div><div class="scroll"><table><tr><th>Prenda</th>${(it.ZC=zsAll(it.map(x=>({...x.l,qs:x.qs})))).map(z=>`<th>${esc(zLbl(z))}</th>`).join("")}<th>Total</th></tr>${it.map(x=>`<tr><td><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(x.pr,x.co,x.l)}"></i> ${esc(P(x.l).n)} ${esc(x.co.toLowerCase())}</td>${it.ZC.map(z=>`<td>${x.qs[z]||""}</td>`).join("")}<td><b>${Object.values(x.qs).reduce((a,b)=>a+b,0)}</b></td></tr>`).join("")}</table></div><div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn pri" data-buy="${ids.join(",")}">Marcar como pedido a ${esc(s)}</button></div></div>`;}).join("")
    +(sinL.length?`<div class="box sup"><h3>Sin prendas enlazadas</h3><div class="note">Pedidos sin prendas del catálogo: ábrelos desde Producción para ver qué hay que pedir.</div><ul class="log">${sinL.map(o=>`<li><b>${esc(cli(o.cli).n)}</b>${o.t?" · "+esc(o.t):""}</li>`).join("")}</ul></div>`:"")
    :`<div class="box empty">No hay nada pendiente de pedir. Cuando entre un pedido en «Pedir ropa» aparecerá aquí.</div>`;
 }
@@ -734,7 +739,7 @@ function nRender(){
    <label class="field">Corte<select data-k="corte">${["Normal","Cropped","Infantil"].map(c=>`<option ${c===l.corte?"selected":""}>${c}</option>`).join("")}</select></label></div>
    <div class="field">Estampados<div class="radio">${[[1,"1 · delante"],[2,"2 · delante y detrás"],["o","Otros"]].map(([v,t])=>`<label><input type="radio" name="est${i}" data-k="est" value="${v}" ${String(l.est)===String(v)?"checked":""}>${t}</label>`).join("")}</div></div>
    ${l.est=="o"?`<label class="field">¿Dónde va el estampado?<input data-k="estTxt" value="${esc(l.estTxt)}" placeholder="Por ejemplo: nuca y manga izquierda"></label>`:""}
-   <div class="field">Unidades por talla<div class="sizes">${SZ.map(z=>`<label class="sz"><b>${z}</b><input type="number" min="0" inputmode="numeric" data-k="qs" data-z="${z}" value="${l.qs[z]||""}" aria-label="Talla ${z}"></label>`).join("")}</div></div>
+   <div class="field">Unidades por talla<div class="sizes">${zs(l).map(z=>`<label class="sz"><b>${esc(zLbl(z))}</b><input type="number" min="0" inputmode="numeric" data-k="qs" data-z="${esc(z)}" value="${l.qs[z]||""}" aria-label="Talla ${esc(z)}"></label>`).join("")}</div></div>
    <div class="pu"><span class="note" data-k="info"></span><label>Precio/ud <input type="number" min="0" step="0.05" inputmode="decimal" data-k="pu" placeholder="tarifa"></label></div></div>`;}).join("");
   nCalc();
 }
@@ -953,9 +958,9 @@ async function shrink(f){try{const bm=await createImageBitmap(f),m=1800,k=Math.m
 
 /* ================= Catálogo real (tarifa pública de la web) ================= */
 let catP=null,PRK=[],PRN={};
-function loadCat(){return catP||(catP=fetch("catalogo.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{PR={};j.items.forEach(([r,n,s,c,t,tb])=>{PR[r]={n,s,c,p1:t,p2:tb||null};});PRK=Object.keys(PR);PRK.forEach(k=>PRN[k]=norm(k+" "+PR[k].n+" "+PR[k].s));S.catOk=true;})
+function loadCat(){return catP||(catP=fetch("catalogo.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{PR={};j.items.forEach(([r,n,s,c,t,tb,z])=>{PR[r]={n,s,c,p1:t,p2:tb||null,z:z||null};});PRK=Object.keys(PR);PRK.forEach(k=>PRN[k]=norm(k+" "+PR[k].n+" "+PR[k].s));S.catOk=true;})
   .catch(e=>{console.error(e);catP=null;toast("No se ha podido cargar el catálogo. Prueba otra vez en un momento.");}));}
-function snapLine(l){const p=PR[l.pr];if(!p)return {...l};const hex=(p.c.find(c=>c[0]===l.co)||["","#ccc"])[1];return {...l,pn:p.n,ps:p.s,hex,p1:p.p1,p2:p.p2||p.p1};}
+function snapLine(l){const p=PR[l.pr];if(!p)return {...l};const hex=(p.c.find(c=>c[0]===l.co)||["","#ccc"])[1];return {...l,pn:p.n,ps:p.s,hex,p1:p.p1,p2:p.p2||p.p1,z:p.z||null};}
 function prodList(inp){const ul=inp.parentElement.querySelector(".cbl");const q=norm(inp.value);
   if(!q||!S.catOk){ul.hidden=true;inp.setAttribute("aria-expanded","false");return;}
   const toks=q.split(/\s+/).filter(Boolean),res=[];
@@ -964,7 +969,7 @@ function prodList(inp){const ul=inp.parentElement.querySelector(".cbl");const q=
   ul.innerHTML=top.length?top.map((k,i)=>`<li role="option" data-pr="${esc(k)}" aria-selected="${i===0}"><b>${esc(k)}</b> ${esc(PR[k].n)}<small>${esc(PR[k].s)}</small></li>`).join(""):`<li class="none">Ninguna prenda con «${esc(inp.value)}»</li>`;
   ul.hidden=false;inp.setAttribute("aria-expanded","true");}
 function prodPick(inp,ref){const i=+inp.closest(".nl").dataset.i,l=D.ln[i],p=PR[ref];if(!p)return;
-  l.pr=ref;l.co=p.c[0]?p.c[0][0]:"";["pn","ps","hex","p1","p2"].forEach(k=>delete l[k]);nRender();
+  l.pr=ref;l.co=p.c[0]?p.c[0][0]:"";["pn","ps","hex","p1","p2","z"].forEach(k=>delete l[k]);const z=p.z||SZ;Object.keys(l.qs).forEach(k=>{if(!z.includes(k))delete l.qs[k];});nRender();
   if(finePointer.matches){const z=$("n-lines").querySelector(`[data-i="${i}"] [data-k="qs"]`);if(z)z.focus();}}
 $("n-lines").addEventListener("keydown",e=>{const t=e.target;if(t.dataset.k!=="buscar")return;const ul=t.parentElement.querySelector(".cbl");const it=t._items||[];
   if(ul.hidden||!it.length){return;}
