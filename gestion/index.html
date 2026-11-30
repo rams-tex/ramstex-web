@@ -518,8 +518,9 @@ const VIB=(()=>{const l=document.createElement("label");l.setAttribute("aria-hid
 function vibra(){try{if(navigator.vibrate&&navigator.vibrate(8))return;VIB.click();}catch(e){}}
 function dragStart(e){const oe=e.originalEvent||{},t=oe.touches&&oe.touches[0]||oe;DRAG={x:t.clientX??-1,y:t.clientY??-1};requestAnimationFrame(dragLoop);}
 function dragLoop(){if(!DRAG)return;const {x,y}=DRAG;
-  if(x>=0){const b=$("board"),r=b.getBoundingClientRect(),E=Math.min(60,r.width*.12);
-    const sp=d=>Math.min(14,Math.ceil(d/4));
+  if(x>=0){const b=$("board"),r=b.getBoundingClientRect(),movil=r.width<700,E=movil?r.width*.3:Math.min(70,r.width*.1);
+    /* en el móvil la zona que arrastra el tablero es ancha (30% de cada lado) y acelera cuanto más te acercas al borde */
+    const sp=d=>movil?Math.min(22,2+Math.ceil(d*d/(E*E)*20)):Math.min(14,Math.ceil(d/4));
     if(x<r.left+E)b.scrollLeft-=sp(r.left+E-x);else if(x>r.right-E)b.scrollLeft+=sp(x-(r.right-E));
     const el=document.elementFromPoint(x,y),col=el&&el.closest&&el.closest(".col"),l=col&&col.querySelector(".list");
     if(l){const lr=l.getBoundingClientRect(),V=50;if(y<lr.top+V)l.scrollTop-=sp(lr.top+V-y);else if(y>lr.bottom-V)l.scrollTop+=sp(y-(lr.bottom-V));}}
