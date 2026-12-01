@@ -60,6 +60,8 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.05;letter-spacing:-.02em;margin:
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid transparent;background:rgba(255,255,255,.94);color:#1a1716;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:36px;display:inline-flex;align-items:center;gap:6px}
 .chip[hidden]{display:none}
+/* en pantallas anchas las columnas crecen un poco y el conjunto queda centrado */
+@media (min-width:701px){.board>.col:first-of-type{margin-left:auto}.board>.col:last-of-type{margin-right:auto}}
 body.arrastrando .board{align-items:stretch}
 body.arrastrando .list{min-height:160px}
 body.arrastrando .addc{opacity:.35;pointer-events:none}
@@ -143,8 +145,8 @@ body:not(:has(#v-tablero.on)) .zb{display:none}
 @media (min-width:701px){#v-tablero .bar{flex-wrap:nowrap}#v-tablero .chips{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#v-tablero .chip{flex:none}#v-tablero .search{width:auto;flex:0 1 240px;min-width:140px}}
 .chip[aria-pressed=true]{border-color:#1a1716;background:#1a1716;color:#fff}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.board{flex:1;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:4px max(2vw,16px) 18px;scroll-snap-type:x proximity;min-height:420px}
-.col{flex:0 0 272px;background:var(--col);border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;max-height:100%;scroll-snap-align:start}
+.board{flex:1;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:4px max(2vw,16px) 18px;scroll-padding-inline:max(2vw,16px);scroll-snap-type:x proximity;min-height:420px}
+.col{flex:1 0 272px;max-width:340px;background:var(--col);border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;max-height:100%;scroll-snap-align:start}
 .col h2{margin:0;padding:12px 14px 6px;font-size:15px;font-weight:700;display:flex;align-items:baseline;gap:8px}
 .col h2 small{color:var(--mut);font-weight:400;font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums}
 .col p.hint{margin:0 14px 8px;font-size:13px;color:var(--mut)}
