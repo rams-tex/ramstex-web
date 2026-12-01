@@ -1,0 +1,9 @@
+roly: 407 modelos | stamina: 1591 modelos
+roly: 407 modelos | stamina: 1591 modelos
+Roly + Stamina: 1992 modelos (23067 referencias de color y talla)
+  Merchandising / Bolsas: 153
+  Merchandising / Mochilas: 110
+  Merchandising / Bolígrafos: 94
+  Ropa / Camisetas: 90
+  Ropa / Chaquetas: 85
+Modelos en data/roly.json: 1992
