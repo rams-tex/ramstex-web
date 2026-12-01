@@ -5,10 +5,34 @@ const BASE = "https://clientsws.gorfactory.es:2096";
 const USER = process.env.ROLY_USER, PASS = process.env.ROLY_PASSWORD;
 if (!USER || !PASS) { console.error("Faltan secretos de Roly"); process.exit(1); }
 
+// Desde finales de noviembre de 2026 Roly devuelve algunas respuestas (p. ej. /model/get) como un texto
+// con el JSON "aplanado": los saltos de línea cambiados por comas ("{,  \"models\": [, ..."). Se repara aquí.
+function reparar(t) {
+  let out = "", inStr = false, esc = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (inStr) { out += c; if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') { inStr = true; out += c; continue; }
+    if (c === ",") {
+      const prev = out.trimEnd().slice(-1);
+      let j = i + 1; while (j < t.length && /\s/.test(t[j])) j++;
+      if (prev === "{" || prev === "[" || prev === "," || t[j] === "}" || t[j] === "]" || t[j] === ",") continue;
+    }
+    out += c;
+  }
+  return out;
+}
+function leer(t) {
+  let j;
+  try { j = JSON.parse(t); } catch { j = JSON.parse(reparar(t)); }
+  if (typeof j === "string") { try { j = JSON.parse(j); } catch { j = JSON.parse(reparar(j)); } }
+  return j;
+}
 async function call(path, opts = {}) {
+  opts = { ...opts, headers: { Accept: "application/json", ...(opts.headers || {}) } };
   for (let i = 0; i < 3; i++) {
     const r = await fetch(BASE + path, opts);
-    if (r.ok) return r.json();
+    if (r.ok) return leer(await r.text());
     console.log("Reintento", r.status, path.slice(0, 60));
     await new Promise(res => setTimeout(res, 3000 * (i + 1)));
   }
