@@ -1,4 +1,4 @@
-Falk&Ross: 2263 estilos; 685 ya están en TopTex (no se suben); 0 sin foto; 1578 modelos importados, 6064 colores
+Falk&Ross: 2261 estilos; 726 ya están en TopTex (no se suben); 0 sin foto; 1535 modelos importados, 5974 colores
 
 No subidos por estar ya en TopTex:
 B&C Outerwear FG001
@@ -215,36 +215,57 @@ Classics 6606
 Classics 6606CF
 Classics 6606RC
 Classics 6606T
+Classics RXZ2109
 Flexfit 110C
 Flexfit 110M
+Flexfit 110MRC
 Flexfit 110MT
 Flexfit 110P
+Flexfit 110PT
+Flexfit 110RA
+Flexfit 110ST
 Flexfit 110T
 Flexfit 1500KC
 Flexfit 1501KC
+Flexfit 1502RB
+Flexfit 1535TH
+Flexfit 1545K
 Flexfit 180
 Flexfit 180A
 Flexfit 180AP
 Flexfit 180M
+Flexfit 5001
 Flexfit 5003
 Flexfit 5003AB
+Flexfit 5003BD
 Flexfit 5003CB
+Flexfit 5003FB
 Flexfit 5003OC
 Flexfit 5003OE
 Flexfit 5004AH
+Flexfit 5389AP
+Flexfit 5511UP
 Flexfit 5789M
 Flexfit 6005FC
 Flexfit 6005FW
+Flexfit 6006T
+Flexfit 6089BD
 Flexfit 6089CA
+Flexfit 6089CH
 Flexfit 6089CO
 Flexfit 6089F
 Flexfit 6089MC
+Flexfit 6089MS
 Flexfit 6089OC
+Flexfit 6089VM
 Flexfit 6100NU
 Flexfit 6110NU
 Flexfit 6196
 Flexfit 6197
 Flexfit 6210
+Flexfit 6245CD
+Flexfit 6245CW
+Flexfit 6245DC
 Flexfit 6245GW
 Flexfit 6245OC
 Flexfit 6245PT
@@ -252,32 +273,51 @@ Flexfit 6245RP
 Flexfit 6277
 Flexfit 6277
 Flexfit 6277 FV
+Flexfit 6277AS
+Flexfit 6277CA
 Flexfit 6277DC
 Flexfit 6277FM
+Flexfit 6277HM
 Flexfit 6277MC
 Flexfit 6277OC
 Flexfit 6277P
 Flexfit 6277RP
 Flexfit 6308
+Flexfit 6355
 Flexfit 6377
+Flexfit 6389
+Flexfit 6477
+Flexfit 6502
 Flexfit 6506
+Flexfit 6506CB
 Flexfit 6506T
 Flexfit 6511
 Flexfit 6511RM
 Flexfit 6533
 Flexfit 6560
+Flexfit 6584
+Flexfit 6588
 Flexfit 6606C
+Flexfit 6606CT
 Flexfit 6606MC
 Flexfit 6606RT
+Flexfit 6606TR
+Flexfit 6689M
+Flexfit 6777
 Flexfit 6778
 Flexfit 6789M
 Flexfit 6988
+Flexfit 6997
 Flexfit 7005
+Flexfit 7077RS
 Flexfit 7706
 Flexfit 7706FF
 Flexfit 7707
+Flexfit 8888
 Flexfit 9180
 Flexfit 9293
+Flexfit 9294
+Flexfit 9295
 Flexfit 9297
 Flexfit 9300
 Flexfit 9303
@@ -500,6 +540,7 @@ Result Urban R194F
 Result Urban R194M
 Result Urban R195X
 Result Urban R196X
+Result Winter Essentials R039X
 Result Winter Essentials R100X
 Result Winter Essentials R134X
 Result Winter Essentials R143X
