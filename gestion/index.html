@@ -60,6 +60,8 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.05;letter-spacing:-.02em;margin:
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid transparent;background:rgba(255,255,255,.94);color:#1a1716;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:36px;display:inline-flex;align-items:center;gap:6px}
 .chip[hidden]{display:none}
+.costet{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;padding-top:10px;border-top:2px solid var(--ink);font-size:15px}
+.costet b{font-size:18px;font-variant-numeric:tabular-nums}
 .fac table{width:100%;border-collapse:collapse;font-size:14px}
 .fac th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:0 0 6px}.fac th:first-child{text-align:left}
 .fac td{padding:6px 0;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.fac td:first-child{text-align:left;white-space:normal;padding-right:10px}
@@ -756,12 +758,23 @@ try{if(localStorage.getItem("rt-mini"))setMini(true)}catch(e){}
 function updArch(){const n=S.orders.filter(o=>o.arch).length,b=$("f-arch"); b.hidden=!n&&!S.f.arch; b.innerHTML=`Archivados <small style="opacity:.7">${n}</small>`; if(!n&&S.f.arch){S.f.arch=false;b.setAttribute("aria-pressed","false");renderBoard();}}
 $("board").addEventListener("keydown",e=>{const c=e.target.closest(".card");if(c&&e.key==="Enter")openPanel(+c.dataset.id);});
 
+/* costes de proveedor: solo los ve el administrador, salen de la tarifa del cálculo de precios diario */
+const COST={},COSTQ=new Set();let COSTF="";
+function costeDe(ref,co){if(!ref)return null;const k=ref+"\u0001"+co;if(COST[k]!=null)return {v:COST[k]};const vs=Object.keys(COST).filter(x=>x.startsWith(ref+"\u0001")).map(x=>COST[x]);return vs.length?{v:Math.min(...vs),aprox:1}:null;}
+async function cargarCostes(refs){const fal=refs.filter(r=>r&&!COSTQ.has(r));if(!ADMIN||!fal.length)return;fal.forEach(r=>COSTQ.add(r));
+  for(let i=0;i<fal.length;i+=100){const {data,error}=await SB.from("costes").select("ref,color,coste,fecha").in("ref",fal.slice(i,i+100));if(error){fal.forEach(r=>COSTQ.delete(r));return;}
+    data.forEach(r=>{COST[r.ref+"\u0001"+r.color]=+r.coste;COSTF=r.fecha.split("-").reverse().slice(0,2).join("/");});}
+  renderCompras();}
 function renderCompras(){
+  if(ADMIN)cargarCostes([...new Set(S.orders.filter(o=>o.st==="pedir"&&!o.arch).flatMap(o=>o.ln.map(l=>l.pr)))]);
   const g={};S.orders.filter(o=>o.st==="pedir"&&!o.arch).forEach(o=>o.ln.forEach(l=>{const p={...P(l)};if(!p.s||p.s==="—")p.s="Sin proveedor";const k=(l.pr||l.pn)+"|"+l.co;(g[p.s]=g[p.s]||{})[k]=g[p.s][k]||{pr:l.pr,co:l.co,l,qs:{},os:new Set()};Object.entries(l.qs).forEach(([z,n])=>{g[p.s][k].qs[z]=(g[p.s][k].qs[z]||0)+n;});g[p.s][k].os.add(o.id);}));
   const sinL=S.orders.filter(o=>o.st==="pedir"&&!o.ln.length&&!o.arch);
   const sups=Object.keys(g);
   $("compras").innerHTML=sups.length?sups.map(s=>{const it=Object.values(g[s]),ids=[...new Set(it.flatMap(x=>[...x.os]))];
-    return `<div class="box sup"><h3>${esc(s)}</h3><div class="note">${ids.length} pedido${ids.length>1?"s":""}: ${ids.map(i=>{const o=S.orders.find(o=>o.id===i);return esc(cli(o.cli).n+(o.t?" · "+o.t:""));}).join(", ")}</div><div class="scroll"><table><tr><th>Prenda</th>${(it.ZC=zsAll(it.map(x=>({...x.l,qs:x.qs})))).map(z=>`<th>${esc(zLbl(z))}</th>`).join("")}<th>Total</th></tr>${it.map(x=>`<tr><td><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(x.pr,x.co,x.l)}"></i> ${esc(P(x.l).n)} ${esc(x.co.toLowerCase())}</td>${it.ZC.map(z=>`<td>${x.qs[z]||""}</td>`).join("")}<td><b>${Object.values(x.qs).reduce((a,b)=>a+b,0)}</b></td></tr>`).join("")}</table></div><div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn pri" data-buy="${ids.join(",")}">Marcar como pedido a ${esc(s)}</button></div></div>`;}).join("")
+    return `<div class="box sup"><h3>${esc(s)}</h3><div class="note">${ids.length} pedido${ids.length>1?"s":""}: ${ids.map(i=>{const o=S.orders.find(o=>o.id===i);return esc(cli(o.cli).n+(o.t?" · "+o.t:""));}).join(", ")}</div><div class="scroll"><table><tr><th>Prenda</th>${(it.ZC=zsAll(it.map(x=>({...x.l,qs:x.qs})))).map(z=>`<th>${esc(zLbl(z))}</th>`).join("")}<th>Total</th>${ADMIN?"<th>Coste/ud</th><th>Coste</th>":""}</tr>${it.map(x=>{const n=Object.values(x.qs).reduce((a,b)=>a+(+b||0),0),c=ADMIN?costeDe(x.pr,x.co):null;if(c)it.CT=(it.CT||0)+c.v*n;else if(ADMIN)it.SC=(it.SC||0)+1;
+      return `<tr><td><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(x.pr,x.co,x.l)}"></i> ${esc(P(x.l).n)} ${esc(x.co.toLowerCase())}</td>${it.ZC.map(z=>`<td>${x.qs[z]||""}</td>`).join("")}<td><b>${n}</b></td>${ADMIN?`<td>${c?(c.aprox?"≈ ":"")+eur(c.v):"—"}</td><td>${c?eur(c.v*n):"—"}</td>`:""}</tr>`;}).join("")}</table></div>
+     ${ADMIN&&(it.CT||it.SC)?`<div class="costet"><span>Coste del pedido a ${esc(s)} <span class="note">(sin IVA ni portes${COSTF?", tarifa del "+COSTF:""})</span></span><b>${eur(it.CT||0)}</b></div>${it.SC?`<div class="note" style="text-align:right">${it.SC} prenda${it.SC>1?"s":""} sin coste conocido (no está en la tarifa o es una prenda propia).</div>`:""}`:""}
+     <div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn pri" data-buy="${ids.join(",")}">Marcar como pedido a ${esc(s)}</button></div></div>`;}).join("")
    +(sinL.length?`<div class="box sup"><h3>Sin prendas enlazadas</h3><div class="note">Pedidos sin prendas del catálogo: ábrelos desde Producción para ver qué hay que pedir.</div><ul class="log">${sinL.map(o=>`<li><b>${esc(cli(o.cli).n)}</b>${o.t?" · "+esc(o.t):""}</li>`).join("")}</ul></div>`:"")
    :`<div class="box empty">No hay nada pendiente de pedir. Cuando entre un pedido en «Pedir ropa» aparecerá aquí.</div>`;
 }

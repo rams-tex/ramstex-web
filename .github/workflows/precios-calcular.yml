@@ -54,6 +54,14 @@ jobs:
           MAKITO_CLIENT_ID: ${{ secrets.MAKITO_CLIENT_ID }}
           MAKITO_CLIENT_SECRET: ${{ secrets.MAKITO_CLIENT_SECRET }}
         run: node scripts/precios-calcular.mjs
+      - name: Costes a la gestión (solo administradores)
+        continue-on-error: true
+        env:
+          BASE: ${{ secrets.JHK_TOKEN }}
+          REVISION: ${{ runner.temp }}/revision.json
+        run: |
+          K=$(printf 'ramstex-precios:%s' "$BASE" | sha256sum | cut -d' ' -f1)
+          GESTION_TOKEN=$(printf 'gestion-costes:%s' "$K" | sha256sum | cut -d' ' -f1) node scripts/costes-gestion.mjs
       - name: Cifrar la revisión y guardar
         env:
           BASE: ${{ secrets.JHK_TOKEN }}
