@@ -807,7 +807,7 @@ const newLine=(pr)=>({pr:pr&&PR[pr]?pr:"",co:pr&&PR[pr]&&PR[pr].c[0]?PR[pr].c[0]
 const catTxt=k=>PR[k]?k+" — "+PR[k].n+" ("+PR[k].s+")":"";
 function nRender(){
   $("n-lines").innerHTML=D.ln.map((l,i)=>{const p=PR[l.pr]||{c:l.co?[[l.co,l.hex||"#ccc"]]:[],n:l.pn||""};return `<div class="nl" data-i="${i}">
-   <div class="nl-h"><span>Prenda ${i+1}</span>${D.ln.length>1?`<button type="button" data-rm="${i}">Quitar</button>`:""}</div>
+   <div class="nl-h"><span>Prenda ${i+1}${i&&(l.pr?l.pr===D.ln[i-1].pr:l.pn&&l.pn===D.ln[i-1].pn)?" · otro color":""}</span><span style="display:flex;gap:6px">${l.pr||l.pn?`<button type="button" data-otro="${i}">+ Otro color</button>`:""}${D.ln.length>1?`<button type="button" data-rm="${i}">Quitar</button>`:""}</span></div>
    <div class="field combo"><label for="nb-${i}">Prenda (de la web o propia)</label><input id="nb-${i}" data-k="buscar" value="${esc(catTxt(l.pr)||(l.pn?(l.pr?l.pr+" — ":"")+l.pn+(l.custom?" (propia)":""):""))}" placeholder="${S.catOk?"Busca en la web o escribe una prenda nueva":"Cargando catálogo…"}" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="nbl-${i}"><ul class="cbl" id="nbl-${i}" role="listbox" hidden></ul></div>
    ${l.custom?`<label class="field">Proveedor<input data-k="ps" value="${esc(l.ps||"")}" placeholder="Por ejemplo: partida de Juan, Gildan, Amazon…"></label>`:""}
    <div class="row2">${l.custom?`<label class="field">Color<input data-k="cot" value="${esc(l.co||"")}" placeholder="Por ejemplo: negro"></label>`:`<label class="field">Color<select data-k="co" ${p.c.length?"":"disabled"}>${p.c.length?p.c.map(c=>`<option ${c[0]===l.co?"selected":""}>${esc(c[0])}</option>`).join(""):"<option>Elige primero la prenda</option>"}</select></label>`}
@@ -836,7 +836,15 @@ $("n-lines").addEventListener("input",e=>{const t=e.target,box=t.closest(".nl");
 $("n-lines").addEventListener("change",e=>{const t=e.target,box=t.closest(".nl");if(!box)return;const l=D.ln[+box.dataset.i],k=t.dataset.k;
   if(k==="co"||k==="corte"){l[k]=t.value;}
   else if(k==="est"){l.est=t.value==="o"?"o":+t.value;nRender();}});
-$("n-lines").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){D.ln.splice(+b.dataset.rm,1);nRender();}});
+$("n-lines").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){D.ln.splice(+b.dataset.rm,1);nRender();return;}
+  /* misma prenda en otro color: copia la prenda, el corte, el estampado y el precio a mano; tallas vacías */
+  const ot=e.target.closest("[data-otro]");if(ot){const i=+ot.dataset.otro,l=D.ln[i],p=PR[l.pr];
+    const usados=D.ln.filter(x=>x.pr===l.pr&&(x.pn||"")===(l.pn||"")).map(x=>x.co);
+    const co=p&&p.c.length?((p.c.find(c=>!usados.includes(c[0]))||p.c[0])[0]):"";
+    const n={...JSON.parse(JSON.stringify(l)),co,qs:{},rec:{}};delete n.hex;
+    let j=i+1;while(j<D.ln.length&&D.ln[j].pr===l.pr&&(D.ln[j].pn||"")===(l.pn||""))j++;
+    D.ln.splice(j,0,n);nRender();
+    const el=$("n-lines").querySelector(`[data-i="${j}"]`);if(el){el.scrollIntoView({block:"nearest",behavior:"smooth"});const f=el.querySelector(l.custom?'[data-k="cot"]':'[data-k="co"]');if(f&&finePointer.matches)f.focus();}}});
 $("n-add").onclick=()=>{D.ln.push(newLine());nRender();const b=$("n-lines").querySelector(`[data-i="${D.ln.length-1}"] [data-k="buscar"]`);if(b&&finePointer.matches)b.focus();};
 const nThumbs=()=>{$("n-thumbs").innerHTML=D.imgs.map((u,i)=>`<div class="th"><img alt="Montaje ${i+1}" ${imgAttr(u)}><button type="button" data-nrm="${i}" aria-label="Quitar imagen">×</button></div>`).join("");};
 const nImgs=async files=>{for(const f of [...files].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type)).slice(0,3-D.imgs.length)){D.imgs.push(await shrink(f));nThumbs();}};
