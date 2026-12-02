@@ -617,6 +617,7 @@ function openPanel(id){
   const autoU=!o.tg.urg&&isUrg(o);
   const log=(S.log[o.id]||[]).map(([w,t,d])=>`<li><b>${esc(w)}</b> ${esc(t)} · ${esc(d)}</li>`).join("");
   $("p-body").innerHTML=`
+   <div class="sec"><label class="field">Nombre de la producción<input id="p-t" value="${esc(o.t||"")}" placeholder="Por ejemplo: Sudaderas staff" autocomplete="off" enterkeyhint="done"></label></div>
    <div class="sec row2"><label class="field">Fase<select id="p-st">${COLS.map(([k,nm])=>`<option value="${k}" ${k===o.st?"selected":""}>${nm}</option>`).join("")}</select></label><label class="field">Entrega<input type="date" id="p-due" value="${o.due||""}"></label></div>
    <div class="sec"><div class="box cli"><div><b>${esc(c.n)}</b>${c.rs?`<small>${esc(c.rs)}</small>`:""}${c.nif!=="—"?`<small>NIF ${esc(c.nif)}${c.pob?" · "+esc(c.pob):""}</small>`:`<small style="color:var(--urg)">Sin datos fiscales</small>`}${c.tel||c.m!=="—"?`<small>${esc([c.tel,c.m!=="—"?c.m:""].filter(Boolean).join(" · "))}</small>`:""}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn" type="button" id="p-cc" style="min-height:34px;padding:4px 12px;font-size:13px">Cambiar cliente</button><button class="btn" type="button" id="p-ce" style="min-height:34px;padding:4px 12px;font-size:13px">Datos</button></div></div>
      <div class="combo" id="p-ccb" hidden style="margin-top:8px"><input id="p-cq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p-cl" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Escribe el cliente correcto" class="desc-ed" style="min-height:42px;resize:none"><ul class="cbl" id="p-cl" role="listbox" hidden></ul></div></div>
@@ -638,11 +639,13 @@ function openPanel(id){
 function closePanel(){S.open=null;$("scrim").classList.remove("on");$("panel").classList.remove("on");}
 $("p-x").onclick=closePanel; $("scrim").onclick=closePanel;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.qm!=null)closeQM();else if(S.add){S.add=null;renderBoard();}else closePanel();}});
+$("p-body").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-t"){e.preventDefault();e.target.blur();}});
 $("p-body").addEventListener("change",e=>{const o=S.orders.find(x=>x.id===S.open);if(!o)return;const t=e.target;
   if(t.id==="p-st")move(o.id,t.value);
   else if(t.id==="p-due"){o.due=t.value;addLog(o,"cambió la fecha de entrega");renderAll();openPanel(o.id);}
   else if(t.dataset.tec){const set=new Set(o.tec||["DTF"]);t.checked?set.add(t.dataset.tec):set.delete(t.dataset.tec);o.tec=[...set];DB.soon();}
   else if(t.id==="p-obs"){o.obs=t.value;addLog(o,"editó las observaciones");}
+  else if(t.id==="p-t"){const v=t.value.trim();if(v===o.t)return;o.t=v;addLog(o,"cambió el nombre a «"+(v||"—")+"»");$("p-tt").innerHTML=ttl(o);renderBoard();DB.soon();}
   else if(t.id==="p-nota"){o.nota=t.value;addLog(o,"editó la descripción");renderBoard();}
   else if(t.id==="p-eu"||t.id==="p-ep"){const u=+$("p-eu").value,pp=+$("p-ep").value;o.env=u>0?{u,p:pp||0}:null;DB.soon();repintar(o);}
   else if(t.dataset.ex!=null){const x=o.ext[+t.dataset.ex];if(!x)return;const k=t.dataset.exk;x[k]=k==="c"?t.value.trim():(t.value===""?"":+t.value);addLog(o,"editó el extra «"+(x.c||"Extra")+"»");repintar(o);}
