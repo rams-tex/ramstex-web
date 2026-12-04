@@ -599,6 +599,8 @@ function renderKpis(){
 }
 function topOrd(st){const os=S.orders.filter(o=>o.st===st);return os.length?Math.min(...os.map(o=>o.ord||0))-1:0;}
 function botOrd(st){const os=S.orders.filter(o=>o.st===st);return os.length?Math.max(...os.map(o=>o.ord||0))+1:0;}
+// Al llegar toda la ropa: con «DTF pedido» va justo debajo del último que también lo tiene; sin él, al final de «Recibido»
+function ordLlegada(o){const st="recibido";if(!(o.tg&&o.tg.dtf))return botOrd(st);const os=S.orders.filter(x=>x.st===st&&x!==o&&!x.arch).sort((x,y)=>(x.ord||0)-(y.ord||0));const d=os.filter(x=>x.tg&&x.tg.dtf);if(!d.length)return topOrd(st);const m=d[d.length-1].ord||0,nx=os.find(x=>(x.ord||0)>m);return nx?(m+(nx.ord||0))/2:m+1;}
 function move(id,st,keepOrd){
   const o=S.orders.find(x=>x.id===id); if(!o||o.st===st){renderAll();return;}
   if(!keepOrd)o.ord=topOrd(st);
@@ -689,7 +691,7 @@ $("p-body").addEventListener("click",e=>{const pt=e.target.closest("[data-ptag]"
   const b=e.target.closest(".sz");if(!b)return;const o=S.orders.find(x=>x.id===S.open),l=o.ln[+b.dataset.l],z=b.dataset.z;l.rec[z]=!l.rec[z];
   const all=o.ln.every(x=>Object.keys(x.qs).filter(k=>x.qs[k]).every(k=>x.rec[k]));
   addLog(o,(l.rec[z]?"recibió ":"desmarcó ")+z+" de "+P(l).n.toLowerCase());
-  if(all&&["pedir","comprado"].includes(o.st)){o.st="recibido";addLog(o,"movió a «Recibido» (toda la ropa ha llegado)");toast("Ha llegado todo: pasa a «Recibido»");}
+  if(all&&["pedir","comprado"].includes(o.st)){o.ord=ordLlegada(o);o.st="recibido";S.moved=o.id;addLog(o,"movió a «Recibido» (toda la ropa ha llegado)");toast("Ha llegado todo: pasa a «Recibido»");}
   renderAll();openPanel(o.id);});
 $("p-body").addEventListener("submit",e=>{e.preventDefault();const o=S.orders.find(x=>x.id===S.open),v=$("p-ct").value.trim();if(!v)return;addLog(o,"comentó: "+v);openPanel(o.id);});
 $("board").addEventListener("click",e=>{
