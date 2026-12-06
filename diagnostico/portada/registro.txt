@@ -1,0 +1,60 @@
+OK 03806-blanco-f 1400x1400 alpha 824684
+OK 03806-blanco-b 1400x1400 alpha 840192
+OK 03806-negro-profundo-f 1400x1400 alpha 942715
+OK 03806-negro-profundo-b 1400x1400 alpha 911731
+OK 03806-blanco-hueso-f 1400x1400 alpha 866438
+OK 03806-blanco-hueso-b 1400x1400 alpha 858756
+OK 03806-amarillo-claro-f 1400x1400 alpha 948699
+OK 03806-amarillo-claro-b 1400x1400 alpha 945103
+OK 03806-rojo-vivo-f 1400x1400 alpha 1214370
+OK 03806-rojo-vivo-b 1400x1400 alpha 1227765
+OK 03806-lilas-f 1400x1400 alpha 1008242
+OK 03806-lilas-b 1400x1400 alpha 963026
+OK 03806-caqui-f 1400x1400 alpha 1184195
+OK 03806-caqui-b 1400x1400 alpha 1242076
+OK 03806-azur-f 1400x1400 alpha 1037431
+OK 03806-azur-b 1400x1400 alpha 1037231
+OK 03806-tierra-sombra-f 1400x1400 alpha 1349285
+OK 03806-tierra-sombra-b 1400x1400 alpha 1261114
+ERR 404 swrakng-white-f
+ERR 404 swrakng-white-b
+ERR 404 swrakng-black-f
+ERR 404 swrakng-black-b
+ERR 404 swrakng-red-f
+ERR 404 swrakng-red-b
+ERR 404 swrakng-navy-f
+ERR 404 swrakng-navy-b
+ERR 404 swrakng-kelly-green-f
+ERR 404 swrakng-kelly-green-b
+ERR 404 swrakng-silver-f
+ERR 404 swrakng-silver-b
+ERR 404 swrakng-butter-cream-f
+ERR 404 swrakng-butter-cream-b
+ERR 404 swrakng-mauve-light-f
+ERR 404 swrakng-mauve-light-b
+ERR 404 swrakng-mocha-mousse-f
+ERR 404 swrakng-mocha-mousse-b
+ERR 404 swkngover-white-f
+ERR 404 swkngover-white-b
+ERR 404 swkngover-black-f
+ERR 404 swkngover-black-b
+ERR 404 swkngover-chocolate-f
+ERR 404 swkngover-chocolate-b
+ERR 404 swkngover-sky-blue-f
+ERR 404 swkngover-sky-blue-b
+ERR 404 swkngover-silver-f
+ERR 404 swkngover-silver-b
+ERR 404 swkngover-butter-cream-f
+ERR 404 swkngover-butter-cream-b
+ERR 404 swkngover-teal-f
+ERR 404 swkngover-teal-b
+ERR 404 swkngover-future-dark-f
+ERR 404 swkngover-future-dark-b
+OK kp165-washed-black-f 2678x2500 alpha 4389024
+OK kp165-washed-blue-quartz-f 2678x2500 alpha 4603427
+OK kp165-washed-dark-pink-f 2678x2500 alpha 3653821
+OK kp165-washed-ivy-green-f 2678x2500 alpha 3732611
+OK kp165-washed-navy-f 2678x2500 alpha 3700261
+OK kp165-washed-orange-brick-f 2678x2500 alpha 4383169
+OK kp165-washed-red-f 2678x2500 alpha 4885126
+OK kp165-washed-sand-f 2678x2500 alpha 4518510
