@@ -1,60 +1,34 @@
-OK 03806-blanco-f 1400x1400 alpha 824684
-OK 03806-blanco-b 1400x1400 alpha 840192
-OK 03806-negro-profundo-f 1400x1400 alpha 942715
-OK 03806-negro-profundo-b 1400x1400 alpha 911731
-OK 03806-blanco-hueso-f 1400x1400 alpha 866438
-OK 03806-blanco-hueso-b 1400x1400 alpha 858756
-OK 03806-amarillo-claro-f 1400x1400 alpha 948699
-OK 03806-amarillo-claro-b 1400x1400 alpha 945103
-OK 03806-rojo-vivo-f 1400x1400 alpha 1214370
-OK 03806-rojo-vivo-b 1400x1400 alpha 1227765
-OK 03806-lilas-f 1400x1400 alpha 1008242
-OK 03806-lilas-b 1400x1400 alpha 963026
-OK 03806-caqui-f 1400x1400 alpha 1184195
-OK 03806-caqui-b 1400x1400 alpha 1242076
-OK 03806-azur-f 1400x1400 alpha 1037431
-OK 03806-azur-b 1400x1400 alpha 1037231
-OK 03806-tierra-sombra-f 1400x1400 alpha 1349285
-OK 03806-tierra-sombra-b 1400x1400 alpha 1261114
-ERR 404 swrakng-white-f
-ERR 404 swrakng-white-b
-ERR 404 swrakng-black-f
-ERR 404 swrakng-black-b
-ERR 404 swrakng-red-f
-ERR 404 swrakng-red-b
-ERR 404 swrakng-navy-f
-ERR 404 swrakng-navy-b
-ERR 404 swrakng-kelly-green-f
-ERR 404 swrakng-kelly-green-b
-ERR 404 swrakng-silver-f
-ERR 404 swrakng-silver-b
-ERR 404 swrakng-butter-cream-f
-ERR 404 swrakng-butter-cream-b
-ERR 404 swrakng-mauve-light-f
-ERR 404 swrakng-mauve-light-b
-ERR 404 swrakng-mocha-mousse-f
-ERR 404 swrakng-mocha-mousse-b
-ERR 404 swkngover-white-f
-ERR 404 swkngover-white-b
-ERR 404 swkngover-black-f
-ERR 404 swkngover-black-b
-ERR 404 swkngover-chocolate-f
-ERR 404 swkngover-chocolate-b
-ERR 404 swkngover-sky-blue-f
-ERR 404 swkngover-sky-blue-b
-ERR 404 swkngover-silver-f
-ERR 404 swkngover-silver-b
-ERR 404 swkngover-butter-cream-f
-ERR 404 swkngover-butter-cream-b
-ERR 404 swkngover-teal-f
-ERR 404 swkngover-teal-b
-ERR 404 swkngover-future-dark-f
-ERR 404 swkngover-future-dark-b
-OK kp165-washed-black-f 2678x2500 alpha 4389024
-OK kp165-washed-blue-quartz-f 2678x2500 alpha 4603427
-OK kp165-washed-dark-pink-f 2678x2500 alpha 3653821
-OK kp165-washed-ivy-green-f 2678x2500 alpha 3732611
-OK kp165-washed-navy-f 2678x2500 alpha 3700261
-OK kp165-washed-orange-brick-f 2678x2500 alpha 4383169
-OK kp165-washed-red-f 2678x2500 alpha 4885126
-OK kp165-washed-sand-f 2678x2500 alpha 4518510
+OK swrakng-white-f 1242x1560 opaque 307815
+OK swrakng-white-b 1242x1560 opaque 275462
+OK swrakng-black-f 1242x1560 opaque 480738
+OK swrakng-black-b 1242x1560 opaque 466590
+OK swrakng-red-f 1242x1560 opaque 361322
+OK swrakng-red-b 1242x1560 opaque 409992
+OK swrakng-navy-f 1242x1560 opaque 557706
+OK swrakng-navy-b 1242x1560 opaque 523344
+OK swrakng-kelly-green-f 1242x1560 opaque 988643
+OK swrakng-kelly-green-b 1242x1560 opaque 905267
+OK swrakng-silver-f 1242x1560 opaque 580000
+OK swrakng-silver-b 1242x1560 opaque 514739
+OK swrakng-butter-cream-f 1242x1560 opaque 585954
+OK swrakng-butter-cream-b 1242x1560 opaque 613419
+OK swrakng-mauve-light-f 1242x1560 opaque 298151
+OK swrakng-mauve-light-b 1242x1560 opaque 283869
+OK swrakng-mocha-mousse-f 1242x1560 opaque 675952
+OK swrakng-mocha-mousse-b 1242x1560 opaque 816833
+OK swkngover-white-f 1242x1560 opaque 293368
+OK swkngover-white-b 1242x1560 opaque 202301
+OK swkngover-black-f 1242x1560 opaque 311580
+OK swkngover-black-b 1242x1560 opaque 258785
+OK swkngover-chocolate-f 1242x1560 opaque 482049
+OK swkngover-chocolate-b 1242x1560 opaque 319612
+OK swkngover-sky-blue-f 1242x1560 opaque 477936
+OK swkngover-sky-blue-b 1242x1560 opaque 547428
+OK swkngover-silver-f 1242x1560 opaque 373305
+OK swkngover-silver-b 1242x1560 opaque 387743
+OK swkngover-butter-cream-f 1242x1560 opaque 770426
+OK swkngover-butter-cream-b 1242x1560 opaque 595684
+OK swkngover-teal-f 1242x1560 opaque 469281
+OK swkngover-teal-b 1242x1560 opaque 515988
+OK swkngover-future-dark-f 1242x1560 opaque 649445
+OK swkngover-future-dark-b 1242x1560 opaque 526036
