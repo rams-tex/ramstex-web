@@ -1,0 +1,43 @@
+name: Fotos para la propuesta de portada
+# Descarga las fotos por color (delante y espalda) de los más vendidos y las guarda en esta rama (diagnostico/portada/fotos).
+# Solo se usa en la rama portada-fotos; se puede borrar después.
+on:
+  push:
+    branches: [portada-fotos]
+    paths: [".github/workflows/portada-fotos.yml", "diagnostico/portada/urls.txt"]
+permissions:
+  contents: write
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save sharp@0.33
+      - name: Descargar y convertir
+        run: |
+          mkdir -p diagnostico/portada/fotos
+          cat > /tmp/bajar.mjs <<'JS'
+          import fs from "fs"; import sharp from "sharp";
+          const L=fs.readFileSync("diagnostico/portada/urls.txt","utf8").trim().split("\n").map(l=>l.split(" "));
+          for(const [n,u] of L){
+            try{
+              const r=await fetch(u,{headers:{"User-Agent":"Mozilla/5.0"}});
+              if(!r.ok){console.log("ERR",r.status,n);continue;}
+              const b=Buffer.from(await r.arrayBuffer());
+              const im=sharp(b); const m=await im.metadata();
+              await sharp(b).resize({height:1400,width:1400,fit:"inside",withoutEnlargement:true}).webp({quality:90,alphaQuality:95}).toFile(`diagnostico/portada/fotos/${n}.webp`);
+              console.log("OK",n,m.width+"x"+m.height,m.hasAlpha?"alpha":"opaque",b.length);
+            }catch(e){console.log("ERR",n,e.message);}
+          }
+          JS
+          node /tmp/bajar.mjs | tee diagnostico/portada/registro.txt
+      - name: Guardar en la rama
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add diagnostico/portada
+          git commit -m "Fotos para la propuesta de portada [skip ci]" || exit 0
+          git push
