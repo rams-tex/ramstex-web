@@ -1,4 +1,4 @@
-Falk&Ross: 2261 estilos; 726 ya están en TopTex (no se suben); 0 sin foto; 1535 modelos importados, 5974 colores
+Falk&Ross: 2259 estilos; 727 ya están en TopTex (no se suben); 0 sin foto; 1532 modelos importados, 5956 colores
 
 No subidos por estar ya en TopTex:
 B&C Outerwear FG001
@@ -313,6 +313,7 @@ Flexfit 7077RS
 Flexfit 7706
 Flexfit 7706FF
 Flexfit 7707
+Flexfit 8110
 Flexfit 8888
 Flexfit 9180
 Flexfit 9293
