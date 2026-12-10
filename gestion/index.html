@@ -219,6 +219,11 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
 .sz{border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center;min-width:58px;font-size:13px;cursor:pointer;background:var(--bg)}
 .sz b{display:block;font-size:15px}
 .sz.ok{border-color:var(--grn);background:var(--grnbg)}
+.cpb{display:inline-flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--ink);transition:background-color .15s ease,border-color .15s ease}
+.cpb.ok{border-color:var(--grn);background:var(--grnbg)}
+.cpb:active{transform:scale(.97)}
+.card .ln .ck{color:var(--grn);font-weight:700;margin-left:-2px}
+.card .ln.comp{color:var(--ink)}
 .log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mut)}
 .log li{padding:5px 0;border-top:1px solid var(--line)}
 .log li b{color:var(--ink)}
@@ -397,7 +402,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <div class="wrap"><div class="kpis" id="kpis"></div><div class="grid"><div class="box"><h4 style="margin:0 0 6px">Próximas entregas</h4><div id="r-ent"></div></div><div class="box"><h4 style="margin:0 0 6px">Pendiente de facturar</h4><div id="r-fac"></div></div></div></div>
   </section>
   <section class="view" id="v-compras">
-    <div class="bar"><h1>Lista de compra</h1><span class="note">Todo lo que está en «Pedir ropa», sumado por proveedor y talla. Al marcarlo como pedido, la tarjeta pasa sola a «Comprado».</span></div>
+    <div class="bar"><h1>Lista de compra</h1><span class="note">Lo que falta comprar de «Pedir ropa», sumado por proveedor y talla. Al marcar un proveedor como pedido, sus prendas quedan compradas, y la tarjeta pasa sola a «Comprado» cuando ya no le falta nada.</span></div>
     <div class="wrap"><div class="grid" id="compras"></div></div>
   </section>
   <section class="view" id="v-equipo">
@@ -532,8 +537,9 @@ function visible(o){
 }
 function cardHTML(o){
   const tags=Object.keys(TAGS).filter(k=>k==="urg"?isUrg(o):o.tg[k]).map(k=>`<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span>`).join("");
-  const lines=o.ln.map(l=>`<div class="ln"><i class="sw" style="background:${color(l.pr,l.co,l)}"></i>${uds(l)} ${esc(P(l).n)} ${esc(l.co.toLowerCase())}${l.corte!=="Normal"?" "+esc(l.corte.toLowerCase()):""} · ${esc(estTxt(l))}</div>`).join("");
-  return `<div class="card" data-id="${o.id}" tabindex="0" role="button"><div class="hd"><div class="tt">${ttl(o)}</div>${oUds(o)?`<span class="uds">${oUds(o)} uds</span>`:""}<button class="qb" data-q="${o.id}" aria-label="Acciones rápidas" aria-haspopup="true" aria-expanded="${S.qm===o.id}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg></button></div>${(o.imgs||[]).length?`<img class="cardimg" alt="Montaje" ${imgAttr(o.imgs[0])}>`:""}${lines}${!o.ln.length&&o.nota?`<div class="ln desc">${esc(o.nota.split("\n").filter(Boolean).slice(0,3).join("\n"))}${o.nota.split("\n").filter(Boolean).length>3?"…":""}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}<div class="mi">${o.nota?`<span title="Tiene descripción">≡</span>`:""}${(o.imgs||[]).length?`<span title="Tiene montaje">▣</span>`:""}${oUds(o)?`<span>${oUds(o)} uds</span>`:""}${o.due?`<span class="${isUrg(o)?"late":""}">${dueTxt(o)}</span>`:""}${o.who?`<span>${esc(o.who)}</span>`:""}</div>${o.due||o.who?`<div class="foot"><span class="due ${isUrg(o)?"late":""}">${o.due?dueTxt(o):""}</span>${o.who?`<span class="av" title="Responsable">${esc(o.who)}</span>`:""}</div>`:""}</div>`;
+  const cpar=o.st==="pedir"&&o.ln.length>1&&o.ln.some(l=>l.comp)?o.ln.filter(l=>l.comp).length:0;
+  const lines=o.ln.map(l=>`<div class="ln${o.st==="pedir"&&l.comp?" comp":""}"><i class="sw" style="background:${color(l.pr,l.co,l)}"></i>${o.st==="pedir"&&l.comp?'<span class="ck" title="Ya comprada">✓</span>':""}${uds(l)} ${esc(P(l).n)} ${esc(l.co.toLowerCase())}${l.corte!=="Normal"?" "+esc(l.corte.toLowerCase()):""} · ${esc(estTxt(l))}</div>`).join("");
+  return `<div class="card" data-id="${o.id}" tabindex="0" role="button"><div class="hd"><div class="tt">${ttl(o)}</div>${oUds(o)?`<span class="uds">${oUds(o)} uds</span>`:""}<button class="qb" data-q="${o.id}" aria-label="Acciones rápidas" aria-haspopup="true" aria-expanded="${S.qm===o.id}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg></button></div>${(o.imgs||[]).length?`<img class="cardimg" alt="Montaje" ${imgAttr(o.imgs[0])}>`:""}${lines}${!o.ln.length&&o.nota?`<div class="ln desc">${esc(o.nota.split("\n").filter(Boolean).slice(0,3).join("\n"))}${o.nota.split("\n").filter(Boolean).length>3?"…":""}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}${cpar?`<div class="ln" style="color:var(--grn);font-weight:600">Comprado ${cpar} de ${o.ln.length} prendas</div>`:""}<div class="mi">${cpar?`<span style="color:var(--grn)">Comprado ${cpar}/${o.ln.length}</span>`:""}${o.nota?`<span title="Tiene descripción">≡</span>`:""}${(o.imgs||[]).length?`<span title="Tiene montaje">▣</span>`:""}${oUds(o)?`<span>${oUds(o)} uds</span>`:""}${o.due?`<span class="${isUrg(o)?"late":""}">${dueTxt(o)}</span>`:""}${o.who?`<span>${esc(o.who)}</span>`:""}</div>${o.due||o.who?`<div class="foot"><span class="due ${isUrg(o)?"late":""}">${o.due?dueTxt(o):""}</span>${o.who?`<span class="av" title="Responsable">${esc(o.who)}</span>`:""}</div>`:""}</div>`;
 }
 const addForm=k=>`<form class="addf" data-addf="${k}" autocomplete="off"><div class="combo"><input id="a-cli" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="a-cl" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" placeholder="Cliente" aria-label="Cliente"><ul class="cbl" id="a-cl" role="listbox" hidden></ul></div><input id="a-t" placeholder="Producción (opcional)" aria-label="Nombre de la producción"><div class="ar"><button class="btn pri">Añadir</button><button type="button" class="ax" data-addx aria-label="Cancelar">×</button><button type="button" class="more" data-addfull="${k}">Con prendas y precios</button></div></form>`;
 function renderBoard(){
@@ -605,6 +611,7 @@ function move(id,st,keepOrd){
   const o=S.orders.find(x=>x.id===id); if(!o||o.st===st){renderAll();return;}
   if(!keepOrd)o.ord=topOrd(st);
   const from=COLS.find(c=>c[0]===o.st)[1],to=COLS.find(c=>c[0]===st)[1]; o.st=st; addLog(o,`movió de «${from}» a «${to}»`);
+  if(st==="pedir"&&o.ln.length&&o.ln.every(l=>l.comp))o.ln.forEach(l=>{delete l.comp;});
   if(st==="facturado"&&!o.tg.fac){o.tg.fac=1;toast("Marcado también como «Factura hecha»");}
   else toast(`${cli(o.cli).n}${o.t?" · "+o.t:""} → ${to}`);
   renderAll(); if(S.open===id)openPanel(id);
@@ -614,6 +621,7 @@ function openPanel(id){
   $("p-cli").textContent=""; $("p-cli").hidden=true; $("p-tt").innerHTML=ttl(o);
   const lines=o.ln.map((l,i)=>{const p={...P(l),z:zs(l)},u=unit(l,n);
     return `<div class="box" style="margin-bottom:10px"><div class="cli"><div><b>${esc(p.n)}</b><small><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(l.pr,l.co,l)}"></i> ${esc(l.co)} · ${esc(l.corte)} · ${esc(estTxt(l))} · ${esc(p.s)}</small></div><div style="text-align:right"><b>${eur(u*uds(l))}</b><small>${uds(l)} uds × ${eur(u)}</small></div></div>
+    ${o.st==="pedir"?`<div style="margin-top:10px"><button type="button" class="cpb ${l.comp?"ok":""}" data-cp="${i}" aria-pressed="${!!l.comp}">${l.comp?"✓ Comprada":"Marcar como comprada"}</button></div>`:""}
     <div class="note" style="margin:10px 0 6px">Recepción: toca cada talla cuando llegue</div><div class="sizes">${p.z.filter(z=>l.qs[z]).map(z=>`<button class="sz ${l.rec[z]?"ok":""}" data-l="${i}" data-z="${z}" aria-pressed="${!!l.rec[z]}"><b>${l.qs[z]}</b>${z}${l.rec[z]?" ✓":""}</button>`).join("")}</div></div>`;}).join("");
   const ptags=Object.keys(TAGS).map(k=>`<button type="button" class="${TAGS[k][1]}" data-ptag="${k}" aria-pressed="${k==="urg"?(!!o.tg.urg||isUrg(o)):!!o.tg[k]}">${TAGS[k][0]}</button>`).join("");
   const autoU=!o.tg.urg&&isUrg(o);
@@ -688,7 +696,11 @@ $("p-body").addEventListener("click",e=>{const pt=e.target.closest("[data-ptag]"
     navigator.clipboard.writeText(txt).then(()=>toast("Copiado: pégalo en la factura de Holded"),()=>toast("No se ha podido copiar"));return;}
   if(e.target.closest("#p-ce")){editCli(cli(o0.cli));return;}
   if(e.target.closest("#p-cc")){const b=$("p-ccb");b.hidden=!b.hidden;if(!b.hidden){combo($("p-cq"),$("p-cl"),(c,nuevo)=>{if(!c||c.id===o0.cli)return;o0.cli=c.id;addLog(o0,"cambió el cliente a "+c.n);renderAll();openPanel(o0.id);toast("Cliente cambiado"+(nuevo?" (nuevo)":""));});$("p-cq").focus();}return;}
-  const b=e.target.closest(".sz");if(!b)return;const o=S.orders.find(x=>x.id===S.open),l=o.ln[+b.dataset.l],z=b.dataset.z;l.rec[z]=!l.rec[z];
+  const cp=e.target.closest("[data-cp]");if(cp){const o=S.orders.find(x=>x.id===S.open),l=o.ln[+cp.dataset.cp];l.comp=!l.comp;
+    addLog(o,(l.comp?"compró ":"desmarcó la compra de ")+P(l).n.toLowerCase()+" "+(l.co||"").toLowerCase());
+    if(o.st==="pedir"&&o.ln.every(x=>x.comp)){o.st="comprado";o.ord=topOrd("comprado");addLog(o,"movió a «Comprado» (toda la ropa comprada)");toast("Comprado todo: pasa a «Comprado»");}
+    renderAll();openPanel(o.id);return;}
+  const b=e.target.closest(".sz");if(!b)return;const o=S.orders.find(x=>x.id===S.open),l=o.ln[+b.dataset.l],z=b.dataset.z;l.rec[z]=!l.rec[z];if(l.rec[z])l.comp=true;
   const all=o.ln.every(x=>Object.keys(x.qs).filter(k=>x.qs[k]).every(k=>x.rec[k]));
   addLog(o,(l.rec[z]?"recibió ":"desmarcó ")+z+" de "+P(l).n.toLowerCase());
   if(all&&["pedir","comprado"].includes(o.st)){o.ord=ordLlegada(o);o.st="recibido";S.moved=o.id;addLog(o,"movió a «Recibido» (toda la ropa ha llegado)");toast("Ha llegado todo: pasa a «Recibido»");}
@@ -772,18 +784,24 @@ async function cargarCostes(refs){const fal=refs.filter(r=>r&&!COSTQ.has(r));if(
   renderCompras();}
 function renderCompras(){
   if(ADMIN)cargarCostes([...new Set(S.orders.filter(o=>o.st==="pedir"&&!o.arch).flatMap(o=>o.ln.map(l=>l.pr)))]);
-  const g={};S.orders.filter(o=>o.st==="pedir"&&!o.arch).forEach(o=>o.ln.forEach(l=>{const p={...P(l)};if(!p.s||p.s==="—")p.s="Sin proveedor";const k=(l.pr||l.pn)+"|"+l.co;(g[p.s]=g[p.s]||{})[k]=g[p.s][k]||{pr:l.pr,co:l.co,l,qs:{},os:new Set()};Object.entries(l.qs).forEach(([z,n])=>{g[p.s][k].qs[z]=(g[p.s][k].qs[z]||0)+n;});g[p.s][k].os.add(o.id);}));
+  const g={};S.orders.filter(o=>o.st==="pedir"&&!o.arch).forEach(o=>o.ln.forEach(l=>{if(l.comp)return;const p={...P(l)};if(!p.s||p.s==="—")p.s="Sin proveedor";const k=(l.pr||l.pn)+"|"+l.co;(g[p.s]=g[p.s]||{})[k]=g[p.s][k]||{pr:l.pr,co:l.co,l,qs:{},os:new Set()};Object.entries(l.qs).forEach(([z,n])=>{g[p.s][k].qs[z]=(g[p.s][k].qs[z]||0)+n;});g[p.s][k].os.add(o.id);}));
   const sinL=S.orders.filter(o=>o.st==="pedir"&&!o.ln.length&&!o.arch);
-  const sups=Object.keys(g);
+  const sups=Object.keys(g);S.sups=sups;
   $("compras").innerHTML=sups.length?sups.map(s=>{const it=Object.values(g[s]),ids=[...new Set(it.flatMap(x=>[...x.os]))];
     return `<div class="box sup"><h3>${esc(s)}</h3><div class="note">${ids.length} pedido${ids.length>1?"s":""}: ${ids.map(i=>{const o=S.orders.find(o=>o.id===i);return esc(cli(o.cli).n+(o.t?" · "+o.t:""));}).join(", ")}</div><div class="scroll"><table><tr><th>Prenda</th>${(it.ZC=zsAll(it.map(x=>({...x.l,qs:x.qs})))).map(z=>`<th>${esc(zLbl(z))}</th>`).join("")}<th>Total</th>${ADMIN?"<th>Coste/ud</th><th>Coste</th>":""}</tr>${it.map(x=>{const n=Object.values(x.qs).reduce((a,b)=>a+(+b||0),0),c=ADMIN?costeDe(x.pr,x.co):null;if(c)it.CT=(it.CT||0)+c.v*n;else if(ADMIN)it.SC=(it.SC||0)+1;
       return `<tr><td><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(x.pr,x.co,x.l)}"></i> ${esc(P(x.l).n)} ${esc(x.co.toLowerCase())}</td>${it.ZC.map(z=>`<td>${x.qs[z]||""}</td>`).join("")}<td><b>${n}</b></td>${ADMIN?`<td>${c?(c.aprox?"≈ ":"")+eur(c.v):"—"}</td><td>${c?eur(c.v*n):"—"}</td>`:""}</tr>`;}).join("")}</table></div>
      ${ADMIN&&(it.CT||it.SC)?`<div class="costet"><span>Coste del pedido a ${esc(s)} <span class="note">(sin IVA ni portes${COSTF?", tarifa del "+COSTF:""})</span></span><b>${eur(it.CT||0)}</b></div>${it.SC?`<div class="note" style="text-align:right">${it.SC} prenda${it.SC>1?"s":""} sin coste conocido (no está en la tarifa o es una prenda propia).</div>`:""}`:""}
-     <div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn pri" data-buy="${ids.join(",")}">Marcar como pedido a ${esc(s)}</button></div></div>`;}).join("")
+     <div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn pri" data-buy="${sups.indexOf(s)}">Marcar como pedido a ${esc(s)}</button></div></div>`;}).join("")
    +(sinL.length?`<div class="box sup"><h3>Sin prendas enlazadas</h3><div class="note">Pedidos sin prendas del catálogo: ábrelos desde Producción para ver qué hay que pedir.</div><ul class="log">${sinL.map(o=>`<li><b>${esc(cli(o.cli).n)}</b>${o.t?" · "+esc(o.t):""}</li>`).join("")}</ul></div>`:"")
    :`<div class="box empty">No hay nada pendiente de pedir. Cuando entre un pedido en «Pedir ropa» aparecerá aquí.</div>`;
 }
-$("compras").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;b.dataset.buy.split(",").forEach(id=>{const o=S.orders.find(x=>x.id==id);if(o&&o.st==="pedir"){o.st="comprado";o.ord=topOrd("comprado");addLog(o,"marcó la ropa como comprada");}});toast("Pedido al proveedor: pasa a «Comprado»");renderAll();});
+/* marca como compradas solo las prendas de ese proveedor; el pedido pasa a «Comprado» cuando ya no le falta nada por comprar */
+$("compras").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;const s=S.sups[+b.dataset.buy];if(!s)return;const supOf=l=>{const v=P(l).s;return !v||v==="—"?"Sin proveedor":v;};
+  let mov=0,par=[];
+  S.orders.filter(o=>o.st==="pedir"&&!o.arch).forEach(o=>{const ls=o.ln.filter(l=>!l.comp&&supOf(l)===s);if(!ls.length)return;
+    ls.forEach(l=>{l.comp=true;});addLog(o,"compró a "+s+": "+ls.map(l=>P(l).n.toLowerCase()+" "+(l.co||"").toLowerCase()).join(", "));
+    if(o.ln.every(l=>l.comp)){o.st="comprado";o.ord=topOrd("comprado");addLog(o,"movió a «Comprado» (toda la ropa comprada)");mov++;}else par.push(cli(o.cli).n+(o.t?" · "+o.t:""));});
+  toast(par.length?`Comprado a ${s}. ${par.length===1?par[0]+" sigue":par.length+" pedidos siguen"} en «Pedir ropa»: falta ropa de otro proveedor`:`Pedido a ${s}: pasa a «Comprado»`);renderAll();});
 
 function renderClientes(){
   const q=norm($("cq").value||""),by={};S.orders.forEach(o=>{(by[o.cli]=by[o.cli]||[]).push(o);});
