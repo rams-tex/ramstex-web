@@ -540,7 +540,7 @@ const isBuy=(l,z)=>!!(l.comp||(l.buy&&l.buy[z]));
 const lnBuy=l=>zq(l).every(z=>isBuy(l,z));
 const udsBuy=o=>o.ln.reduce((a,l)=>a+zq(l).reduce((b,z)=>b+(isBuy(l,z)?+l.qs[z]||0:0),0),0);
 function setBuy(l,z,v){if(l.comp){l.buy={};zq(l).forEach(k=>l.buy[k]=true);delete l.comp;}l.buy=l.buy||{};if(v)l.buy[z]=true;else delete l.buy[z];}
-function pasaComprado(o){if(o.st==="pedir"&&o.ln.length&&o.ln.every(lnBuy)){o.st="comprado";o.ord=topOrd("comprado");S.moved=o.id;addLog(o,"movió a «Comprado» (toda la ropa comprada)");return true;}return false;}
+function pasaComprado(o){if(o.st==="pedir"&&o.ln.length&&o.ln.every(lnBuy)){o.ord=botOrd("comprado");o.st="comprado";S.moved=o.id;addLog(o,"movió a «Comprado» (toda la ropa comprada)");return true;}return false;}
 function cardHTML(o){
   const tags=Object.keys(TAGS).filter(k=>k==="urg"?isUrg(o):o.tg[k]).map(k=>`<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span>`).join("");
   const cpar=o.st==="pedir"?udsBuy(o):0;
