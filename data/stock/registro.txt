@@ -1,10 +1,10 @@
-2026-12-09T19:42:31.993Z
-TopTex: 74913 referencias
-roly: 17430 referencias
+2026-12-10T21:38:59.845Z
+TopTex: 74798 referencias
+roly: 17444 referencias
 stamina: 5196 referencias
 JHK: 11939 referencias (229 modelos desde el área de clientes, 1 desde la API)
 Sol's: 16287 referencias
 Stanley/Stella: 10721 referencias
-Falk&Ross: 23331 referencias
+Falk&Ross: 21548 referencias
 Makito: 11057 referencias
-productos con stock: 11499
+productos con stock: 11456
