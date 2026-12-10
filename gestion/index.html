@@ -485,7 +485,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const eur=v=>v.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const DAY=864e5, today=new Date(); today.setHours(0,0,0,0);
 const addD=n=>new Date(today.getTime()+n*DAY).toISOString().slice(0,10);
-const COLS=[["pedir","Pedir ropa","Falta pedir la ropa al proveedor"],["comprado","Comprado","Pedida, esperando que llegue"],["recibido","Recibido","En el taller, lista para marcar"],["fuera","En producción","Serigrafía o bordado de fuera"],["marcado","Marcado","Estampada, lista para entregar"],["entregado","Entregado","Falta hacer la factura"],["facturado","Entregado y facturado","Terminado · aquí salen los 10 últimos"]];
+const COLS=[["pedir","Pedir ropa","Falta pedir la ropa al proveedor"],["comprado","Comprado","Pedida, esperando que llegue"],["recibido","Recibido","En el taller, lista para marcar"],["fuera","En producción","Serigrafía o bordado de fuera"],["marcado","Marcado","Estampada, lista para entregar"],["entregado","Entregado","Entregado, aún sin confirmar para facturar"],["listo","Listo para facturar","Se puede hacer la factura sin preguntar"],["facturado","Entregado y facturado","Terminado · aquí salen los 10 últimos"]];
 const TAGS={dtf:["DTF pedido","t-dtf"],fac:["Factura hecha","t-fac"],urg:["Urgente","t-urg"],lis:["Lista para facturar","t-lis"]};
 const Q=[10,25,50,100,250];
 const SZ=["XS","S","M","L","XL","XXL","3XL"],SZ4=["XS","S","M","L","XL","XXL","3XL","4XL"];
@@ -518,7 +518,7 @@ function facLines(o){const n=oUds(o),L=[];
   return L;}
 const days=o=>o.due?Math.round((new Date(o.due)-today)/DAY):999;
 const ttl=o=>esc(cli(o.cli).n)+(o.t?` <span class="sep">·</span> ${esc(o.t)}`:"");
-const isUrg=o=>!["entregado","facturado"].includes(o.st)&&(!!o.tg.urg||(!!o.due&&days(o)<=7));
+const isUrg=o=>!["entregado","listo","facturado"].includes(o.st)&&(!!o.tg.urg||(!!o.due&&days(o)<=7));
 const cli=id=>CLI.find(c=>c.id==id);
 const color=(pr,co,l)=>(l&&l.hex)||((PR[pr]&&PR[pr].c||[]).find(c=>c[0]==co)||["","#ccc"])[1];
 const dueTxt=o=>{if(!o.due)return "Sin fecha";const d=days(o),f=new Date(o.due).toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"});return d<0?f:d==0?"Hoy":d==1?"Mañana":f+" · "+d+" días";};
@@ -529,8 +529,8 @@ function visible(o){
   const q=S.q.toLowerCase();
   if(q&&!(o.t+" "+cli(o.cli).n+" "+o.ln.map(l=>P(l).n+" "+l.co).join(" ")+" "+(o.nota||"")).toLowerCase().includes(q))return false;
   if(S.f.urg&&!isUrg(o))return false;
-  if(S.f.nodtf&&(o.tg.dtf||["entregado","facturado"].includes(o.st)))return false;
-  if(S.f.lis&&!(o.tg.lis&&!o.tg.fac))return false;
+  if(S.f.nodtf&&(o.tg.dtf||["entregado","listo","facturado"].includes(o.st)))return false;
+  if(S.f.lis&&!((o.tg.lis||o.st==="listo")&&!o.tg.fac))return false;
   if(S.f.mios&&o.who!==ME)return false;
   return true;
 }
@@ -601,11 +601,11 @@ function facHTML(o){const L=facLines(o),base=r2(L.reduce((a,x)=>a+x.u*x.p,0)),iv
      <button class="btn" type="button" id="p-exadd" style="margin-top:8px;min-height:36px;padding:4px 12px;font-size:13px">+ Añadir extra</button>
      <p class="note" style="margin:8px 0 0">El envío se pone en la ficha de producción y se suma aquí solo.</p></div></div>`;}
 function renderKpis(){
-  const open=S.orders.filter(o=>o.st!=="facturado"&&!o.arch),wk=open.filter(o=>days(o)>=0&&days(o)<=7&&o.st!=="entregado");
-  const pf=S.orders.filter(o=>o.st==="entregado"&&!o.tg.fac&&!o.arch);
-  $("kpis").innerHTML=[[open.length,"pedidos abiertos"],[open.filter(o=>o.st!=="entregado").reduce((a,o)=>a+oUds(o),0),"unidades en curso"],[wk.length,"entregas en 7 días",wk.length?"warn":""],[eur(pf.reduce((a,o)=>a+oTot(o),0)),"por facturar ("+pf.length+")"]].map(([v,t,c])=>`<div class="kpi ${c||""}"><b>${v}</b><span>${t}</span></div>`).join("");
+  const open=S.orders.filter(o=>o.st!=="facturado"&&!o.arch),wk=open.filter(o=>days(o)>=0&&days(o)<=7&&!["entregado","listo"].includes(o.st));
+  const pf=S.orders.filter(o=>["entregado","listo"].includes(o.st)&&!o.tg.fac&&!o.arch);
+  $("kpis").innerHTML=[[open.length,"pedidos abiertos"],[open.filter(o=>!["entregado","listo"].includes(o.st)).reduce((a,o)=>a+oUds(o),0),"unidades en curso"],[wk.length,"entregas en 7 días",wk.length?"warn":""],[eur(pf.reduce((a,o)=>a+oTot(o),0)),"por facturar ("+pf.length+")"]].map(([v,t,c])=>`<div class="kpi ${c||""}"><b>${v}</b><span>${t}</span></div>`).join("");
   const li=(o,r)=>`<li style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span style="flex:1"><b>${esc(o.t)}</b> · ${esc(cli(o.cli).n)}</span><span style="font-weight:700;color:var(--ink);white-space:nowrap">${r}</span></li>`;
-  const ent=open.filter(o=>o.st!=="entregado"&&o.due).sort((a,b)=>a.due<b.due?-1:1).slice(0,6);
+  const ent=open.filter(o=>!["entregado","listo"].includes(o.st)&&o.due).sort((a,b)=>a.due<b.due?-1:1).slice(0,6);
   $("r-ent").innerHTML=ent.length?`<ul class="log">${ent.map(o=>li(o,`<span class="due ${isUrg(o)?"late":""}">${(d=>d<0?"Atrasado":d==0?"Hoy":d==1?"Mañana":"en "+d+" días")(days(o))}</span>`)).join("")}</ul>`:'<p class="note">Nada pendiente.</p>';
   $("r-fac").innerHTML=pf.length?`<ul class="log">${pf.map(o=>li(o,eur(oTot(o)))).join("")}</ul>`:'<p class="note">Todo facturado.</p>';
 }
@@ -813,7 +813,7 @@ function renderClientes(){
   let ls=CLI.filter(c=>!q||norm(c.n+" "+(c.rs||"")+" "+c.nif+" "+(c.pob||"")+" "+(c.m||"")).includes(q));
   ls.sort((a,b)=>((by[b.id]||[]).some(o=>o.st!=="facturado")-(by[a.id]||[]).some(o=>o.st!=="facturado"))||a.n.localeCompare(b.n,"es"));
   $("c-count").textContent=CLI.length+" clientes";
-  $("clientes").innerHTML=`<tr><th>Cliente</th><th style="text-align:left">NIF</th><th style="text-align:left">Población</th><th style="text-align:left">Contacto</th><th>Pedidos abiertos</th><th>Pendiente de facturar</th></tr>`+ls.slice(0,300).map(c=>{const os=by[c.id]||[],op=os.filter(o=>o.st!=="facturado"),pf=os.filter(o=>o.st==="entregado"&&!o.tg.fac);
+  $("clientes").innerHTML=`<tr><th>Cliente</th><th style="text-align:left">NIF</th><th style="text-align:left">Población</th><th style="text-align:left">Contacto</th><th>Pedidos abiertos</th><th>Pendiente de facturar</th></tr>`+ls.slice(0,300).map(c=>{const os=by[c.id]||[],op=os.filter(o=>o.st!=="facturado"),pf=os.filter(o=>["entregado","listo"].includes(o.st)&&!o.tg.fac);
     return `<tr class="cli-row" data-cli="${c.id}"><td><b>${esc(c.n)}</b>${c.rs?`<div class="note">${esc(c.rs)}</div>`:""}${c.nif==="—"?`<div class="note" style="color:var(--urg)">Sin datos fiscales</div>`:""}</td><td style="text-align:left">${esc(c.nif)}</td><td style="text-align:left">${esc(c.pob||"")}</td><td style="text-align:left">${esc([c.p!=="—"?c.p:"",c.tel,c.m!=="—"?c.m:""].filter(Boolean).join(" · "))}</td><td>${op.length||""}</td><td>${pf.length?eur(pf.reduce((a,o)=>a+oTot(o),0)):""}</td></tr>`;}).join("")
     +(ls.length>300?`<tr><td colspan="6" class="note">Y ${ls.length-300} más: usa el buscador.</td></tr>`:"");
 }
