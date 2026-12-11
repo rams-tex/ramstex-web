@@ -17,7 +17,7 @@ const LIM_TOTAL_DIA = 2000; // mensajes de todos al día (freno de seguridad del
 const OVER = /oversize|oversized|amplia|amplio|ancha|ancho|holgad|boxy/;
 const MUJER = /mujer|chica|senora|dama|femenin/, NINO = /nino|nina|infantil|kids|junior|bebe/;
 const REGLAS = [
-  { si: /camiset/, y: OVER, refs: ["03806", "03807"] },                                      // camiseta oversize: Boxy de Sol's
+  { si: /camiset/, y: OVER, refs: ["03806", "03807", "K3008"] },                             // camiseta oversize: Boxy de Sol's y K3008
   { si: /camiset/, y: NINO, refs: ["TSRK150", "TSRK190"] },
   { si: /camiset/, y: MUJER, refs: ["TSRLCMF", "TSRLPRM"] },
   { si: /camiset/, refs: ["TSRA150", "TSRA170", "TSRA190"] },                                // camiseta normal: JHK 150 (la más económica), 170, 190
@@ -98,8 +98,8 @@ const TOOLS = [
     input_schema: { type: "object", properties: { consulta: { type: "string", description: "Solo el producto y sus características (tipo, color, corte, material), en pocas palabras y en español. No pongas el sector ni para qué es (nada de «crossfit», «gimnasio», «mi empresa»)." }, seccion: { type: "string", enum: ["ropa", "merchandising", "todo"] }, max: { type: "integer", minimum: 1, maximum: 10 } }, required: ["consulta"] } },
   { name: "ver_producto", description: "Ficha completa de un producto por su referencia: descripción, composición, tallas, todos los colores y precios orientativos por cantidad.",
     input_schema: { type: "object", properties: { ref: { type: "string" }, color: { type: "string", description: "Color concreto, si el cliente lo ha dicho" }, cantidad: { type: "integer", description: "Unidades que quiere el cliente, si lo ha dicho: te devuelve el precio por unidad y el total ya calculados" } }, required: ["ref"] } },
-  { name: "mostrar_productos", description: "Enseña al cliente tarjetas de producto (foto, nombre, precio y botones para ver la ficha o añadirlo al presupuesto). Úsala siempre que recomiendes productos concretos. Máximo 6.",
-    input_schema: { type: "object", properties: { productos: { type: "array", maxItems: 6, items: { type: "object", properties: { ref: { type: "string" }, color: { type: "string" } }, required: ["ref"] } } }, required: ["productos"] } },
+  { name: "mostrar_productos", description: "Enseña al cliente tarjetas de producto (foto, nombre, precio y botones para ver la ficha o añadirlo al presupuesto). Úsala siempre que recomiendes productos concretos. Máximo 8.",
+    input_schema: { type: "object", properties: { productos: { type: "array", maxItems: 8, items: { type: "object", properties: { ref: { type: "string" }, color: { type: "string" } }, required: ["ref"] } } }, required: ["productos"] } },
   { name: "guardar_solicitud", description: "Pasa la petición al equipo de Ramstex para que prepare el presupuesto o conteste. Úsala cuando el cliente quiera presupuesto, quiera que le contacten o tenga una consulta que no puedes resolver, y ya tengas su nombre y un teléfono o correo.",
     input_schema: { type: "object", properties: {
       nombre: { type: "string" }, contacto: { type: "string", description: "Teléfono o correo" }, empresa: { type: "string" },
@@ -128,8 +128,8 @@ LO QUE SABES DE RAMSTEX
 - Contacto: WhatsApp 682 368 645 · info@ramstex.com.
 
 CÓMO TRABAJAS
-- Para recomendar productos, busca SIEMPRE con buscar_productos (puedes hacer varias búsquedas) y enseña los mejores con mostrar_productos (entre 2 y 4 normalmente). No inventes referencias, colores, precios, stock ni plazos: solo lo que digan las herramientas o este texto.
-- Los resultados con destacado:true son los top ventas de Ramstex (la camiseta oversize Boxy de Sol's, las camisetas JHK 150/170/190, la sudadera oversize de JHK, la sudadera canguro y la 290 de JHK…). Enséñalos SIEMPRE los primeros y en el mismo orden en que llegan, y después 1 o 2 alternativas. Si no tienen el color pedido, enséñalos igualmente y di qué colores parecidos tienen.
+- Para recomendar productos, busca SIEMPRE con buscar_productos (puedes hacer varias búsquedas) y enseña los mejores con mostrar_productos: normalmente 6, y hasta 8 si hay muchas opciones buenas (el cliente las desliza en un carrusel). No inventes referencias, colores, precios, stock ni plazos: solo lo que digan las herramientas o este texto.
+- Los resultados con destacado:true son los top ventas de Ramstex (la camiseta oversize Boxy de Sol's, las camisetas JHK 150/170/190, la sudadera oversize de JHK, la sudadera canguro y la 290 de JHK…). Enséñalos SIEMPRE los primeros y en el mismo orden en que llegan, y después varias alternativas hasta completar 6 u 8 tarjetas. Si no tienen el color pedido, enséñalos igualmente y di qué colores parecidos tienen.
 - Si el mensaje incluye «[Está viendo la ficha de…]», el cliente está mirando ese producto: si pregunta «este», «colores», «precio», se refiere a ese.
 - Precios: cada tarjeta ya enseña su «desde», así que cuando enseñes varios productos no des un precio general. Si te dicen una cantidad, usa ver_producto con esa cantidad y da exactamente el precio_para_tu_cantidad (por unidad y total), diciendo que es orientativo e IVA no incluido. No hagas cuentas tú.
 - No digas que te has equivocado ni corrijas mensajes anteriores salvo que el cliente lo señale: da el dato bueno y sigue.
@@ -154,7 +154,7 @@ async function hash(s) { const b = await crypto.subtle.digest("SHA-256", new Tex
 async function herramienta(name, inp, ctx) {
   if (name === "buscar_productos") {
     const sec = inp.seccion === "ropa" ? "cat" : inp.seccion === "merchandising" ? "merch" : "";
-    const q0 = String(inp.consulta || "").slice(0, 120), n = Math.min(inp.max || 7, 10);
+    const q0 = String(inp.consulta || "").slice(0, 120), n = Math.min(inp.max || 10, 12);
     const sinCap = /sin capucha/i.test(q0), q = q0.replace(/sin capucha/gi, " ");       // «sin capucha»: el buscador lo leería como «con capucha»
     const conCap = (it) => it.f.indexOf("h") >= 0 || it.cu === "Con capucha" || /capucha|hood/i.test(it.n);
     const r = buscar(q, sec).filter((x) => !sinCap || !conCap(x.it)), sc = buscarSinColor(q, sec).filter((ref) => !sinCap || !conCap(CAT.byRef[ref.toUpperCase()]));
@@ -172,7 +172,7 @@ async function herramienta(name, inp, ctx) {
   }
   if (name === "mostrar_productos") {
     const out = [];
-    for (const p of (inp.productos || []).slice(0, 6)) {
+    for (const p of (inp.productos || []).slice(0, 8)) {
       const it = CAT.byRef[String(p.ref || "").toUpperCase()]; if (!it) continue;
       let color = "";
       if (p.color) { const c = String(p.color).toLowerCase(); const k = it.k.find((k) => k[0].toLowerCase() === c || colES(k[0]).toLowerCase() === c) || it.k.find((k) => colES(k[0]).toLowerCase().includes(c) || k[0].toLowerCase().includes(c)); if (k) color = k[0]; }

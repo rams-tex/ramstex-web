@@ -1415,7 +1415,7 @@ footer .wrap.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
   .asgrab{display:block;width:40px;height:5px;border-radius:9px;background:var(--line-strong);opacity:.5;margin:8px auto -4px}
   .asb{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:52px;padding:0 18px 0 14px}
   .asf{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-  .asp.kb .asf{padding-bottom:10px}.asp.kb .asn{display:none}
+  .asp.kb{border-radius:0;transition:none}.asp.kb .asgrab{display:none}.asp.kb .asf{padding-bottom:8px}.asp.kb .asn{display:none}
 }
 </style>
 </head>
@@ -5417,11 +5417,15 @@ var CASOS=[
   function render(){L.innerHTML=""; if(!st.m.length) st.m.push({r:"bot",t:"¡Hola! Soy el asistente de Ramstex 👋 Cuéntame qué buscas (una prenda, un color, un regalo para tu equipo…) o mándame una foto de algo parecido, y te enseño opciones."});
     st.m.forEach(function(m){bubble(m.r,m.t,m.f); if(m.p) cards(m.p);}); sugs(); down();}
   function open(){P.hidden=false; B.setAttribute("aria-expanded","true"); if(!L.children.length) render(); else sugs(); kb(); setTimeout(function(){if(matchMedia("(min-width:601px)").matches) I.focus(); down();},60);}
-  function close(){P.hidden=true; B.setAttribute("aria-expanded","false"); I.blur(); P.style.bottom=""; P.style.height=""; P.classList.remove("kb"); if(!MOV.matches) B.focus();}
+  function close(){P.hidden=true; B.setAttribute("aria-expanded","false"); I.blur(); P.style.top=""; P.style.bottom=""; P.style.height=""; P.classList.remove("kb"); if(!MOV.matches) B.focus();}
   $("asscrim").onclick=close;
   /* teclado del iPhone: la hoja se pone justo encima del teclado y no se descuadra */
-  function kb(){var v=window.visualViewport; if(!v||!MOV.matches||P.hidden){P.style.bottom="";P.style.height="";P.classList.remove("kb");return;}
-    var k=Math.max(0,innerHeight-v.height-v.offsetTop); if(k>80){P.classList.add("kb"); P.style.bottom=k+"px"; P.style.height=Math.round(v.height-8)+"px"; down();} else {P.classList.remove("kb"); P.style.bottom=""; P.style.height="";}}
+  function kb(){var v=window.visualViewport;
+    if(!v||!MOV.matches||P.hidden||document.activeElement!==I){P.style.top="";P.style.bottom="";P.style.height="";P.classList.remove("kb");return;}
+    /* con el teclado abierto, la hoja ocupa justo la parte visible de la pantalla (en el iPhone el teclado mueve la página y cambia las medidas) */
+    P.classList.add("kb"); P.style.top=Math.round(v.offsetTop)+"px"; P.style.bottom="auto"; P.style.height=Math.round(v.height)+"px"; down();}
+  I.addEventListener("focus",function(){kb(); setTimeout(kb,120); setTimeout(kb,350);});
+  I.addEventListener("blur",function(){setTimeout(kb,60);});
   if(window.visualViewport){visualViewport.addEventListener("resize",kb); visualViewport.addEventListener("scroll",kb);}
   /* el botón no tapa nada: encima de la barra fija de botones de la ficha (en el móvil) y escondido con el presupuesto abierto */
   function placeB(){var bar=document.querySelector("#view-prod:not([hidden]) .pbtns"), off=0, pan=$("panel");
