@@ -1354,7 +1354,7 @@ footer .wrap.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
 .asb.mini{width:52px;height:52px;padding:0;justify-content:center}.asb.mini span{display:none}
 .asb.off{opacity:0;pointer-events:none;transform:scale(.9)}
 .asb{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease,bottom .25s cubic-bezier(.23,1,.32,1),opacity .2s ease}
-.asp{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:31;width:min(400px,calc(100vw - 36px));height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.22);overflow:hidden;transform-origin:bottom right;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .18s ease}
+.asp{overscroll-behavior:contain;position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:31;width:min(400px,calc(100vw - 36px));height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.22);overflow:hidden;transform-origin:bottom right;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .18s ease}
 .asp[hidden]{display:flex;visibility:hidden;opacity:0;transform:scale(.96) translateY(8px);pointer-events:none}
 .asph{display:flex;align-items:center;gap:12px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--line)}
 .asph .av{width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--on-red);display:grid;place-items:center;font:800 .95rem/1 "Bricolage Grotesque",Figtree,sans-serif;flex:none}
@@ -1362,7 +1362,7 @@ footer .wrap.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
 .asph small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
 .asph button{margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer}
 .asph button:hover{background:var(--tint)}
-.asl{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;scroll-behavior:smooth}
+.asl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;scroll-behavior:smooth}
 .asm{max-width:86%;padding:10px 14px;border-radius:18px;font-size:.96rem;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;animation:asin .22s cubic-bezier(.23,1,.32,1)}
 .asm.bot{align-self:flex-start;background:var(--tint);border-bottom-left-radius:6px}
 .asm.yo{align-self:flex-end;background:var(--red);color:var(--on-red);border-bottom-right-radius:6px}
@@ -1405,7 +1405,7 @@ footer .wrap.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
 .asim{margin:0 12px 8px;display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
 .asim img{width:44px;height:44px;object-fit:cover;border-radius:8px}
 .asim button{border:0;background:none;color:var(--muted);cursor:pointer;text-decoration:underline;font:inherit}
-.asscrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.asscrim{position:fixed;inset:0;z-index:30;touch-action:none;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .3s ease}
 .asgrab{display:none}
 @media (max-width:600px){
   .asp{right:0;left:0;bottom:0;top:auto;width:auto;height:min(86dvh,720px);border-radius:22px 22px 0 0;border:0;box-shadow:0 -10px 40px rgba(0,0,0,.18);transform-origin:bottom center;transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s ease}
@@ -5401,7 +5401,7 @@ var CASOS=[
         c.innerHTML='<a class="im" href="'+href+'"><img alt="'+esc(it.n)+'" loading="lazy"></a><div class="tx"><span class="rf">Ref. '+esc(it.r)+(ci>=0?" · "+esc(colES(it.k[ci][0])):"")+'</span><span class="nm">'+esc(it.n)+'</span>'+
           (lv?'<span class="pr">Desde <b>'+eur(lv[lv.length-1])+'</b>/ud</span>':"")+'<div class="bt"><a href="'+href+'">Ver</a><button type="button">Añadir</button></div></div>';
         setSrc(c.querySelector("img"),ci>=0?(it.k[ci][3]||it.i):it.i,400);
-        c.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){if(MOV.matches) setTimeout(close,0);});}); /* en el móvil se cierra para ver la ficha; al volver a abrir sigue la conversación */
+        c.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){if(MOV.matches) close();},true);}); /* en el móvil se cierra para ver la ficha; al volver a abrir sigue la conversación */
         var b=c.querySelector("button");
         b.onclick=function(){it.cur=ci; addToCart(it); try{bump();syncAdds();}catch(e){} b.textContent="Añadido ✓"; b.classList.add("done");};
         row.appendChild(c);
@@ -5416,8 +5416,12 @@ var CASOS=[
   var MOV=matchMedia("(max-width:600px)");
   function render(){L.innerHTML=""; if(!st.m.length) st.m.push({r:"bot",t:"¡Hola! Soy el asistente de Ramstex 👋 Cuéntame qué buscas (una prenda, un color, un regalo para tu equipo…) o mándame una foto de algo parecido, y te enseño opciones."});
     st.m.forEach(function(m){bubble(m.r,m.t,m.f); if(m.p) cards(m.p);}); sugs(); down();}
-  function open(){P.hidden=false; B.setAttribute("aria-expanded","true"); if(!L.children.length) render(); else sugs(); kb(); setTimeout(function(){if(matchMedia("(min-width:601px)").matches) I.focus(); down();},60);}
-  function close(){P.hidden=true; B.setAttribute("aria-expanded","false"); I.blur(); P.style.top=""; P.style.bottom=""; P.style.height=""; P.classList.remove("kb"); if(!MOV.matches) B.focus();}
+  var lockY=0, locked=false;
+  function lock(on){var b=document.body; if(on===locked) return; locked=on;
+    if(on){lockY=scrollY; b.style.position="fixed"; b.style.top=-lockY+"px"; b.style.left="0"; b.style.right="0"; b.style.overflow="hidden";}
+    else {b.style.position=""; b.style.top=""; b.style.left=""; b.style.right=""; b.style.overflow=""; scrollTo(0,lockY);}}
+  function open(){P.hidden=false; B.setAttribute("aria-expanded","true"); if(MOV.matches) lock(true); if(!L.children.length) render(); else sugs(); kb(); setTimeout(function(){if(matchMedia("(min-width:601px)").matches) I.focus(); down();},60);}
+  function close(){P.hidden=true; B.setAttribute("aria-expanded","false"); lock(false); I.blur(); P.style.top=""; P.style.bottom=""; P.style.height=""; P.classList.remove("kb"); if(!MOV.matches) B.focus();}
   $("asscrim").onclick=close;
   /* teclado del iPhone: la hoja se pone justo encima del teclado y no se descuadra */
   function kb(){var v=window.visualViewport;
