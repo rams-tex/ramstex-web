@@ -5375,7 +5375,7 @@ var CASOS=[
 /* ---------- Asistente de la web (chat): de momento solo con ?asistente=1 ---------- */
 
 (function(){
-  var ASIS_PUBLICO=false, URL_ASIS="https://zjqupowvpvhvfbgfrygr.supabase.co/functions/v1/asistente", KEY="rt-asis", KEYC="rt-asis-chat";
+  var ASIS_PUBLICO=true, URL_ASIS="https://zjqupowvpvhvfbgfrygr.supabase.co/functions/v1/asistente", KEY="rt-asis", KEYC="rt-asis-chat";
   var qs=new URLSearchParams(location.search);
   try{ if(qs.get("asistente")==="1") localStorage.setItem(KEY,"1"); if(qs.get("asistente")==="0") localStorage.removeItem(KEY); }catch(e){}
   var prueba=false; try{prueba=localStorage.getItem(KEY)==="1";}catch(e){}
