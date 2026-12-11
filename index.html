@@ -1341,7 +1341,12 @@ footer .wrap.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
 /* ---------- Asistente de la web (chat) ---------- */
 
 .asb{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:none;align-items:center;gap:10px;height:56px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--red);color:var(--on-red);font:600 1rem/1 Figtree,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease}
-.asb svg{width:24px;height:24px;flex:none}
+.asb svg{width:26px;height:26px;flex:none;color:#fff}
+.asb circle{fill:var(--red)}
+.asis-on .asb{animation:asbin .5s cubic-bezier(.23,1,.32,1) .8s both}
+.asb .d1,.asb .d2,.asb .d3{animation:asdot2 .9s ease-in-out 1.5s 2 both}.asb .d2{animation-delay:1.62s}.asb .d3{animation-delay:1.74s}
+@keyframes asbin{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes asdot2{0%,100%{transform:none}40%{transform:translateY(-1.6px)}}
 .asb:active{transform:scale(.96)}
 @media (hover:hover){.asb:hover{background:var(--red-hover)}}
 .asis-on .asb{display:inline-flex}
@@ -1397,11 +1402,17 @@ footer .wrap.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
 .asim{margin:0 12px 8px;display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
 .asim img{width:44px;height:44px;object-fit:cover;border-radius:8px}
 .asim button{border:0;background:none;color:var(--muted);cursor:pointer;text-decoration:underline;font:inherit}
+.asscrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.asgrab{display:none}
 @media (max-width:600px){
-  .asp{right:0;left:0;bottom:0;top:0;width:auto;height:auto;border-radius:0;border:0;transform-origin:bottom center}
+  .asp{right:0;left:0;bottom:0;top:auto;width:auto;height:min(86dvh,720px);border-radius:22px 22px 0 0;border:0;box-shadow:0 -10px 40px rgba(0,0,0,.18);transform-origin:bottom center;transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s ease}
+  .asp[hidden]{transform:translateY(100%);opacity:1}
+  .asp:not([hidden])~.asscrim{opacity:1;pointer-events:auto}
   .asp:not([hidden])~.asb{display:none}
+  .asgrab{display:block;width:40px;height:5px;border-radius:9px;background:var(--line-strong);opacity:.5;margin:8px auto -4px}
   .asb{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:52px;padding:0 18px 0 14px}
-  .asph{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .asf{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .asp.kb .asf{padding-bottom:10px}.asp.kb .asn{display:none}
 }
 </style>
 </head>
@@ -1899,6 +1910,7 @@ var NAVIDAD_HASTA="2026-12-20";
 
 <!-- ===== Asistente de la web (chat). De momento solo se ve con ?asistente=1 (pruebas); para abrirlo a todos: ASIS_PUBLICO=true ===== -->
 <div class="asp" id="asp" role="dialog" aria-modal="false" aria-labelledby="asp-t" hidden>
+  <div class="asgrab" aria-hidden="true"></div>
   <div class="asph"><span class="av" aria-hidden="true">R</span><div><b id="asp-t">Asistente de Ramstex</b><small>Te contesta al momento · el equipo lo revisa todo</small></div>
     <button type="button" id="asp-x" aria-label="Cerrar el chat"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
   <div class="asl" id="asl" aria-live="polite"></div>
@@ -1907,12 +1919,13 @@ var NAVIDAD_HASTA="2026-12-20";
   <form class="asf" id="asf" autocomplete="off">
     <button type="button" class="ph" id="asph" aria-label="Enviar una foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <input type="file" id="asfile" accept="image/*" hidden>
-    <textarea id="asin" rows="1" placeholder="Escribe aquí… (p. ej. camiseta roja oversize)" aria-label="Tu mensaje" enterkeyhint="send"></textarea>
+    <textarea id="asin" rows="1" placeholder="Escribe tu mensaje…" aria-label="Tu mensaje" enterkeyhint="send"></textarea>
     <button class="go" id="asgo" aria-label="Enviar" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
   </form>
   <p class="asn">Asistente automático. Los datos que nos dejes solo se usan para contestarte. ¿Prefieres hablar con alguien? <a href="https://wa.me/34682368645" target="_blank" rel="noopener">WhatsApp</a></p>
 </div>
-<button class="asb" id="asb" type="button" aria-controls="asp" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>¿Te ayudo?</span></button>
+<div class="asscrim" id="asscrim"></div>
+<button class="asb" id="asb" type="button" aria-controls="asp" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.9 0-8.9 3.4-8.9 7.6 0 2.3 1.2 4.3 3.1 5.7l-.7 3.4c-.1.5.4.8.8.6l3.5-1.9c.7.2 1.5.3 2.2.3 4.9 0 8.9-3.4 8.9-7.6S16.9 3.6 12 3.6z" fill="currentColor"/><circle class="d1" cx="8.2" cy="11.2" r="1.25"/><circle class="d2" cx="12" cy="11.2" r="1.25"/><circle class="d3" cx="15.8" cy="11.2" r="1.25"/></svg><span>¿Te ayudo?</span></button>
 <script>
 // Pon aquí la dirección del Instagram de Ramstex (por ejemplo https://www.instagram.com/tu_usuario/).
 var INSTAGRAM_URL = "https://www.instagram.com/rams_tex/";
@@ -5385,6 +5398,7 @@ var CASOS=[
         c.innerHTML='<a class="im" href="'+href+'"><img alt="'+esc(it.n)+'" loading="lazy"></a><div class="tx"><span class="rf">Ref. '+esc(it.r)+(ci>=0?" · "+esc(colES(it.k[ci][0])):"")+'</span><span class="nm">'+esc(it.n)+'</span>'+
           (lv?'<span class="pr">Desde <b>'+eur(lv[lv.length-1])+'</b>/ud</span>':"")+'<div class="bt"><a href="'+href+'">Ver</a><button type="button">Añadir</button></div></div>';
         setSrc(c.querySelector("img"),ci>=0?(it.k[ci][3]||it.i):it.i,400);
+        c.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){if(MOV.matches) setTimeout(close,0);});}); /* en el móvil se cierra para ver la ficha; al volver a abrir sigue la conversación */
         var b=c.querySelector("button");
         b.onclick=function(){it.cur=ci; addToCart(it); try{bump();syncAdds();}catch(e){} b.textContent="Añadido ✓"; b.classList.add("done");};
         row.appendChild(c);
@@ -5394,11 +5408,18 @@ var CASOS=[
     });
   }
   function down(){L.scrollTop=L.scrollHeight;}
-  function sugs(){SG.innerHTML=""; if(st.m.length>1) return; SUG.forEach(function(s){var b=document.createElement("button"); b.type="button"; b.textContent=s; b.onclick=function(){send(s);}; SG.appendChild(b);});}
+  function enFicha(){return /^\/producto\//.test(location.pathname);}
+  function sugs(){SG.innerHTML=""; var L2=enFicha()?["¿Qué colores tiene?","Precio para 50 unidades","¿Qué tallas hay?"]:(st.m.length>1?[]:SUG); L2.forEach(function(s){var b=document.createElement("button"); b.type="button"; b.textContent=s; b.onclick=function(){send(s);}; SG.appendChild(b);});}
+  var MOV=matchMedia("(max-width:600px)");
   function render(){L.innerHTML=""; if(!st.m.length) st.m.push({r:"bot",t:"¡Hola! Soy el asistente de Ramstex 👋 Cuéntame qué buscas (una prenda, un color, un regalo para tu equipo…) o mándame una foto de algo parecido, y te enseño opciones."});
     st.m.forEach(function(m){bubble(m.r,m.t,m.f); if(m.p) cards(m.p);}); sugs(); down();}
-  function open(){P.hidden=false; B.setAttribute("aria-expanded","true"); if(!L.children.length) render(); setTimeout(function(){if(matchMedia("(min-width:601px)").matches) I.focus(); down();},60);}
-  function close(){P.hidden=true; B.setAttribute("aria-expanded","false"); B.focus();}
+  function open(){P.hidden=false; B.setAttribute("aria-expanded","true"); if(!L.children.length) render(); else sugs(); kb(); setTimeout(function(){if(matchMedia("(min-width:601px)").matches) I.focus(); down();},60);}
+  function close(){P.hidden=true; B.setAttribute("aria-expanded","false"); I.blur(); P.style.bottom=""; P.style.height=""; P.classList.remove("kb"); if(!MOV.matches) B.focus();}
+  $("asscrim").onclick=close;
+  /* teclado del iPhone: la hoja se pone justo encima del teclado y no se descuadra */
+  function kb(){var v=window.visualViewport; if(!v||!MOV.matches||P.hidden){P.style.bottom="";P.style.height="";P.classList.remove("kb");return;}
+    var k=Math.max(0,innerHeight-v.height-v.offsetTop); if(k>80){P.classList.add("kb"); P.style.bottom=k+"px"; P.style.height=Math.round(v.height-8)+"px"; down();} else {P.classList.remove("kb"); P.style.bottom=""; P.style.height="";}}
+  if(window.visualViewport){visualViewport.addEventListener("resize",kb); visualViewport.addEventListener("scroll",kb);}
   B.onclick=function(){P.hidden?open():close();};
   $("asp-x").onclick=close;
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!P.hidden) close();});

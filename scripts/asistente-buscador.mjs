@@ -20,6 +20,7 @@ const code = [
   "      it.u.map(function(u){return D.world[u];}).join(\" \")].join(\" \")); });",
   "  return D; }",
   "export function buscar(q, sec){ const P = qParse(q); if(!P.n) return []; return qRank(P, sec||\"\").filter(function(it){return !it._q.weak;}).map(function(it){return {it:it, ci:it._q.ci};}); }",
+  "export function buscarSinColor(q, sec){ const P = qParse(q); P.col = []; P.n = P.toks.length + P.att.length + P.mat.length + P.use.length; if(!P.n) return []; return qRank(P, sec||\"\").filter(function(it){return !it._q.weak;}).map(function(it){return it.r;}); }",
   "export { colES, norm, GENL, isM };",
 ].join("\n");
 writeFileSync("supabase/functions/asistente/buscador.js", code + "\n");

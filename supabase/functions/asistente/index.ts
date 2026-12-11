@@ -3,7 +3,7 @@
 // cada conversación en asistente_chats / asistente_mensajes para verla en la gestión. Si el cliente quiere presupuesto,
 // deja una solicitud en «Solicitudes». La clave de la IA va en el secreto ANTHROPIC_API_KEY (nunca en el código).
 // @ts-nocheck
-import { prep, buscar, colES, GENL, isM } from "./buscador.js";
+import { prep, buscar, buscarSinColor, colES, GENL, isM } from "./buscador.js";
 
 const SITE = "https://ramstex.com";
 const MODEL = "claude-haiku-5-5";
@@ -12,6 +12,8 @@ const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const LIM_CHAT = 40;      // mensajes del cliente por conversación
 const LIM_IP_DIA = 120;   // mensajes por visitante y día
 const LIM_TOTAL_DIA = 2000; // mensajes de todos al día (freno de seguridad del gasto)
+// Los que más recomienda Alex: salen primero si encajan con lo que se busca (aunque no tengan el color exacto)
+const DESTACADOS = ["03806", "03807", "SWKNGOVER", "SWRAKNG", "KP165"];
 const ORIGENES = [SITE, "https://www.ramstex.com", "http://localhost:8890", "http://127.0.0.1:8890"];
 
 /* ---------- catálogo y precios (se cargan de la web y se guardan una hora en memoria) ---------- */
@@ -35,6 +37,12 @@ function url(it, ci) {
   let x = slug(it.n); if (x.length > 70) x = x.slice(0, 70).replace(/-[^-]*$/, "");
   return SITE + "/producto/" + slug(it.r) + (x ? "-" + x : "") + "/" + (ci >= 0 ? "?c=" + encodeURIComponent(it.k[ci][0]) : "");
 }
+function productoDePagina(p) {
+  const m = p.match(/\/producto\/([^/?#]+)/); if (!m || !CAT) return null;
+  if (!CAT.bySlug) { CAT.bySlug = {}; CAT.items.forEach((it) => (CAT.bySlug[slug(it.r)] = it)); }
+  const parts = m[1].split("-"); for (let i = parts.length; i > 0; i--) { const it = CAT.bySlug[parts.slice(0, i).join("-")]; if (it) return it; }
+  return null;
+}
 function precios(it, ci) {
   const p = PRE && PRE.p && PRE.p[it.r]; if (!p) return null;
   if (p.x) return { unidades: PRE.qm, por_tecnica: p.x.map(([t, v]) => ({ tecnica: t, euros_ud: v })), nota: "con tu logo" };
@@ -43,6 +51,15 @@ function precios(it, ci) {
   else L.forEach((l) => { if (l[l.length - 1] < m[m.length - 1]) m = l; });
   let tb = null; if (p.tb && m === p.t) tb = p.tb; else if (p.lb && p.l) { const j = p.l.indexOf(m); if (j >= 0) tb = p.lb[j]; }
   return { unidades: PRE.q, euros_ud: m, nota: p.e ? "con estampado" : "con estampado delantero", euros_ud_delante_y_detras: tb || undefined, cambia_segun_color: p.l ? true : undefined };
+}
+// Precio para una cantidad: el del tramo más alto que no pasa de esa cantidad (33 uds → tramo de 25). Lo calcula el código, no la IA.
+function paraCantidad(pr, n) {
+  n = Math.round(+n || 0); if (!pr || n <= 0) return undefined;
+  const q = pr.unidades || []; let i = -1; q.forEach((x, j) => { if (n >= x) i = j; });
+  if (i < 0) return { cantidad: n, nota: "Por debajo del mínimo de " + q[0] + " unidades: que lo consulte con el equipo" };
+  const una = (v) => ({ euros_ud: v[i], total_aprox: Math.round(v[i] * n * 100) / 100 });
+  if (pr.euros_ud) return { cantidad: n, tramo: q[i] + " uds o más", ...una(pr.euros_ud), nota: pr.nota + ", IVA no incluido", delante_y_detras: pr.euros_ud_delante_y_detras ? una(pr.euros_ud_delante_y_detras) : undefined };
+  return { cantidad: n, tramo: q[i] + " uds o más", por_tecnica: pr.por_tecnica.map((t) => ({ tecnica: t.tecnica, ...una(t.euros_ud) })), nota: "IVA no incluido" };
 }
 function resumenItem(it, ci) {
   const pr = precios(it, ci);
@@ -58,9 +75,9 @@ function resumenItem(it, ci) {
 /* ---------- herramientas que puede usar la IA ---------- */
 const TOOLS = [
   { name: "buscar_productos", description: "Busca en el catálogo de Ramstex (ropa y merchandising). Entiende frases como «camiseta roja oversize», «sudadera negra con capucha», «botella acero», «polo azul marino mujer» o una referencia. Devuelve los mejores resultados con su precio orientativo más bajo.",
-    input_schema: { type: "object", properties: { consulta: { type: "string", description: "Lo que busca el cliente, en pocas palabras y en español" }, seccion: { type: "string", enum: ["ropa", "merchandising", "todo"] }, max: { type: "integer", minimum: 1, maximum: 10 } }, required: ["consulta"] } },
+    input_schema: { type: "object", properties: { consulta: { type: "string", description: "Solo el producto y sus características (tipo, color, corte, material), en pocas palabras y en español. No pongas el sector ni para qué es (nada de «crossfit», «gimnasio», «mi empresa»)." }, seccion: { type: "string", enum: ["ropa", "merchandising", "todo"] }, max: { type: "integer", minimum: 1, maximum: 10 } }, required: ["consulta"] } },
   { name: "ver_producto", description: "Ficha completa de un producto por su referencia: descripción, composición, tallas, todos los colores y precios orientativos por cantidad.",
-    input_schema: { type: "object", properties: { ref: { type: "string" }, color: { type: "string", description: "Color concreto, si el cliente lo ha dicho" } }, required: ["ref"] } },
+    input_schema: { type: "object", properties: { ref: { type: "string" }, color: { type: "string", description: "Color concreto, si el cliente lo ha dicho" }, cantidad: { type: "integer", description: "Unidades que quiere el cliente, si lo ha dicho: te devuelve el precio por unidad y el total ya calculados" } }, required: ["ref"] } },
   { name: "mostrar_productos", description: "Enseña al cliente tarjetas de producto (foto, nombre, precio y botones para ver la ficha o añadirlo al presupuesto). Úsala siempre que recomiendes productos concretos. Máximo 6.",
     input_schema: { type: "object", properties: { productos: { type: "array", maxItems: 6, items: { type: "object", properties: { ref: { type: "string" }, color: { type: "string" } }, required: ["ref"] } } }, required: ["productos"] } },
   { name: "guardar_solicitud", description: "Pasa la petición al equipo de Ramstex para que prepare el presupuesto o conteste. Úsala cuando el cliente quiera presupuesto, quiera que le contacten o tenga una consulta que no puedes resolver, y ya tengas su nombre y un teléfono o correo.",
@@ -75,7 +92,7 @@ const SYSTEM = `Eres el asistente de la web de Ramstex. Ramstex personaliza ropa
 
 CÓMO HABLAS
 - Cercano y claro, como hablaría Alex por WhatsApp: tuteas, frases cortas, sin tecnicismos ni frases de manual. Nada de formalismos, pero con respeto.
-- Respuestas breves: 1 a 4 frases. Usa listas solo si comparas opciones. Como mucho un emoji y no en todos los mensajes.
+- Respuestas breves, como en un chat: 1 a 3 frases (unas 50 palabras como mucho). Una sola pregunta por mensaje. Usa listas solo si comparas opciones. Como mucho un emoji y no en todos los mensajes.
 - Contesta en el idioma del cliente (castellano por defecto; catalán si te escribe en catalán).
 - Si te preguntan, eres el asistente virtual de Ramstex; el equipo (Alex y compañía) revisa todo lo que se pide.
 
@@ -92,7 +109,10 @@ LO QUE SABES DE RAMSTEX
 
 CÓMO TRABAJAS
 - Para recomendar productos, busca SIEMPRE con buscar_productos (puedes hacer varias búsquedas) y enseña los mejores con mostrar_productos (entre 2 y 4 normalmente). No inventes referencias, colores, precios, stock ni plazos: solo lo que digan las herramientas o este texto.
-- Al dar precio, da el «desde» y aclara que es orientativo e IVA no incluido. Si te dicen cantidad, usa ver_producto y da el precio de ese tramo.
+- Los resultados con destacado:true son los que más recomienda Alex (por ejemplo, la camiseta oversize Boxy de Sol's). Enséñalos primero si encajan. Si no tienen el color pedido, enséñalos igualmente y di qué colores parecidos tienen, junto con otras opciones que sí lo tengan.
+- Si el mensaje incluye «[Está viendo la ficha de…]», el cliente está mirando ese producto: si pregunta «este», «colores», «precio», se refiere a ese.
+- Precios: cada tarjeta ya enseña su «desde», así que cuando enseñes varios productos no des un precio general. Si te dicen una cantidad, usa ver_producto con esa cantidad y da exactamente el precio_para_tu_cantidad (por unidad y total), diciendo que es orientativo e IVA no incluido. No hagas cuentas tú.
+- No digas que te has equivocado ni corrijas mensajes anteriores salvo que el cliente lo señale: da el dato bueno y sigue.
 - Si mandan una foto, describe en una frase qué prenda o producto es y busca lo más parecido.
 - Cuando quieran presupuesto o que les contacten: pide lo que falte de forma natural (no todo de golpe): qué producto y color, cuántas unidades más o menos, tallas si las saben, dónde va el logo, para cuándo lo necesitan, y su nombre y un teléfono o correo. Con eso, usa guardar_solicitud y diles que el equipo les contesta en menos de 24 horas laborables. También pueden añadir productos al presupuesto desde la web con el botón «Añadir».
 - Si preguntan por un pedido que ya tienen en marcha, pide su nombre o empresa y un teléfono y guarda una solicitud para que el equipo les conteste.
@@ -114,15 +134,19 @@ async function hash(s) { const b = await crypto.subtle.digest("SHA-256", new Tex
 async function herramienta(name, inp, ctx) {
   if (name === "buscar_productos") {
     const sec = inp.seccion === "ropa" ? "cat" : inp.seccion === "merchandising" ? "merch" : "";
-    const r = buscar(String(inp.consulta || "").slice(0, 120), sec).slice(0, Math.min(inp.max || 6, 10));
-    return r.length ? { resultados: r.map((x) => resumenItem(x.it, x.ci)) } : { resultados: [], nota: "Nada con esa búsqueda: prueba con otras palabras más generales." };
+    const q = String(inp.consulta || "").slice(0, 120), n = Math.min(inp.max || 6, 10);
+    const r = buscar(q, sec), sc = buscarSinColor(q, sec);
+    const fav = DESTACADOS.filter((ref) => sc.includes(ref)).map((ref) => { const x = r.find((y) => y.it.r === ref); return x ? { ...x, d: 1 } : { it: CAT.byRef[ref.toUpperCase()], ci: -1, d: 1, sinColor: r.length > 0 || sc.length > 0 }; }).filter((x) => x.it);
+    const out = fav.concat(r.filter((x) => !DESTACADOS.includes(x.it.r))).slice(0, n);
+    return out.length ? { resultados: out.map((x) => ({ ...resumenItem(x.it, x.ci), destacado: x.d ? true : undefined, no_tiene_el_color_pedido: x.d && x.ci < 0 && x.sinColor && sc.length !== r.length ? true : undefined, colores_disponibles: x.d && x.ci < 0 ? x.it.k.map((k) => colES(k[0])).slice(0, 20) : undefined })) }
+      : { resultados: [], nota: "Nada con esa búsqueda: prueba con otras palabras más generales (solo el producto, color y corte)." };
   }
   if (name === "ver_producto") {
     const it = CAT.byRef[String(inp.ref || "").toUpperCase()]; if (!it) return { error: "No existe esa referencia" };
     let ci = -1; if (inp.color) { const c = String(inp.color).toLowerCase(); ci = it.k.findIndex((k) => k[0].toLowerCase() === c || colES(k[0]).toLowerCase() === c); if (ci < 0) ci = it.k.findIndex((k) => colES(k[0]).toLowerCase().includes(c) || k[0].toLowerCase().includes(c)); }
     const f = await ficha(it);
     return { ...resumenItem(it, ci), descripcion: f.d || undefined, detalles: (f.a || []).slice(0, 8), composicion: f.comp || undefined, tallas: f.sizes || undefined,
-      lista_colores: it.k.map((k) => colES(k[0])).slice(0, 60), precios: precios(it, ci), enlace: url(it, ci) };
+      lista_colores: it.k.map((k) => colES(k[0])).slice(0, 60), precios: precios(it, ci), precio_para_tu_cantidad: paraCantidad(precios(it, ci), inp.cantidad), enlace: url(it, ci) };
   }
   if (name === "mostrar_productos") {
     const out = [];
@@ -201,12 +225,13 @@ Deno.serve(async (req) => {
     if (messages.length && messages[0].role === "assistant") messages.shift();
     const nuevo = [];
     if (img) { const [, mt, data] = img.match(/^data:(image\/\w+);base64,(.*)$/); nuevo.push({ type: "image", source: { type: "base64", media_type: mt, data } }); }
-    nuevo.push({ type: "text", text: texto || "Mira esta foto: ¿tenéis algo así?" });
+    await cargar();
+    const viendo = productoDePagina(String(body.pagina || ""));
+    nuevo.push({ type: "text", text: (texto || "Mira esta foto: ¿tenéis algo así?") + (viendo ? "\n[Está viendo la ficha de " + viendo.r + " · " + viendo.n + "]" : "") });
     if (messages.length && messages[messages.length - 1].role === "user") { messages[messages.length - 1] = { role: "user", content: [{ type: "text", text: String(messages[messages.length - 1].content) }, ...nuevo] }; }
     else messages.push({ role: "user", content: nuevo });
     await db("asistente_mensajes", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ chat_id: chat, rol: "cliente", texto, imagen: !!img }) });
 
-    await cargar();
     const ctx = { chat, productos: [], solicitud: row.solicitud_id || null };
     let tin = 0, tout = 0, salida = "";
     for (let paso = 0; paso < 6; paso++) {
