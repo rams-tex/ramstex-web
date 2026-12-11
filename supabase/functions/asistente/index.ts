@@ -12,8 +12,28 @@ const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const LIM_CHAT = 40;      // mensajes del cliente por conversación
 const LIM_IP_DIA = 120;   // mensajes por visitante y día
 const LIM_TOTAL_DIA = 2000; // mensajes de todos al día (freno de seguridad del gasto)
-// Los que más recomienda Alex: salen primero si encajan con lo que se busca (aunque no tengan el color exacto)
-const DESTACADOS = ["03806", "03807", "SWKNGOVER", "SWRAKNG", "KP165"];
+// Top ventas de Ramstex: según lo que se busque, salen primero (en este orden) si encajan, aunque no tengan el color exacto.
+// La primera regla que encaja con la búsqueda manda; después van el resto de resultados.
+const OVER = /oversize|oversized|amplia|amplio|ancha|ancho|holgad|boxy/;
+const MUJER = /mujer|chica|senora|dama|femenin/, NINO = /nino|nina|infantil|kids|junior|bebe/;
+const REGLAS = [
+  { si: /camiset/, y: OVER, refs: ["03806", "03807"] },                                      // camiseta oversize: Boxy de Sol's
+  { si: /camiset/, y: NINO, refs: ["TSRK150", "TSRK190"] },
+  { si: /camiset/, y: MUJER, refs: ["TSRLCMF", "TSRLPRM"] },
+  { si: /camiset/, refs: ["TSRA150", "TSRA170", "TSRA190"] },                                // camiseta normal: JHK 150 (la más económica), 170, 190
+  { si: /sudadera|hoodie|capucha/, y: OVER, refs: ["SWKNGOVER"] },                           // sudadera oversize: JHK Oversize
+  { si: /sudadera/, y: /sin capucha|cuello redondo|crew/, refs: ["SWRA290", "SWRK290"] },    // sin capucha: JHK 290
+  { si: /sudadera|hoodie|capucha/, y: NINO, refs: ["SWRKKNG", "SWRK290"] },
+  { si: /sudadera|hoodie|capucha/, y: MUJER, refs: ["SWULKNG"] },
+  { si: /sudadera|hoodie|capucha/, refs: ["SWRAKNG", "SWRA290"] },                           // con capucha: JHK canguro (KNG); después la 290
+  { si: /gorra/, refs: ["KP165"] },
+];
+const DESTACADOS = [...new Set(REGLAS.flatMap((r) => r.refs))];
+function destacadosPara(q) {
+  const n = String(q).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const r = REGLAS.find((x) => x.si.test(n) && (!x.y || x.y.test(n)));
+  return r ? r.refs : [];
+}
 const ORIGENES = [SITE, "https://www.ramstex.com", "http://localhost:8890", "http://127.0.0.1:8890"];
 
 /* ---------- catálogo y precios (se cargan de la web y se guardan una hora en memoria) ---------- */
@@ -109,7 +129,7 @@ LO QUE SABES DE RAMSTEX
 
 CÓMO TRABAJAS
 - Para recomendar productos, busca SIEMPRE con buscar_productos (puedes hacer varias búsquedas) y enseña los mejores con mostrar_productos (entre 2 y 4 normalmente). No inventes referencias, colores, precios, stock ni plazos: solo lo que digan las herramientas o este texto.
-- Los resultados con destacado:true son los que más recomienda Alex (por ejemplo, la camiseta oversize Boxy de Sol's). Enséñalos primero si encajan. Si no tienen el color pedido, enséñalos igualmente y di qué colores parecidos tienen, junto con otras opciones que sí lo tengan.
+- Los resultados con destacado:true son los top ventas de Ramstex (la camiseta oversize Boxy de Sol's, las camisetas JHK 150/170/190, la sudadera oversize de JHK, la sudadera canguro y la 290 de JHK…). Enséñalos SIEMPRE los primeros y en el mismo orden en que llegan, y después 1 o 2 alternativas. Si no tienen el color pedido, enséñalos igualmente y di qué colores parecidos tienen.
 - Si el mensaje incluye «[Está viendo la ficha de…]», el cliente está mirando ese producto: si pregunta «este», «colores», «precio», se refiere a ese.
 - Precios: cada tarjeta ya enseña su «desde», así que cuando enseñes varios productos no des un precio general. Si te dicen una cantidad, usa ver_producto con esa cantidad y da exactamente el precio_para_tu_cantidad (por unidad y total), diciendo que es orientativo e IVA no incluido. No hagas cuentas tú.
 - No digas que te has equivocado ni corrijas mensajes anteriores salvo que el cliente lo señale: da el dato bueno y sigue.
@@ -134,10 +154,12 @@ async function hash(s) { const b = await crypto.subtle.digest("SHA-256", new Tex
 async function herramienta(name, inp, ctx) {
   if (name === "buscar_productos") {
     const sec = inp.seccion === "ropa" ? "cat" : inp.seccion === "merchandising" ? "merch" : "";
-    const q = String(inp.consulta || "").slice(0, 120), n = Math.min(inp.max || 6, 10);
-    const r = buscar(q, sec), sc = buscarSinColor(q, sec);
-    const fav = DESTACADOS.filter((ref) => sc.includes(ref)).map((ref) => { const x = r.find((y) => y.it.r === ref); return x ? { ...x, d: 1 } : { it: CAT.byRef[ref.toUpperCase()], ci: -1, d: 1, sinColor: r.length > 0 || sc.length > 0 }; }).filter((x) => x.it);
-    const out = fav.concat(r.filter((x) => !DESTACADOS.includes(x.it.r))).slice(0, n);
+    const q0 = String(inp.consulta || "").slice(0, 120), n = Math.min(inp.max || 7, 10);
+    const sinCap = /sin capucha/i.test(q0), q = q0.replace(/sin capucha/gi, " ");       // «sin capucha»: el buscador lo leería como «con capucha»
+    const conCap = (it) => it.f.indexOf("h") >= 0 || it.cu === "Con capucha" || /capucha|hood/i.test(it.n);
+    const r = buscar(q, sec).filter((x) => !sinCap || !conCap(x.it)), sc = buscarSinColor(q, sec).filter((ref) => !sinCap || !conCap(CAT.byRef[ref.toUpperCase()]));
+    const fav = destacadosPara(q0).filter((ref) => sc.includes(ref)).slice(0, 4).map((ref) => { const x = r.find((y) => y.it.r === ref); return x ? { ...x, d: 1 } : { it: CAT.byRef[ref.toUpperCase()], ci: -1, d: 1, sinColor: r.length > 0 || sc.length > 0 }; }).filter((x) => x.it);
+    const out = fav.concat(r.filter((x) => !fav.some((f) => f.it.r === x.it.r))).slice(0, n);
     return out.length ? { resultados: out.map((x) => ({ ...resumenItem(x.it, x.ci), destacado: x.d ? true : undefined, no_tiene_el_color_pedido: x.d && x.ci < 0 && x.sinColor && sc.length !== r.length ? true : undefined, colores_disponibles: x.d && x.ci < 0 ? x.it.k.map((k) => colES(k[0])).slice(0, 20) : undefined })) }
       : { resultados: [], nota: "Nada con esa búsqueda: prueba con otras palabras más generales (solo el producto, color y corte)." };
   }

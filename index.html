@@ -1351,6 +1351,9 @@ footer .wrap.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
 @media (hover:hover){.asb:hover{background:var(--red-hover)}}
 .asis-on .asb{display:inline-flex}
 .asis-on .wa{display:none!important}
+.asb.mini{width:52px;height:52px;padding:0;justify-content:center}.asb.mini span{display:none}
+.asb.off{opacity:0;pointer-events:none;transform:scale(.9)}
+.asb{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease,bottom .25s cubic-bezier(.23,1,.32,1),opacity .2s ease}
 .asp{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:31;width:min(400px,calc(100vw - 36px));height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.22);overflow:hidden;transform-origin:bottom right;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .18s ease}
 .asp[hidden]{display:flex;visibility:hidden;opacity:0;transform:scale(.96) translateY(8px);pointer-events:none}
 .asph{display:flex;align-items:center;gap:12px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--line)}
@@ -5420,6 +5423,11 @@ var CASOS=[
   function kb(){var v=window.visualViewport; if(!v||!MOV.matches||P.hidden){P.style.bottom="";P.style.height="";P.classList.remove("kb");return;}
     var k=Math.max(0,innerHeight-v.height-v.offsetTop); if(k>80){P.classList.add("kb"); P.style.bottom=k+"px"; P.style.height=Math.round(v.height-8)+"px"; down();} else {P.classList.remove("kb"); P.style.bottom=""; P.style.height="";}}
   if(window.visualViewport){visualViewport.addEventListener("resize",kb); visualViewport.addEventListener("scroll",kb);}
+  /* el botón no tapa nada: encima de la barra fija de botones de la ficha (en el móvil) y escondido con el presupuesto abierto */
+  function placeB(){var bar=document.querySelector("#view-prod:not([hidden]) .pbtns"), off=0, pan=$("panel");
+    if(bar&&MOV.matches&&getComputedStyle(bar).position==="sticky"){var r=bar.getBoundingClientRect(); if(r.top<innerHeight&&r.bottom>innerHeight-4) off=innerHeight-r.top+10;}
+    B.style.bottom=off?off+"px":""; B.classList.toggle("mini",!!off); B.classList.toggle("off",!!(pan&&pan.classList.contains("open"))||!!document.querySelector("#view-quote:not([hidden])"));}
+  addEventListener("scroll",placeB,{passive:true}); addEventListener("resize",placeB); addEventListener("popstate",function(){setTimeout(placeB,60);}); setInterval(placeB,700); placeB();
   B.onclick=function(){P.hidden?open():close();};
   $("asp-x").onclick=close;
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!P.hidden) close();});
