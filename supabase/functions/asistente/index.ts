@@ -46,15 +46,18 @@ const NO_ENCAJA = {
 const ORIGENES = [SITE, "https://www.ramstex.com", "http://localhost:8890", "http://127.0.0.1:8890"];
 
 /* ---------- catálogo y precios (se cargan de la web y se guardan una hora en memoria) ---------- */
-let CAT = null, PRE = null, CAT_T = 0;
+let CAT = null, PRE = null, GUIA = {}, CAT_T = 0;
+// Guía textil (data/guia-textil.json, generada de guia-textil.md con scripts/asistente-guia.mjs): se actualiza publicando la web, sin redesplegar
+const TEMAS = ["fibras", "tejidos", "gramaje", "calidad", "tallas", "marcaje", "colores", "usos", "cuidados", "certificados", "top_ventas", "respuestas"];
 const FICHAS = {};
 async function cargar() {
   if (CAT && Date.now() - CAT_T < 3600e3) return;
-  const [c, p] = await Promise.all([
+  const [c, p, g] = await Promise.all([
     fetch(SITE + "/data/catalogo.json").then((r) => r.json()),
     fetch(SITE + "/data/precios.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch(SITE + "/data/guia-textil.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
   ]);
-  CAT = prep(c); PRE = p; CAT_T = Date.now();
+  CAT = prep(c); PRE = p; GUIA = g || {}; CAT_T = Date.now();
   CAT.byRef = {}; CAT.items.forEach((it) => (CAT.byRef[it.r.toUpperCase()] = it));
 }
 async function ficha(it) {
@@ -97,14 +100,16 @@ function resumenItem(it, ci) {
     para: it.g.split("").map((x) => GENL[x]).join(", ") || undefined, gramaje: it.w ? it.w + " g/m²" : undefined,
     colores: it.k.length, color_que_encaja: ci >= 0 ? colES(it.k[ci][0]) : undefined,
     desde: pr ? (pr.euros_ud ? pr.euros_ud[pr.euros_ud.length - 1] : Math.min(...pr.por_tecnica.map((t) => t.euros_ud[t.euros_ud.length - 1]))) + " €/ud (" + Math.max(...(pr.unidades || [250])) + " uds, IVA no incl.)" : "sin precio en la web",
-    ecologico: it.f.indexOf("e") >= 0 || undefined, sin_etiqueta: it.f.indexOf("l") >= 0 || undefined,
+    corte: it.ft || undefined, ecologico: it.f.indexOf("e") >= 0 || undefined, sin_etiqueta: it.f.indexOf("l") >= 0 || undefined,
   };
 }
 
 /* ---------- herramientas que puede usar la IA ---------- */
 const TOOLS = [
   { name: "buscar_productos", description: "Busca en el catálogo de Ramstex (ropa y merchandising). Entiende frases como «camiseta roja oversize», «sudadera negra con capucha», «botella acero», «polo azul marino mujer» o una referencia. Devuelve los mejores resultados con su precio orientativo más bajo.",
-    input_schema: { type: "object", properties: { consulta: { type: "string", description: "Solo el producto y sus características (tipo, color, corte, material), en pocas palabras y en español. No pongas el sector ni para qué es (nada de «crossfit», «gimnasio», «mi empresa»)." }, seccion: { type: "string", enum: ["ropa", "merchandising", "todo"] }, uso: { type: "string", enum: ["hosteleria", "empresa", "evento", "deporte", "trabajo", "otro"], description: "Para qué es, si el cliente lo ha dicho (restaurante, bar o cocina = hosteleria). Quita lo que no pega con ese uso." }, max: { type: "integer", minimum: 1, maximum: 10 } }, required: ["consulta"] } },
+    input_schema: { type: "object", properties: { consulta: { type: "string", description: "Solo el producto y sus características (tipo, color, corte, material), en pocas palabras y en español. No pongas el sector ni para qué es (nada de «crossfit», «gimnasio», «mi empresa»)." }, seccion: { type: "string", enum: ["ropa", "merchandising", "todo"] }, uso: { type: "string", enum: ["hosteleria", "empresa", "evento", "deporte", "trabajo", "otro"], description: "Para qué es, si el cliente lo ha dicho (restaurante, bar o cocina = hosteleria). Quita lo que no pega con ese uso." }, gramaje_min: { type: "integer", description: "Gramaje mínimo en g/m², si piden algo grueso, que no transparente o de calidad (ej. 180)" }, gramaje_max: { type: "integer", description: "Gramaje máximo en g/m², si piden algo fino o fresco (ej. 160)" }, max: { type: "integer", minimum: 1, maximum: 10 } }, required: ["consulta"] } },
+  { name: "guia_textil", description: "Guía de Ramstex para aconsejar: fibras y composiciones, tejidos, gramajes, calidad de fabricación, cortes y tallas, qué técnica de marcaje va con cada tejido, colores, recomendaciones por uso, cuidados, certificaciones, datos de los top ventas y respuestas modelo. Consúltala antes de dar un consejo textil.",
+    input_schema: { type: "object", properties: { tema: { type: "string", enum: TEMAS } }, required: ["tema"] } },
   { name: "ver_producto", description: "Ficha completa de un producto por su referencia: descripción, composición, tallas, todos los colores y precios orientativos por cantidad.",
     input_schema: { type: "object", properties: { ref: { type: "string" }, color: { type: "string", description: "Color concreto, si el cliente lo ha dicho" }, cantidad: { type: "integer", description: "Unidades que quiere el cliente, si lo ha dicho: te devuelve el precio por unidad ya calculado" } }, required: ["ref"] } },
   { name: "mostrar_productos", description: "Enseña al cliente tarjetas de producto (foto, nombre, precio y botones para ver la ficha o añadirlo al presupuesto). Úsala siempre que recomiendes productos concretos. Máximo 8.",
@@ -141,6 +146,7 @@ CÓMO TRABAJAS
 - Para recomendar productos, busca SIEMPRE con buscar_productos (puedes hacer varias búsquedas) y enseña los mejores con mostrar_productos: normalmente 6, y hasta 8 si hay muchas opciones buenas (el cliente las desliza en un carrusel). No inventes referencias, colores, precios, stock ni plazos: solo lo que digan las herramientas o este texto.
 - Los resultados con destacado:true son los top ventas de Ramstex (la camiseta oversize Boxy de Sol's, las camisetas JHK 150/170/190, la sudadera oversize de JHK, la sudadera canguro y la 290 de JHK…). Enséñalos SIEMPRE los primeros y en el mismo orden en que llegan, y después varias alternativas hasta completar 6 u 8 tarjetas. Si no tienen el color pedido, enséñalos igualmente y di qué colores parecidos tienen.
 - Elige con lógica según el uso. Si es para hostelería (restaurante, bar, cafetería): para sala, polos clásicos de piqué o camisas en colores sobrios; para cocina, chaquetillas de cocina y delantales de cocina o de camarero. Nada técnico ni deportivo, nada bicolor de trabajo industrial y nada que parezca de limpieza, peluquería o sanidad (batas pull-over, casacas sanitarias). Pasa siempre uso en buscar_productos cuando lo sepas. Antes de enseñar un producto, pregúntate si alguien de ese sector lo elegiría; si no, no lo enseñes.
+- Si piden consejo o comparan calidades (tejido, gramaje, composición, si encoge, si transparenta, qué talla pedir, oversize o no, bordado o estampado, cómo lavar, si es ecológico…), consulta antes guia_textil con el tema que toque (puedes consultar varios) y, si hablan de un producto, mira su ficha con ver_producto. Da el consejo en 1-3 frases con el porqué, sin copiar la guía ni soltar tecnicismos, y termina proponiendo productos concretos o una pregunta para afinar. Para «algo grueso / que no transparente» usa gramaje_min en buscar_productos, y para «fresco / fino», gramaje_max.
 - Si el mensaje incluye «[Está viendo la ficha de…]», el cliente está mirando ese producto: si pregunta «este», «colores», «precio», se refiere a ese.
 - Precios: cada tarjeta ya enseña su «desde», así que cuando enseñes varios productos no des un precio general. Si te dicen una cantidad, usa ver_producto con esa cantidad y da exactamente el precio por unidad de precio_para_tu_cantidad, diciendo que es orientativo e IVA no incluido. Da SOLO el precio por unidad: nunca calcules ni digas el total. No hagas cuentas tú.
 - No digas que te has equivocado ni corrijas mensajes anteriores salvo que el cliente lo señale: da el dato bueno y sigue.
@@ -168,18 +174,22 @@ async function herramienta(name, inp, ctx) {
     const q0 = String(inp.consulta || "").slice(0, 120), n = Math.min(inp.max || 10, 12);
     const sinCap = /sin capucha/i.test(q0), q = q0.replace(/sin capucha/gi, " ");       // «sin capucha»: el buscador lo leería como «con capucha»
     const conCap = (it) => it.f.indexOf("h") >= 0 || it.cu === "Con capucha" || /capucha|hood/i.test(it.n);
-    const malo = NO_ENCAJA[inp.uso], pega = (it) => !malo || !malo.test(it.n + " " + (CAT.subs[it.s] || ""));
+    const gmin = +inp.gramaje_min || 0, gmax = +inp.gramaje_max || 0;
+    const malo = NO_ENCAJA[inp.uso], pega = (it) => (!malo || !malo.test(it.n + " " + (CAT.subs[it.s] || ""))) && (!gmin || (it.w || 0) >= gmin) && (!gmax || (it.w > 0 && it.w <= gmax));
     const r = buscar(q, sec).filter((x) => (!sinCap || !conCap(x.it)) && pega(x.it)), sc = buscarSinColor(q, sec).filter((ref) => (!sinCap || !conCap(CAT.byRef[ref.toUpperCase()])) && pega(CAT.byRef[ref.toUpperCase()]));
     const fav = destacadosPara(q0).filter((ref) => sc.includes(ref)).slice(0, 4).map((ref) => { const x = r.find((y) => y.it.r === ref); return x ? { ...x, d: 1 } : { it: CAT.byRef[ref.toUpperCase()], ci: -1, d: 1, sinColor: r.length > 0 || sc.length > 0 }; }).filter((x) => x.it);
     const out = fav.concat(r.filter((x) => !fav.some((f) => f.it.r === x.it.r))).slice(0, n);
     return out.length ? { resultados: out.map((x) => ({ ...resumenItem(x.it, x.ci), destacado: x.d ? true : undefined, no_tiene_el_color_pedido: x.d && x.ci < 0 && x.sinColor && sc.length !== r.length ? true : undefined, colores_disponibles: x.d && x.ci < 0 ? x.it.k.map((k) => colES(k[0])).slice(0, 20) : undefined })) }
       : { resultados: [], nota: "Nada con esa búsqueda: prueba con otras palabras más generales (solo el producto, color y corte)." };
   }
+  if (name === "guia_textil") {
+    const t = GUIA[inp.tema]; return t ? { tema: inp.tema, guia: t, nota: "Resume lo que toque en 1-3 frases; no copies la guía." } : { error: "Ahora no puedo abrir ese tema de la guía. Temas: " + TEMAS.join(", ") };
+  }
   if (name === "ver_producto") {
     const it = CAT.byRef[String(inp.ref || "").toUpperCase()]; if (!it) return { error: "No existe esa referencia" };
     let ci = -1; if (inp.color) { const c = String(inp.color).toLowerCase(); ci = it.k.findIndex((k) => k[0].toLowerCase() === c || colES(k[0]).toLowerCase() === c); if (ci < 0) ci = it.k.findIndex((k) => colES(k[0]).toLowerCase().includes(c) || k[0].toLowerCase().includes(c)); }
     const f = await ficha(it);
-    return { ...resumenItem(it, ci), descripcion: f.d || undefined, detalles: (f.a || []).slice(0, 8), composicion: f.comp || undefined, tallas: f.sizes || undefined,
+    return { ...resumenItem(it, ci), descripcion: f.d || undefined, detalles: (f.a || []).slice(0, 8), composicion: f.comp || undefined, tejido: f.fin || undefined, peso_ficha: f.peso || undefined, certificados: (f.cert || []).length ? f.cert : undefined, acabados: [f.fit, f.neck, f.wp, f.pk].filter(Boolean).join(", ") || undefined, tallas: f.sizes || undefined,
       lista_colores: it.k.map((k) => colES(k[0])).slice(0, 60), precios: precios(it, ci), precio_para_tu_cantidad: paraCantidad(precios(it, ci), inp.cantidad), enlace: url(it, ci) };
   }
   if (name === "mostrar_productos") {

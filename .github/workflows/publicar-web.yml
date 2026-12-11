@@ -58,6 +58,7 @@ jobs:
           if [ -f data/precios.json ]; then cp data/precios.json _site/data/; fi
           if [ -d data/encuadres ]; then cp -r data/encuadres _site/data/; fi
           cp -r data/fichas _site/data/
+          if [ -f data/guia-textil.json ]; then cp data/guia-textil.json _site/data/; fi
           if [ -d data/stock ]; then cp -r data/stock _site/data/; fi
           sed -i "s/var BUILD=\"dev\"/var BUILD=\"$(date +%s)\"/" _site/index.html
           node scripts/paginas-seo.mjs _site
