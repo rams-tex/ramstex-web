@@ -26,6 +26,9 @@ const REGLAS = [
   { si: /sudadera|hoodie|capucha/, y: NINO, refs: ["SWRKKNG", "SWRK290"] },
   { si: /sudadera|hoodie|capucha/, y: MUJER, refs: ["SWULKNG"] },
   { si: /sudadera|hoodie|capucha/, refs: ["SWRAKNG", "SWRA290"] },                           // con capucha: JHK canguro (KNG); después la 290
+  { si: /polo/, y: MUJER, refs: ["POPL200", "K255"] },                                      // polo mujer: JHK Regular mujer
+  { si: /polo/, refs: ["PORA210", "POPL200", "K254"] },                                      // polo: JHK Regular 210
+  { si: /chaquetilla|casaca de cocina/, refs: ["04458", "04459"] },
   { si: /gorra/, refs: ["KP165"] },
 ];
 const DESTACADOS = [...new Set(REGLAS.flatMap((r) => r.refs))];
@@ -34,6 +37,12 @@ function destacadosPara(q) {
   const r = REGLAS.find((x) => x.si.test(n) && (!x.y || x.y.test(n)));
   return r ? r.refs : [];
 }
+// Lo que NO encaja según el uso del cliente (se quita de los resultados)
+const NO_ENCAJA = {
+  hosteleria: /bicolor|t[eé]cnic|deport|sport|running|alta visib|reflect|pull-?over|sanitari|peluquer|est[eé]tic|limpieza|workwear|worker|trabajo|multibolsillo|cargo/i,
+  empresa: /alta visib|reflect|pull-?over|sanitari/i,
+  evento: /alta visib|reflect|pull-?over|sanitari/i,
+};
 const ORIGENES = [SITE, "https://www.ramstex.com", "http://localhost:8890", "http://127.0.0.1:8890"];
 
 /* ---------- catálogo y precios (se cargan de la web y se guardan una hora en memoria) ---------- */
@@ -72,14 +81,14 @@ function precios(it, ci) {
   let tb = null; if (p.tb && m === p.t) tb = p.tb; else if (p.lb && p.l) { const j = p.l.indexOf(m); if (j >= 0) tb = p.lb[j]; }
   return { unidades: PRE.q, euros_ud: m, nota: p.e ? "con estampado" : "con estampado delantero", euros_ud_delante_y_detras: tb || undefined, cambia_segun_color: p.l ? true : undefined };
 }
-// Precio para una cantidad: el del tramo más alto que no pasa de esa cantidad (33 uds → tramo de 25). Lo calcula el código, no la IA.
+// Precio por unidad para una cantidad: el del tramo más alto que no pasa de esa cantidad (33 uds → tramo de 25).
+// Por debajo del primer tramo (menos de 10) se aplica el precio de 10. Solo precio por unidad, nunca el total. Lo calcula el código, no la IA.
 function paraCantidad(pr, n) {
   n = Math.round(+n || 0); if (!pr || n <= 0) return undefined;
-  const q = pr.unidades || []; let i = -1; q.forEach((x, j) => { if (n >= x) i = j; });
-  if (i < 0) return { cantidad: n, nota: "Por debajo del mínimo de " + q[0] + " unidades: que lo consulte con el equipo" };
-  const una = (v) => ({ euros_ud: v[i], total_aprox: Math.round(v[i] * n * 100) / 100 });
-  if (pr.euros_ud) return { cantidad: n, tramo: q[i] + " uds o más", ...una(pr.euros_ud), nota: pr.nota + ", IVA no incluido", delante_y_detras: pr.euros_ud_delante_y_detras ? una(pr.euros_ud_delante_y_detras) : undefined };
-  return { cantidad: n, tramo: q[i] + " uds o más", por_tecnica: pr.por_tecnica.map((t) => ({ tecnica: t.tecnica, ...una(t.euros_ud) })), nota: "IVA no incluido" };
+  const q = pr.unidades || []; let i = 0; q.forEach((x, j) => { if (n >= x) i = j; });
+  const tramo = n < q[0] ? "menos de " + q[0] + " uds: se aplica el precio de " + q[0] : q[i] + " uds o más";
+  if (pr.euros_ud) return { cantidad: n, tramo, euros_ud: pr.euros_ud[i], nota: pr.nota + ", IVA no incluido", euros_ud_delante_y_detras: pr.euros_ud_delante_y_detras ? pr.euros_ud_delante_y_detras[i] : undefined };
+  return { cantidad: n, tramo, por_tecnica: pr.por_tecnica.map((t) => ({ tecnica: t.tecnica, euros_ud: t.euros_ud[i] })), nota: "IVA no incluido" };
 }
 function resumenItem(it, ci) {
   const pr = precios(it, ci);
@@ -95,9 +104,9 @@ function resumenItem(it, ci) {
 /* ---------- herramientas que puede usar la IA ---------- */
 const TOOLS = [
   { name: "buscar_productos", description: "Busca en el catálogo de Ramstex (ropa y merchandising). Entiende frases como «camiseta roja oversize», «sudadera negra con capucha», «botella acero», «polo azul marino mujer» o una referencia. Devuelve los mejores resultados con su precio orientativo más bajo.",
-    input_schema: { type: "object", properties: { consulta: { type: "string", description: "Solo el producto y sus características (tipo, color, corte, material), en pocas palabras y en español. No pongas el sector ni para qué es (nada de «crossfit», «gimnasio», «mi empresa»)." }, seccion: { type: "string", enum: ["ropa", "merchandising", "todo"] }, max: { type: "integer", minimum: 1, maximum: 10 } }, required: ["consulta"] } },
+    input_schema: { type: "object", properties: { consulta: { type: "string", description: "Solo el producto y sus características (tipo, color, corte, material), en pocas palabras y en español. No pongas el sector ni para qué es (nada de «crossfit», «gimnasio», «mi empresa»)." }, seccion: { type: "string", enum: ["ropa", "merchandising", "todo"] }, uso: { type: "string", enum: ["hosteleria", "empresa", "evento", "deporte", "trabajo", "otro"], description: "Para qué es, si el cliente lo ha dicho (restaurante, bar o cocina = hosteleria). Quita lo que no pega con ese uso." }, max: { type: "integer", minimum: 1, maximum: 10 } }, required: ["consulta"] } },
   { name: "ver_producto", description: "Ficha completa de un producto por su referencia: descripción, composición, tallas, todos los colores y precios orientativos por cantidad.",
-    input_schema: { type: "object", properties: { ref: { type: "string" }, color: { type: "string", description: "Color concreto, si el cliente lo ha dicho" }, cantidad: { type: "integer", description: "Unidades que quiere el cliente, si lo ha dicho: te devuelve el precio por unidad y el total ya calculados" } }, required: ["ref"] } },
+    input_schema: { type: "object", properties: { ref: { type: "string" }, color: { type: "string", description: "Color concreto, si el cliente lo ha dicho" }, cantidad: { type: "integer", description: "Unidades que quiere el cliente, si lo ha dicho: te devuelve el precio por unidad ya calculado" } }, required: ["ref"] } },
   { name: "mostrar_productos", description: "Enseña al cliente tarjetas de producto (foto, nombre, precio y botones para ver la ficha o añadirlo al presupuesto). Úsala siempre que recomiendes productos concretos. Máximo 8.",
     input_schema: { type: "object", properties: { productos: { type: "array", maxItems: 8, items: { type: "object", properties: { ref: { type: "string" }, color: { type: "string" } }, required: ["ref"] } } }, required: ["productos"] } },
   { name: "guardar_solicitud", description: "Pasa la petición al equipo de Ramstex para que prepare el presupuesto o conteste. Úsala cuando el cliente quiera presupuesto, quiera que le contacten o tenga una consulta que no puedes resolver, y ya tengas su nombre y un teléfono o correo.",
@@ -117,7 +126,8 @@ CÓMO HABLAS
 - Si te preguntan, eres el asistente virtual de Ramstex; el equipo (Alex y compañía) revisa todo lo que se pide.
 
 LO QUE SABES DE RAMSTEX
-- Pedido mínimo: 10 unidades por diseño. Si piden menos, di que lo consulten con el equipo, que se mira caso por caso.
+- Se puede pedir desde 1 unidad con estampado (por debajo de 10 unidades se aplica el precio de 10).
+- Bordado: mínimo 20 unidades bordadas con el mismo logo, sumando todas las prendas (por ejemplo 10 polos + 6 chaquetillas + 4 camisas con el mismo logo ya llegan). Menciónalo solo cuando hablen de bordado.
 - Se pueden mezclar colores y tallas sin problema dentro del mismo pedido.
 - Diseño y montaje gratis: siempre se enseña cómo quedará antes de producir. Se pueden pedir muestras físicas.
 - Presupuesto en 24 horas (días laborables).
@@ -130,8 +140,9 @@ LO QUE SABES DE RAMSTEX
 CÓMO TRABAJAS
 - Para recomendar productos, busca SIEMPRE con buscar_productos (puedes hacer varias búsquedas) y enseña los mejores con mostrar_productos: normalmente 6, y hasta 8 si hay muchas opciones buenas (el cliente las desliza en un carrusel). No inventes referencias, colores, precios, stock ni plazos: solo lo que digan las herramientas o este texto.
 - Los resultados con destacado:true son los top ventas de Ramstex (la camiseta oversize Boxy de Sol's, las camisetas JHK 150/170/190, la sudadera oversize de JHK, la sudadera canguro y la 290 de JHK…). Enséñalos SIEMPRE los primeros y en el mismo orden en que llegan, y después varias alternativas hasta completar 6 u 8 tarjetas. Si no tienen el color pedido, enséñalos igualmente y di qué colores parecidos tienen.
+- Elige con lógica según el uso. Si es para hostelería (restaurante, bar, cafetería): para sala, polos clásicos de piqué o camisas en colores sobrios; para cocina, chaquetillas de cocina y delantales de cocina o de camarero. Nada técnico ni deportivo, nada bicolor de trabajo industrial y nada que parezca de limpieza, peluquería o sanidad (batas pull-over, casacas sanitarias). Pasa siempre uso en buscar_productos cuando lo sepas. Antes de enseñar un producto, pregúntate si alguien de ese sector lo elegiría; si no, no lo enseñes.
 - Si el mensaje incluye «[Está viendo la ficha de…]», el cliente está mirando ese producto: si pregunta «este», «colores», «precio», se refiere a ese.
-- Precios: cada tarjeta ya enseña su «desde», así que cuando enseñes varios productos no des un precio general. Si te dicen una cantidad, usa ver_producto con esa cantidad y da exactamente el precio_para_tu_cantidad (por unidad y total), diciendo que es orientativo e IVA no incluido. No hagas cuentas tú.
+- Precios: cada tarjeta ya enseña su «desde», así que cuando enseñes varios productos no des un precio general. Si te dicen una cantidad, usa ver_producto con esa cantidad y da exactamente el precio por unidad de precio_para_tu_cantidad, diciendo que es orientativo e IVA no incluido. Da SOLO el precio por unidad: nunca calcules ni digas el total. No hagas cuentas tú.
 - No digas que te has equivocado ni corrijas mensajes anteriores salvo que el cliente lo señale: da el dato bueno y sigue.
 - Si mandan una foto, describe en una frase qué prenda o producto es y busca lo más parecido.
 - Cuando quieran presupuesto o que les contacten: pide lo que falte de forma natural (no todo de golpe): qué producto y color, cuántas unidades más o menos, tallas si las saben, dónde va el logo, para cuándo lo necesitan, y su nombre y un teléfono o correo. Con eso, usa guardar_solicitud y diles que el equipo les contesta en menos de 24 horas laborables. También pueden añadir productos al presupuesto desde la web con el botón «Añadir».
@@ -157,7 +168,8 @@ async function herramienta(name, inp, ctx) {
     const q0 = String(inp.consulta || "").slice(0, 120), n = Math.min(inp.max || 10, 12);
     const sinCap = /sin capucha/i.test(q0), q = q0.replace(/sin capucha/gi, " ");       // «sin capucha»: el buscador lo leería como «con capucha»
     const conCap = (it) => it.f.indexOf("h") >= 0 || it.cu === "Con capucha" || /capucha|hood/i.test(it.n);
-    const r = buscar(q, sec).filter((x) => !sinCap || !conCap(x.it)), sc = buscarSinColor(q, sec).filter((ref) => !sinCap || !conCap(CAT.byRef[ref.toUpperCase()]));
+    const malo = NO_ENCAJA[inp.uso], pega = (it) => !malo || !malo.test(it.n + " " + (CAT.subs[it.s] || ""));
+    const r = buscar(q, sec).filter((x) => (!sinCap || !conCap(x.it)) && pega(x.it)), sc = buscarSinColor(q, sec).filter((ref) => (!sinCap || !conCap(CAT.byRef[ref.toUpperCase()])) && pega(CAT.byRef[ref.toUpperCase()]));
     const fav = destacadosPara(q0).filter((ref) => sc.includes(ref)).slice(0, 4).map((ref) => { const x = r.find((y) => y.it.r === ref); return x ? { ...x, d: 1 } : { it: CAT.byRef[ref.toUpperCase()], ci: -1, d: 1, sinColor: r.length > 0 || sc.length > 0 }; }).filter((x) => x.it);
     const out = fav.concat(r.filter((x) => !fav.some((f) => f.it.r === x.it.r))).slice(0, n);
     return out.length ? { resultados: out.map((x) => ({ ...resumenItem(x.it, x.ci), destacado: x.d ? true : undefined, no_tiene_el_color_pedido: x.d && x.ci < 0 && x.sinColor && sc.length !== r.length ? true : undefined, colores_disponibles: x.d && x.ci < 0 ? x.it.k.map((k) => colES(k[0])).slice(0, 20) : undefined })) }
