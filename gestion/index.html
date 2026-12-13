@@ -407,6 +407,21 @@ nav button small{font-size:11px;font-weight:800;background:#fff;color:#982626;bo
 .cev.late{background:var(--redbg);color:var(--red)}.cev.done{background:var(--col);color:var(--mut);text-decoration:line-through}
 .cala{display:none}.ag{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:10px 12px}.ag h5{margin:0 0 6px;font-size:13px}.ag .cev{white-space:normal;font-size:14px;padding:8px 10px;margin-top:4px}
 .sfl{list-style:none;margin:8px 0 0;padding:0;max-height:62vh;overflow-y:auto}.sfl li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.sfl li>span{flex:1;min-width:0;font-size:14px;font-weight:600}.sfl li small{display:block;color:var(--mut);font-size:12px;font-weight:400}.sfl input{width:146px;min-height:40px}
+.dots{display:none}.sfd{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--col);color:var(--ink);font:600 14px/1 inherit;cursor:pointer}
+.sfd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;border:0;cursor:pointer;min-height:0}
+@media (hover:hover){.sfd:hover{background:var(--line)}}.sfd:active{transform:scale(.97)}.sfd{transition:transform .16s cubic-bezier(.23,1,.32,1)}
+@media (max-width:700px){
+  .calg .dw{padding:6px 0;font-size:11px}
+  .calg .dd{min-height:52px;padding:4px 2px;align-items:center;gap:3px;cursor:pointer;border:0;border-bottom:1px solid var(--line)}
+  .calg .dd.out{cursor:default}
+  .calg .dd .cev,.calg .dd .fest{display:none}
+  .calg .dd.fes>.dn{color:var(--red)}
+  .calg .dd.sel{background:var(--bluebg)}
+  .dn{align-self:center;font-size:14px;min-width:28px;height:28px}
+  .dots{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;max-width:100%}
+  .dots i{width:6px;height:6px;border-radius:9px;background:#2c5fa8}.dots i.late{background:var(--red)}.dots i.done{background:var(--mut);opacity:.5}
+  .sfl{max-height:none}
+}
 .fsec{margin-bottom:24px}.fsec>h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--on)}.fsec>h3 small{font-size:13px;color:var(--onm);font-weight:600}.fsec .empty{background:var(--card)}
 .frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}.frow .fx{flex:1 1 220px;min-width:0}.frow .fx small{display:block;color:var(--mut);font-size:13px}.frow .eu{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .frow label{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;cursor:pointer;min-height:40px}.frow input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none}
@@ -427,7 +442,7 @@ html{background:light-dark(#6e1513,#1c0908);overscroll-behavior:none}body{oversc
   nav button[aria-current=page]{background:#fff;color:#982626}
   .hamb{display:none!important}
 }
-@media (max-width:700px){.calg{display:none}.cala{display:block}.crow{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.crow>span:nth-child(2){grid-row:span 2}.crow .h7{display:none}.crow .mo{display:block}.crow.hd{display:none}.calnav b{min-width:120px}}
+@media (max-width:700px){.cala{display:block;margin-top:12px}.crow{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.crow>span:nth-child(2){grid-row:span 2}.crow .h7{display:none}.crow .mo{display:block}.crow.hd{display:none}.calnav b{min-width:120px}}
 </style>
 </head>
 <body>
@@ -1278,7 +1293,7 @@ $("f-pw").addEventListener("submit",async e=>{const v=e.submitter&&e.submitter.v
   const {error}=await SB.auth.updateUser({password:p});if(error){$("pw-err").textContent=error.message;return;}$("dlgp").close();toast("Contraseña cambiada");});
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.v==="equipo"&&ADMIN)loadEquipo().catch(()=>{});}));
 /* ================= Calendario de entregas ================= */
-const CAL={y:today.getFullYear(),m:today.getMonth()};
+const CAL={y:today.getFullYear(),m:today.getMonth(),sel:null};
 const DONE=["entregado","listo","facturado"];
 const FEST={"2026-12-25":"Navidad","2026-12-26":"Sant Esteve","2027-01-01":"Año nuevo","2027-01-06":"Reyes","2027-03-26":"Viernes Santo","2027-03-29":"Lunes de Pascua","2027-05-01":"Fiesta del trabajo","2027-06-24":"Sant Joan","2027-08-15":"La Asunción","2027-09-11":"Diada","2027-10-12":"Fiesta nacional","2027-11-01":"Todos los Santos","2027-12-06":"Constitución","2027-12-08":"Inmaculada","2027-12-25":"Navidad","2027-12-26":"Sant Esteve"};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -1295,22 +1310,26 @@ function renderCal(){
   let h=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(d=>`<div class="dw">${d}</div>`).join("");
   for(let i=0;i<off;i++)h+=`<div class="dd out"></div>`;
   for(let d=1;d<=nd;d++){const k=iso(new Date(y,m,d)),wd=(off+d-1)%7;
-    h+=`<div class="dd${wd>4||FEST[k]?" fin":""}${k===tIso?" hoy":""}"><span class="dn">${d}</span>${FEST[k]?`<span class="fest">${FEST[k]}</span>`:""}${(byD[k]||[]).map(ev).join("")}</div>`;}
+    const L=byD[k]||[],dots=L.slice(0,4).map(o=>`<i class="${DONE.includes(o.st)?"done":o.due<tIso?"late":""}"></i>`).join("");
+    h+=`<div class="dd${wd>4||FEST[k]?" fin":""}${FEST[k]?" fes":""}${k===tIso?" hoy":""}${k===CAL.sel?" sel":""}" data-day="${k}"><span class="dn">${d}</span>${FEST[k]?`<span class="fest">${FEST[k]}</span>`:""}${L.map(ev).join("")}<span class="dots">${dots}</span></div>`;}
   for(let i=(off+nd)%7;i&&i<7;i++)h+=`<div class="dd out"></div>`;
   $("calg").innerHTML=h;
   const pre=y+"-"+String(m+1).padStart(2,"0"),keys=Object.keys(byD).filter(k=>k.startsWith(pre)).sort();
-  $("cala").innerHTML=keys.length?keys.map(k=>`<div class="ag"><h5>${cap(new Date(k+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}${FEST[k]?" · "+FEST[k]:""}</h5>${byD[k].map(ev).join("")}</div>`).join(""):'<p class="empty">No hay entregas con fecha este mes.</p>';
+  const dia=k=>cap(new Date(k+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))+(FEST[k]?" · "+FEST[k]:"");
+  if(CAL.sel&&CAL.sel.startsWith(pre)){const L=byD[CAL.sel]||[];$("cala").innerHTML=`<div class="ag"><h5>${dia(CAL.sel)}</h5>${L.length?L.map(ev).join(""):'<p class="note" style="margin:0">No hay ninguna entrega este día.</p>'}</div>`;}
+  else $("cala").innerHTML=keys.length?keys.map(k=>`<div class="ag"><h5>${cap(new Date(k+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}${FEST[k]?" · "+FEST[k]:""}</h5>${byD[k].map(ev).join("")}</div>`).join(""):'<p class="empty">No hay entregas con fecha este mes.</p>';
   const n=keys.reduce((a,k)=>a+byD[k].length,0);$("cal-note").textContent=n?n+(n==1?" entrega este mes":" entregas este mes"):"";
   const sf=S.orders.filter(o=>!o.arch&&!o.due&&!DONE.includes(o.st)).sort((a,b)=>(isUrg(b)-isUrg(a))||(COLS.findIndex(c=>c[0]===b.st)-COLS.findIndex(c=>c[0]===a.st)));
   $("sf-n").textContent=sf.length?"("+sf.length+")":"";
-  $("sinf").innerHTML=sf.length?sf.map(o=>`<li><span>${esc(cli(o.cli).n)}<small>${esc(o.t||"Sin título")} · ${faseN(o.st)}</small></span><input type="date" data-sf="${o.id}" aria-label="Fecha de entrega de ${esc(cli(o.cli).n)}"></li>`).join(""):'<li><span class="note" style="font-weight:400">Todos los pedidos en marcha tienen fecha.</span></li>';
+  $("sinf").innerHTML=sf.length?sf.map(o=>`<li><span>${esc(cli(o.cli).n)}<small>${esc(o.t||"Sin título")} · ${faseN(o.st)}</small></span><label class="sfd">Poner fecha<input type="date" data-sfd="${o.id}" aria-label="Fecha de entrega de ${esc(cli(o.cli).n)}"></label></li>`).join(""):'<li><span class="note" style="font-weight:400">Todos los pedidos en marcha tienen fecha.</span></li>';
 }
 $("cal-prev").onclick=()=>{if(--CAL.m<0){CAL.m=11;CAL.y--;}renderCal();};
 $("cal-next").onclick=()=>{if(++CAL.m>11){CAL.m=0;CAL.y++;}renderCal();};
-$("cal-hoy").onclick=()=>{CAL.y=today.getFullYear();CAL.m=today.getMonth();renderCal();};
-$("v-calendario").addEventListener("click",e=>{const b=e.target.closest("[data-cal]");if(b)openPanel(+b.dataset.cal);});
-$("sinf").addEventListener("change",e=>{const t=e.target;if(!t.dataset.sf||!t.value)return;const o=S.orders.find(x=>String(x.id)===t.dataset.sf);if(!o)return;
-  o.due=t.value;addLog(o,"puso entrega el "+t.value.split("-").reverse().join("/"));const d=new Date(t.value+"T12:00");CAL.y=d.getFullYear();CAL.m=d.getMonth();
+$("cal-hoy").onclick=()=>{CAL.y=today.getFullYear();CAL.m=today.getMonth();CAL.sel=iso(today);renderCal();};
+$("v-calendario").addEventListener("click",e=>{const b=e.target.closest("[data-cal]");if(b&&b.offsetParent){openPanel(+b.dataset.cal);return;}
+  const d=e.target.closest("[data-day]");if(d&&matchMedia("(max-width:700px)").matches){CAL.sel=CAL.sel===d.dataset.day?null:d.dataset.day;renderCal();}});
+$("sinf").addEventListener("change",e=>{const t=e.target;if(!t.dataset.sfd||!t.value)return;const o=S.orders.find(x=>String(x.id)===t.dataset.sfd);if(!o)return;
+  o.due=t.value;addLog(o,"puso entrega el "+t.value.split("-").reverse().join("/"));const d=new Date(t.value+"T12:00");CAL.y=d.getFullYear();CAL.m=d.getMonth();CAL.sel=t.value;
   renderAll();toast(cli(o.cli).n+" · entrega el "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long"}));});
 
 /* ================= Holded (solo lectura) ================= */
