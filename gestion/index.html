@@ -394,6 +394,30 @@ nav button small{font-size:11px;font-weight:800;background:#fff;color:#982626;bo
   .zb{bottom:calc(14px + env(safe-area-inset-bottom));right:12px;padding:9px;min-height:40px}
   .zb span{display:none}
 }
+/* calendario, por facturar, cobros y análisis */
+.calnav{display:flex;align-items:center;gap:6px}.calnav b{min-width:150px;text-align:center;font-size:16px;color:var(--on)}
+.calw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.calg .dw{padding:8px 4px;font-size:12px;font-weight:700;color:var(--mut);text-align:center;border-bottom:1px solid var(--line)}
+.calg .dd{min-height:104px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.calg .dd:nth-child(7n){border-right:0}.calg .dd.out{background:var(--col)}.calg .dd.fin{background:var(--col)}
+.dn{font-size:13px;font-weight:600;align-self:flex-start;min-width:24px;height:24px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.hoy>.dn{background:var(--red);color:#fff}.fest{font-size:11px;font-weight:700;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cev{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:4px 6px;font:600 12px/1.25 inherit;background:var(--bluebg);color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:24px}
+.cev.late{background:var(--redbg);color:var(--red)}.cev.done{background:var(--col);color:var(--mut);text-decoration:line-through}
+.cala{display:none}.ag{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:10px 12px}.ag h5{margin:0 0 6px;font-size:13px}.ag .cev{white-space:normal;font-size:14px;padding:8px 10px;margin-top:4px}
+.sfl{list-style:none;margin:8px 0 0;padding:0;max-height:62vh;overflow-y:auto}.sfl li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.sfl li>span{flex:1;min-width:0;font-size:14px;font-weight:600}.sfl li small{display:block;color:var(--mut);font-size:12px;font-weight:400}.sfl input{width:146px;min-height:40px}
+.fsec{margin-bottom:24px}.fsec>h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--on)}.fsec>h3 small{font-size:13px;color:var(--onm);font-weight:600}.fsec .empty{background:var(--card)}
+.frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}.frow .fx{flex:1 1 220px;min-width:0}.frow .fx small{display:block;color:var(--mut);font-size:13px}.frow .eu{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.frow label{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;cursor:pointer;min-height:40px}.frow input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);flex:none}
+.aging{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;margin:10px 0 8px}.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:12px;color:var(--on)}#cobv>p.note,#anv>p.note,#facv>p.note,#cobv label.note{color:var(--onm)}#cobv select{min-height:36px;border-radius:10px;color:var(--ink);background:var(--card)}.lst li b{white-space:nowrap}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ctab{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.crow{display:grid;grid-template-columns:96px minmax(0,1fr) 92px 100px 112px 104px;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}.crow:first-child{border-top:0}.crow.hd{font-size:12px;font-weight:700;color:var(--mut)}.crow .r{text-align:right;font-variant-numeric:tabular-nums}.crow .late{color:var(--red);font-weight:700}.crow .mo{display:none}
+.bars{display:flex;align-items:flex-end;gap:6px;height:180px;border-bottom:1px solid var(--line)}.bars>div{flex:1 1 0;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}.bars i{display:block;flex:1;max-width:30px;border-radius:5px 5px 2px 2px;background:var(--line)}.bars i.on{background:var(--red)}.bars em{display:block;width:6px;border-radius:3px 3px 1px 1px;background:var(--ink)}
+.blab{display:flex;gap:6px;font-size:11px;color:var(--mut);margin-top:4px}.blab span{flex:1;text-align:center}
+.hbar{height:6px;background:var(--line);border-radius:99px;margin-top:4px}.hbar i{display:block;height:6px;border-radius:99px;background:var(--mut)}.hbar i.on{background:var(--red)}
+.lst{list-style:none;margin:0;padding:0}.lst li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.lst li:first-child{border-top:0}.lst small{display:block;color:var(--mut);font-size:12px}
+@media (max-width:900px){.calw{grid-template-columns:1fr}}
+@media (max-width:700px){.calg{display:none}.cala{display:block}.crow{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.crow>span:nth-child(2){grid-row:span 2}.crow .h7{display:none}.crow .mo{display:block}.crow.hd{display:none}.calnav b{min-width:120px}}
 </style>
 </head>
 <body>
@@ -411,6 +435,10 @@ nav button small{font-size:11px;font-weight:800;background:#fff;color:#982626;bo
   <div class="logo"><picture><source srcset="logo-blanco-oscuro.png" media="(prefers-color-scheme: dark)"><img src="logo-blanco.png" alt="Ramstex" width="132" height="22"></picture><span>Gestión</span></div>
   <nav aria-label="Secciones" id="secciones">
     <button data-v="tablero" aria-current="page">Producción</button>
+    <button data-v="calendario">Calendario</button>
+    <button data-v="facturar" id="nav-fac">Por facturar</button>
+    <button data-v="cobros" id="nav-cob" hidden>Cobros</button>
+    <button data-v="analisis" id="nav-an" hidden>Análisis</button>
     <button data-v="solicitudes" id="nav-sol">Solicitudes</button>
     <button data-v="resumen">Resumen</button>
     <button data-v="compras">Compras</button>
@@ -435,6 +463,25 @@ nav button small{font-size:11px;font-weight:800;background:#fff;color:#982626;bo
     <div class="board" id="board"></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
     <p class="sample" id="sample">Los cambios se guardan solos y los ve todo el equipo al momento.</p>
+  </section>
+  <section class="view" id="v-calendario">
+    <div class="bar"><h1>Calendario de entregas</h1>
+      <div class="calnav"><button class="btn" id="cal-prev" aria-label="Mes anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b id="cal-mes"></b><button class="btn" id="cal-next" aria-label="Mes siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="btn" id="cal-hoy">Hoy</button></div>
+      <span class="note" id="cal-note"></span></div>
+    <div class="wrap"><div class="calw"><div><div class="calg" id="calg"></div><div class="cala" id="cala"></div></div>
+      <aside class="box calside"><h4 style="margin:0">Sin fecha de entrega <small class="note" id="sf-n"></small></h4><p class="note" style="margin:4px 0 0">Ponles fecha aquí y aparecen en el calendario y en las tarjetas.</p><ul class="sfl" id="sinf"></ul></aside></div></div>
+  </section>
+  <section class="view" id="v-facturar">
+    <div class="bar"><h1>Por facturar</h1><span class="note">Lo que ya se puede facturar, lo entregado sin confirmar y lo que Holded dice que ya está facturado.</span></div>
+    <div class="wrap"><div id="facv"></div></div>
+  </section>
+  <section class="view" id="v-cobros">
+    <div class="bar"><h1>Cobros pendientes</h1><span class="note" id="cob-act"></span><button class="btn" id="cob-ref" style="margin-left:auto">Actualizar</button></div>
+    <div class="wrap"><div id="cobv"><div class="empty">Cargando desde Holded…</div></div></div>
+  </section>
+  <section class="view" id="v-analisis">
+    <div class="bar"><h1>Análisis</h1><span class="note" id="an-act"></span><button class="btn" id="an-ref" style="margin-left:auto">Actualizar</button></div>
+    <div class="wrap"><div id="anv"><div class="empty">Cargando desde Holded…</div></div></div>
   </section>
   <section class="view" id="v-solicitudes">
     <div class="bar"><h1>Solicitudes</h1><input class="search" id="sq" type="search" placeholder="Buscar nombre, contacto o texto" aria-label="Buscar solicitud">
@@ -878,7 +925,7 @@ function renderClientes(){
     +(ls.length>300?`<tr><td colspan="6" class="note">Y ${ls.length-300} más: usa el buscador.</td></tr>`:"");
 }
 $("cq").addEventListener("input",()=>renderClientes());
-function renderAll(){renderBoard();renderCompras();renderClientes();}
+function renderAll(){renderBoard();renderCompras();renderClientes();renderCal();renderFac();}
 
 $("hamb").onclick=e=>{e.stopPropagation();const n=$("secciones"),on=!n.classList.contains("abierto");n.classList.toggle("abierto",on);$("hamb").setAttribute("aria-expanded",on);};
 document.addEventListener("click",e=>{const n=$("secciones");if(n.classList.contains("abierto")&&!n.contains(e.target)&&e.target!==$("hamb")){n.classList.remove("abierto");$("hamb").setAttribute("aria-expanded","false");}});
@@ -1107,7 +1154,7 @@ const DB={snap:new Map(),csnap:new Map(),pend:[],busy:false,again:false,t:null,n
   }
 };
 function paintLog(o){const ul=$("p-log");if(!ul||S.open!==o.id)return;ul.innerHTML=(S.log[o.id]||[]).map(([w,t,d])=>`<li><b>${esc(w)}</b> ${esc(t)} · ${esc(d)}</li>`).join("");}
-function soft(id){renderBoard();renderCompras();renderClientes();renderKpis();updArch();
+function soft(id){renderBoard();renderCompras();renderClientes();renderKpis();updArch();renderCal();renderFac();
   if(S.open!=null&&(id==null||S.open===id)&&!$("panel").contains(document.activeElement))openPanel(S.open);}
 {const _ra=renderAll;renderAll=function(){_ra();renderKpis();DB.soon();};}
 setInterval(()=>{if(ME&&!DB.busy&&DB.dirty())DB.flush();},5000);
@@ -1204,10 +1251,10 @@ async function enter(session){
   const yo=(eq||[]).find(x=>x.email===MEMAIL);
   if(!yo){await SB.auth.signOut();showLogin("Este correo no está dado de alta en el equipo. Pídeselo a Alex.");return;}
   ME=yo.nombre;ADMIN=!!yo.admin;EQUIPO=eq;WHO=eq.map(x=>x.nombre);
-  $("me-n").textContent=ME;$("nav-eq").hidden=!ADMIN;$("pw-who").textContent=ME+" ("+MEMAIL+")";
+  $("me-n").textContent=ME;$("nav-eq").hidden=!ADMIN;$("nav-cob").hidden=!ADMIN;$("nav-an").hidden=!ADMIN;$("pw-who").textContent=ME+" ("+MEMAIL+")";
   $("login").hidden=true;$("loading").hidden=false;
   try{await DB.load();}catch(e){console.error(e);$("loading").textContent="No se han podido cargar los pedidos. Recarga la página.";return;}
-  $("loading").hidden=true;renderAll();updArch();renderEquipo();DB.live();loadCat();loadSol().catch(e=>console.error(e));
+  $("loading").hidden=true;renderAll();updArch();renderEquipo();DB.live();loadCat();loadSol().catch(e=>console.error(e));cargarHold("fac");
 }
 $("f-login").addEventListener("submit",async e=>{e.preventDefault();$("l-ok").disabled=true;$("l-err").textContent="";
   const {data,error}=await SB.auth.signInWithPassword({email:$("l-em").value.trim().toLowerCase(),password:$("l-pw").value});
@@ -1220,6 +1267,133 @@ $("f-pw").addEventListener("submit",async e=>{const v=e.submitter&&e.submitter.v
   if(v!=="ok")return;e.preventDefault();const p=$("pw-n").value;if(p.length<8){$("pw-err").textContent="Tiene que tener 8 caracteres o más.";return;}
   const {error}=await SB.auth.updateUser({password:p});if(error){$("pw-err").textContent=error.message;return;}$("dlgp").close();toast("Contraseña cambiada");});
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.v==="equipo"&&ADMIN)loadEquipo().catch(()=>{});}));
+/* ================= Calendario de entregas ================= */
+const CAL={y:today.getFullYear(),m:today.getMonth()};
+const DONE=["entregado","listo","facturado"];
+const FEST={"2026-12-25":"Navidad","2026-12-26":"Sant Esteve","2027-01-01":"Año nuevo","2027-01-06":"Reyes","2027-03-26":"Viernes Santo","2027-03-29":"Lunes de Pascua","2027-05-01":"Fiesta del trabajo","2027-06-24":"Sant Joan","2027-08-15":"La Asunción","2027-09-11":"Diada","2027-10-12":"Fiesta nacional","2027-11-01":"Todos los Santos","2027-12-06":"Constitución","2027-12-08":"Inmaculada","2027-12-25":"Navidad","2027-12-26":"Sant Esteve"};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fecha=d=>d?new Date(d+"T12:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"}):"";
+const eur0=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")+" €";
+const faseN=st=>(COLS.find(c=>c[0]===st)||["",""])[1];
+function renderCal(){
+  if(!$("calg"))return;
+  const y=CAL.y,m=CAL.m,first=new Date(y,m,1),off=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),tIso=iso(today);
+  const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);$("cal-mes").textContent=cap(first.toLocaleDateString("es-ES",{month:"long"}))+" "+y;
+  const byD={};S.orders.filter(o=>!o.arch&&o.due).forEach(o=>{(byD[o.due]=byD[o.due]||[]).push(o);});
+  const ev=o=>{const done=DONE.includes(o.st),late=!done&&o.due<tIso,n=cli(o.cli).n+(o.t?" · "+o.t:"");
+    return `<button class="cev ${late?"late":done?"done":""}" data-cal="${o.id}" title="${esc(n+" · "+faseN(o.st))}">${esc(n)}</button>`;};
+  let h=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(d=>`<div class="dw">${d}</div>`).join("");
+  for(let i=0;i<off;i++)h+=`<div class="dd out"></div>`;
+  for(let d=1;d<=nd;d++){const k=iso(new Date(y,m,d)),wd=(off+d-1)%7;
+    h+=`<div class="dd${wd>4||FEST[k]?" fin":""}${k===tIso?" hoy":""}"><span class="dn">${d}</span>${FEST[k]?`<span class="fest">${FEST[k]}</span>`:""}${(byD[k]||[]).map(ev).join("")}</div>`;}
+  for(let i=(off+nd)%7;i&&i<7;i++)h+=`<div class="dd out"></div>`;
+  $("calg").innerHTML=h;
+  const pre=y+"-"+String(m+1).padStart(2,"0"),keys=Object.keys(byD).filter(k=>k.startsWith(pre)).sort();
+  $("cala").innerHTML=keys.length?keys.map(k=>`<div class="ag"><h5>${cap(new Date(k+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}${FEST[k]?" · "+FEST[k]:""}</h5>${byD[k].map(ev).join("")}</div>`).join(""):'<p class="empty">No hay entregas con fecha este mes.</p>';
+  const n=keys.reduce((a,k)=>a+byD[k].length,0);$("cal-note").textContent=n?n+(n==1?" entrega este mes":" entregas este mes"):"";
+  const sf=S.orders.filter(o=>!o.arch&&!o.due&&!DONE.includes(o.st)).sort((a,b)=>(isUrg(b)-isUrg(a))||(COLS.findIndex(c=>c[0]===b.st)-COLS.findIndex(c=>c[0]===a.st)));
+  $("sf-n").textContent=sf.length?"("+sf.length+")":"";
+  $("sinf").innerHTML=sf.length?sf.map(o=>`<li><span>${esc(cli(o.cli).n)}<small>${esc(o.t||"Sin título")} · ${faseN(o.st)}</small></span><input type="date" data-sf="${o.id}" aria-label="Fecha de entrega de ${esc(cli(o.cli).n)}"></li>`).join(""):'<li><span class="note" style="font-weight:400">Todos los pedidos en marcha tienen fecha.</span></li>';
+}
+$("cal-prev").onclick=()=>{if(--CAL.m<0){CAL.m=11;CAL.y--;}renderCal();};
+$("cal-next").onclick=()=>{if(++CAL.m>11){CAL.m=0;CAL.y++;}renderCal();};
+$("cal-hoy").onclick=()=>{CAL.y=today.getFullYear();CAL.m=today.getMonth();renderCal();};
+$("v-calendario").addEventListener("click",e=>{const b=e.target.closest("[data-cal]");if(b)openPanel(+b.dataset.cal);});
+$("sinf").addEventListener("change",e=>{const t=e.target;if(!t.dataset.sf||!t.value)return;const o=S.orders.find(x=>String(x.id)===t.dataset.sf);if(!o)return;
+  o.due=t.value;addLog(o,"puso entrega el "+t.value.split("-").reverse().join("/"));const d=new Date(t.value+"T12:00");CAL.y=d.getFullYear();CAL.m=d.getMonth();
+  renderAll();toast(cli(o.cli).n+" · entrega el "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long"}));});
+
+/* ================= Holded (solo lectura) ================= */
+const HOLD={fac:null,cob:null,an:null,err:{},cargando:{}};
+const HACC={fac:"facturas",cob:"cobros",an:"analisis"};
+async function cargarHold(k,fresh){if(HOLD.cargando[k])return;HOLD.cargando[k]=1;
+  try{const {data:{session}}=await SB.auth.getSession();
+    const r=await fetch(SB_URL+"/functions/v1/holded",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session&&session.access_token)},body:JSON.stringify({action:HACC[k],fresh:!!fresh})});
+    let j={};try{j=await r.json();}catch(e){}
+    if(j.error||!r.ok){HOLD.err[k]=j.error||"red";HOLD[k]=null;}else{HOLD[k]=j;delete HOLD.err[k];}
+  }catch(e){HOLD.err[k]="red";}
+  HOLD.cargando[k]=0;({fac:renderFac,cob:renderCob,an:renderAna})[k]();}
+function holdErr(e){return e==="sin_clave"?`<div class="box" style="max-width:660px"><h4 style="margin:0 0 6px">Falta conectar Holded</h4><p class="note" style="margin:0">Esta pantalla lee Holded al momento, sin cambiar nada allí. Para activarla hace falta una clave de API de Holded con permiso de lectura (facturas de venta, compras y presupuestos), guardada en Supabase con el nombre <b>HOLDED_API_KEY</b>.</p></div>`
+  :e==="clave"?`<div class="box" style="max-width:660px"><h4 style="margin:0 0 6px">Holded no acepta la clave</h4><p class="note" style="margin:0">Revisa que la clave de API siga activa y tenga permiso de lectura de facturas, compras y presupuestos.</p></div>`
+  :`<div class="empty">No se ha podido leer Holded ahora mismo. Prueba con «Actualizar».</div>`;}
+
+/* ================= Por facturar ================= */
+const FACSEL=new Set();let FNO={};try{FNO=JSON.parse(localStorage.getItem("rt-facno")||"{}");}catch(e){}
+const GEN=new Set(["crossfit","fitness","sport","sports","club","asoc","asociacion","grupo","group","spain","espana","barcelona","studio","studios"]);
+const toks=t=>norm(String(t||"").replace(/\(.*?\)/g," ")).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3&&!GEN.has(w)&&!/^(s\.?l|s\.?a|scp|slu)$/.test(w));
+function detectar(L){const F=HOLD.fac&&HOLD.fac.filas;if(!F||!F.length)return[];const out=[];
+  L.forEach(o=>{const c=cli(o.cli)||{},ws=toks(c.n),wr=toks(c.rs);
+    const lim=iso(new Date(today.getTime()-45*DAY));
+    const f=F.find(f=>{if(FNO[o.id+"|"+f.doc]||f.fecha<lim)return false;if(c.h&&f.cid&&c.h===f.cid)return true;const fn=norm(f.cli).replace(/[^a-z0-9 ]/g," ");
+      const ok=w=>w.length&&(w.length>1||w[0].length>=6||norm(c.n)===fn.trim())&&w.slice(0,2).every(x=>(" "+fn+" ").includes(" "+x+" "));return ok(ws)||ok(wr);});
+    if(f)out.push({o,f});});
+  return out;}
+function renderFac(){
+  if(!$("facv"))return;
+  const os=S.orders.filter(o=>!o.arch),listo=os.filter(o=>o.st==="listo"),ent=os.filter(o=>o.st==="entregado"),fse=os.filter(o=>o.tg.fac&&!DONE.includes(o.st));
+  [...FACSEL].forEach(id=>{if(!ent.some(o=>o.id===id))FACSEL.delete(id);});
+  const det=detectar(ent.concat(listo)),n=listo.length+det.length;
+  $("nav-fac").innerHTML="Por facturar"+(n?"<small>"+n+"</small>":"");
+  const sum=L=>eur(L.reduce((a,o)=>a+oTot(o),0)),nm=o=>`<b>${esc(cli(o.cli).n)}</b><small>${esc(o.t||"Sin título")} · ${oUds(o)} uds</small>`;
+  let h="";
+  if(det.length)h+=`<div class="fsec"><h3>Ya facturado en Holded, falta moverlo <small>${det.length}</small></h3>${det.map(d=>`<div class="frow"><div class="fx"><b>${esc(cli(d.o.cli).n)}</b> · ${esc(d.o.t||"Sin título")}<small>Factura ${esc(d.f.doc)} del ${fecha(d.f.fecha)} · ${eur(d.f.base)} + IVA · a nombre de ${esc(d.f.cli)}</small></div><button class="btn pri" data-fsi="${d.o.id}" data-doc="${esc(d.f.doc)}">Sí, pasar a facturado</button><button class="btn" data-fno="${d.o.id}" data-doc="${esc(d.f.doc)}">No es esta</button></div>`).join("")}</div>`;
+  h+=`<div class="fsec"><h3>Listo para facturar <small>${listo.length?listo.length+" · "+sum(listo)+" sin IVA":"nada pendiente"}</small></h3>${listo.length?listo.map(o=>`<div class="frow"><div class="fx">${nm(o)}</div><span class="eu">${eur(oTot(o))}</span><button class="btn" data-fver="${o.id}">Ver para la factura</button><button class="btn pri" data-fhecha="${o.id}">Factura hecha</button></div>`).join(""):'<p class="empty">Cuando un pedido pase a «Listo para facturar», aparece aquí con lo que hay que poner en la factura.</p>'}</div>`;
+  h+=`<div class="fsec"><h3>Entregados, sin confirmar <small>${ent.length?ent.length+" · "+sum(ent)+" sin IVA":""}</small><button class="btn" id="f-pasar" style="margin-left:auto" ${FACSEL.size?"":"disabled"}>${FACSEL.size?"Pasar "+FACSEL.size+" a «Listo para facturar»":"Marca los que ya se pueden facturar"}</button></h3>${ent.length?ent.map(o=>`<div class="frow"><label><input type="checkbox" data-fsel="${o.id}" ${FACSEL.has(o.id)?"checked":""}><span class="fx">${nm(o)}</span></label><span class="eu">${eur(oTot(o))}</span><button class="btn" data-fver="${o.id}">Abrir</button></div>`).join(""):'<p class="empty">No hay entregados pendientes de confirmar.</p>'}</div>`;
+  if(fse.length)h+=`<div class="fsec"><h3>Con factura hecha, aún sin entregar <small>${fse.length}</small></h3>${fse.map(o=>`<div class="frow"><div class="fx">${nm(o)}</div><span class="note">${faseN(o.st)}</span><button class="btn" data-fver="${o.id}">Abrir</button></div>`).join("")}</div>`;
+  if(HOLD.err.fac)h+=`<p class="note">${HOLD.err.fac==="sin_clave"?"Cuando Holded esté conectado, aquí saldrán solos los pedidos entregados que ya tienen factura.":"No se ha podido consultar Holded ahora mismo."}</p>`;
+  $("facv").innerHTML=h;}
+$("facv").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const id=+(t.dataset.fsi||t.dataset.fno||t.dataset.fver||t.dataset.fhecha||0);
+  if(t.dataset.fver)openPanel(id);
+  else if(t.dataset.fhecha)move(id,"facturado");
+  else if(t.dataset.fsi){const o=S.orders.find(x=>x.id===id);if(o){addLog(o,"factura "+t.dataset.doc+" encontrada en Holded");move(id,"facturado");}}
+  else if(t.dataset.fno){FNO[id+"|"+t.dataset.doc]=1;try{localStorage.setItem("rt-facno",JSON.stringify(FNO));}catch(x){}renderFac();}
+  else if(t.id==="f-pasar"){const ids=[...FACSEL];ids.forEach(i=>{const o=S.orders.find(x=>x.id===i);if(!o||o.st!=="entregado")return;o.ord=topOrd("listo");o.st="listo";addLog(o,"movió de «Entregado» a «Listo para facturar»");});
+    FACSEL.clear();renderAll();toast(ids.length+(ids.length==1?" pedido listo para facturar":" pedidos listos para facturar"));}});
+$("facv").addEventListener("change",e=>{const t=e.target;if(!t.dataset.fsel)return;const id=+t.dataset.fsel;if(t.checked)FACSEL.add(id);else FACSEL.delete(id);renderFac();});
+
+/* ================= Cobros (Holded) ================= */
+const COB={f:"todas",o:"dias",rec:{}};
+function renderCob(){const v=$("cobv");if(!v)return;const H=HOLD.cob;
+  if(!H){v.innerHTML=HOLD.err.cob?holdErr(HOLD.err.cob):'<div class="empty">Cargando desde Holded…</div>';$("cob-act").textContent="";return;}
+  $("cob-act").textContent="Holded · actualizado "+hace(H.actualizado);
+  const R=H.filas,ven=R.filter(x=>x.dias>0),m60=R.filter(x=>x.dias>60),s=L=>eur(L.reduce((a,x)=>a+x.pend,0));
+  const T=[["Sin vencer",x=>x.dias<=0,"var(--line)"],["1-30 días",x=>x.dias>0&&x.dias<=30,"#9a9a95"],["31-60 días",x=>x.dias>30&&x.dias<=60,"var(--mut)"],["61-90 días",x=>x.dias>60&&x.dias<=90,"#c46a6a"],["Más de 90",x=>x.dias>90,"var(--red)"]].map(([k,f,c])=>({k,c,v:R.filter(f).reduce((a,x)=>a+x.pend,0)}));
+  const debe={};R.forEach(x=>{debe[x.cli]=(debe[x.cli]||0)+x.pend;});const top=Object.entries(debe).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const L=R.filter(x=>COB.f==="todas"||(COB.f==="venc"&&x.dias>0)||(COB.f==="60"&&x.dias>60)).sort((a,b)=>COB.o==="imp"?b.pend-a.pend:b.dias-a.dias);
+  v.innerHTML=`<div class="kpis"><div class="kpi"><b>${eur(H.total)}</b><span>pendiente en ${R.length} facturas</span></div><div class="kpi warn"><b>${s(ven)}</b><span>vencido (${ven.length})</span></div><div class="kpi warn"><b>${s(m60)}</b><span>más de 60 días (${m60.length})</span></div></div>
+  <div class="aging" role="img" aria-label="Pendiente por antigüedad">${T.map(t=>`<i style="width:${H.total?(t.v/H.total*100).toFixed(1):0}%;background:${t.c}" title="${t.k}: ${eur(t.v)}"></i>`).join("")}</div>
+  <div class="leg">${T.map(t=>`<span><i style="background:${t.c}"></i>${t.k} <b>${eur(t.v)}</b></span>`).join("")}</div>
+  <div class="grid" style="margin-bottom:14px"><div class="box"><h4 style="margin:0 0 6px">Quién debe más</h4><ul class="lst">${top.map(([n,x])=>`<li><span>${esc(n)}</span><b>${eur(x)}</b></li>`).join("")}</ul></div></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px"><div class="chips">${[["todas","Todas"],["venc","Vencidas"],["60","Más de 60 días"]].map(([k,t])=>`<button class="chip" data-cobf="${k}" aria-pressed="${COB.f===k}">${t}</button>`).join("")}</div><label class="note" style="margin-left:auto;display:flex;align-items:center;gap:6px">Ordenar<select id="cob-o"><option value="dias" ${COB.o==="dias"?"selected":""}>Más antiguas</option><option value="imp" ${COB.o==="imp"?"selected":""}>Mayor importe</option></select></label></div>
+  <div class="ctab"><div class="crow hd"><span>Factura</span><span>Cliente</span><span>Emitida</span><span class="r">Vencida</span><span class="r">Pendiente</span><span></span></div>${L.map(x=>`<div class="crow"><span class="h7 note">${esc(x.doc)}</span><span><b>${esc(x.cli)}</b><small class="mo note">${esc(x.doc)} · ${x.dias>0?"vencida hace "+x.dias+" días":"no vencida"}</small></span><span class="h7 note">${fecha(x.fecha)}</span><span class="r h7 ${x.dias>60?"late":""}">${x.dias>0?x.dias+" días":"—"}</span><span class="r"><b>${eur(x.pend)}</b></span><span class="r"><button class="btn" data-rec="${esc(x.doc)}" style="min-height:36px;padding:4px 12px;font-size:13px">${COB.rec[x.doc]?"Copiado":"Recordar"}</button></span></div>`).join("")||'<div class="crow"><span class="note">Nada con este filtro.</span></div>'}</div>
+  <p class="note">Una factura cobrada pero sin conciliar en Holded sale aquí como pendiente. «Recordar» copia un mensaje para enviarlo por WhatsApp; desde aquí no se cambia nada en Holded.</p>`;}
+$("cobv").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.cobf){COB.f=t.dataset.cobf;renderCob();}
+  else if(t.dataset.rec){const x=HOLD.cob.filas.find(r=>r.doc===t.dataset.rec);if(!x)return;const msg=`Hola, te escribimos de Ramstex por la factura ${x.doc} de ${eur(x.pend)}${x.dias>0?", que venció hace "+x.dias+" días":""}. ¿Nos confirmas cuándo podréis hacer la transferencia? ¡Gracias!`;
+    try{await navigator.clipboard.writeText(msg);COB.rec[x.doc]=1;renderCob();toast("Mensaje copiado: pégalo en WhatsApp");}catch(err){prompt("Copia el mensaje:",msg);}}});
+$("cobv").addEventListener("change",e=>{if(e.target.id==="cob-o"){COB.o=e.target.value;renderCob();}});
+$("cob-ref").onclick=()=>{HOLD.cob=null;delete HOLD.err.cob;renderCob();cargarHold("cob",true);};
+
+/* ================= Análisis (Holded) ================= */
+let ANC=false;
+function renderAna(){const v=$("anv");if(!v)return;const A=HOLD.an;
+  if(!A){v.innerHTML=HOLD.err.an?holdErr(HOLD.err.an):'<div class="empty">Cargando desde Holded…</div>';$("an-act").textContent="";return;}
+  $("an-act").textContent="Holded · actualizado "+hace(A.actualizado);
+  const M=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],mx=Math.max(1,...A.meses.map(m=>Math.max(m.v,ANC?m.c:0))),cm=new Date().getMonth(),best=A.meses.reduce((b,m,i)=>m.v>A.meses[b].v?i:b,0),web=A.meses.reduce((a,m)=>a+m.web,0);
+  v.innerHTML=`<div class="kpis"><div class="kpi"><b>${eur0(A.total)}</b><span>facturado en ${A.year} (Ramstex, sin IVA)</span></div><div class="kpi"><b>${eur0(A.meses[cm].v)}</b><span>este mes · ${A.meses[cm].n} facturas</span></div><div class="kpi"><b>${eur0(A.ticket)}</b><span>ticket medio · ${A.facturas} facturas</span></div><div class="kpi"><b>${A.clientes}</b><span>clientes · ${A.clientes?Math.round(A.repiten/A.clientes*100):0}% repiten</span></div></div>
+  <div class="box" style="margin-bottom:14px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px"><h4 style="margin:0">Ventas por mes</h4><label class="note" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="an-c" ${ANC?"checked":""}>Ver compras</label></div><p class="note" style="margin:4px 0 10px">${M[best]} fue el mejor mes (${eur0(A.meses[best].v)}). Rams 23 web: ${eur0(web)} en el año.</p>
+  <div class="bars" role="img" aria-label="Ventas por mes">${A.meses.map((m,i)=>`<div title="${M[i]}: ${eur0(m.v)} de ventas · ${eur0(m.c)} de compras"><i class="${i===cm?"on":""}" style="height:${(m.v/mx*100).toFixed(1)}%"></i>${ANC?`<em style="height:${(m.c/mx*100).toFixed(1)}%"></em>`:""}</div>`).join("")}</div><div class="blab">${M.map(x=>`<span>${x}</span>`).join("")}</div></div>
+  <div class="grid">
+  <div class="box"><h4 style="margin:0 0 6px">Los que más compran</h4><ul class="lst">${A.top.map((c,i)=>`<li><span style="flex:1;min-width:0">${esc(c.n)}<small>${c.f} facturas</small><span class="hbar"><i class="${i?"":"on"}" style="width:${A.top[0].t?(c.t/A.top[0].t*100).toFixed(1):0}%"></i></span></span><b>${eur0(c.t)}</b></li>`).join("")}</ul><p class="note" style="margin:8px 0 0">Los 10 mayores son el ${A.top10}% de lo facturado.</p></div>
+  <div class="box"><h4 style="margin:0 0 6px">Hace tiempo que no piden</h4><p class="note" style="margin:0 0 6px">Repetían y llevan más de 3 meses sin factura.</p><ul class="lst">${A.dormidos.length?A.dormidos.map(c=>`<li><span>${esc(c.n)}<small>${c.f} facturas · última hace ${c.dias} días</small></span><b>${eur0(c.t)}</b></li>`).join(""):'<li class="note">Nadie.</li>'}</ul></div>
+  <div class="box"><h4 style="margin:0 0 6px">Presupuestos sin respuesta</h4><ul class="lst">${A.presupuestos.length?A.presupuestos.map(p=>`<li><span>${esc(p.cli)}<small style="${p.dias>30?"color:var(--red);font-weight:700":""}">hace ${p.dias} días${p.que?" · "+esc(p.que.slice(0,70)):""}</small></span><b>${eur0(p.base)}</b></li>`).join(""):'<li class="note">Ninguno pendiente en Holded.</li>'}</ul></div>
+  <div class="box"><h4 style="margin:0 0 6px">A quién compramos</h4><ul class="lst">${A.proveedores.map(p=>`<li><span>${esc(p.n)}</span><b>${eur0(p.t)}</b></li>`).join("")}</ul><p class="note" style="margin:8px 0 0">Compras registradas en ${A.year}: ${eur0(A.compras)}. Ventas menos compras: ${eur0(A.total+web-A.compras)}.</p></div>
+  </div>`;}
+$("anv").addEventListener("change",e=>{if(e.target.id==="an-c"){ANC=e.target.checked;renderAna();}});
+$("an-ref").onclick=()=>{HOLD.an=null;delete HOLD.err.an;renderAna();cargarHold("an",true);};
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.v;
+  if(v==="cobros"&&!HOLD.cob)cargarHold("cob");if(v==="analisis"&&!HOLD.an)cargarHold("an");if(v==="facturar"&&!HOLD.fac)cargarHold("fac");if(v==="calendario")renderCal();}));
+
 /* ---------- Solicitudes (web, correo, WhatsApp…) y conversaciones del asistente de la web ---------- */
 const SOL={rows:[],chats:[],msgs:{},f:"abiertas",q:"",open:null,pr:true,ok:false,pend:null};
 const ORIG={web:"Web",correo:"Correo",whatsapp:"WhatsApp",manual:"Otro"};
