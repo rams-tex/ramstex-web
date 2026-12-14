@@ -34,11 +34,11 @@ const UNICA = new Set(["gorras", "bolsas", "complementos", "hogar"]);
 const min = (ls) => ls[0].map((_, k) => Math.min(...ls.map((l) => l[k])));
 const items = [];
 for (const it of cat.items) {
-  const p = P.get(it.r);
-  if (!p || p.x) continue; // merchandising: más adelante
-  const t = p.t || (p.l && min(p.l));
-  if (!t) continue;
-  const tb = p.tb || (p.lb && min(p.lb)) || null;
+  // Todo lo que sale en la web entra en el buscador. Si no tiene tarifa pública (o es merchandising, que va por técnica de marcaje),
+  // va sin precio y en la gestión se pone el precio a mano.
+  const p = P.get(it.r) || {};
+  const t = (!p.x && (p.t || (p.l && min(p.l)))) || null;
+  const tb = (!p.x && (p.tb || (p.lb && min(p.lb)))) || null;
   const cols = (it.k || []).map((c) => [c[0], c[1]]);
   const tz = TALLAS.get(it.r);
   const z = tz ? [...new Set(tz.map(limpia))] : UNICA.has(it.c) || String(it.c).startsWith("m-") ? ["Única"] : null;

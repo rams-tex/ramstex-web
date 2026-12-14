@@ -978,7 +978,7 @@ function nRender(){
 function nCalc(){
   const n=D.ln.reduce((a,l)=>a+uds(l),0); let tot=0;
   D.ln.forEach((l,i)=>{const u=unit(l,Math.max(n,10)),box=$("n-lines").querySelector(`[data-i="${i}"]`);tot+=u*uds(l);
-    if(box){box.querySelector('[data-k="info"]').textContent=uds(l)+" uds × "+eur(u)+(l.pu>0?" (precio a mano)":l.custom?" · prenda propia: pon el precio por unidad":l.est=="o"?" (tarifa de 1 estampado, revísalo)":"");const pi=box.querySelector('[data-k="pu"]');if(document.activeElement!==pi&&!l.custom)pi.placeholder=eur(unit({...l,pu:0},Math.max(n,10))).replace("\u00a0€","");}});
+    if(box){box.querySelector('[data-k="info"]').textContent=uds(l)+" uds × "+eur(u)+(l.pu>0?" (precio a mano)":l.custom?" · prenda propia: pon el precio por unidad":!P(l).p1?" · sin tarifa en la web: pon el precio por unidad":l.est=="o"?" (tarifa de 1 estampado, revísalo)":"");const pi=box.querySelector('[data-k="pu"]');if(document.activeElement!==pi&&!l.custom)pi.placeholder=!P(l).p1?"precio":eur(unit({...l,pu:0},Math.max(n,10))).replace("\u00a0€","");}});
   $("n-sum").textContent=n+" uds en "+D.ln.length+" prenda"+(D.ln.length>1?"s":"");
   $("n-tot").textContent=n?eur(tot):"—"; $("n-unit").textContent=n?"Tramo de "+Q[tier(n)]+" uds para todo el pedido (a partir de 10) · sin IVA":"Pon las unidades por talla";
   $("n-ok").disabled=n<1||D.ln.some(l=>uds(l)>0&&!l.pr&&!l.pn);
@@ -1209,7 +1209,7 @@ function prodList(inp){const ul=inp.parentElement.querySelector(".cbl");const q=
   const toks=q.split(/\s+/).filter(Boolean),res=[];
   if(S.catOk)for(const k of PRK){const kk=k.toLowerCase();let sc=-1;if(kk===q)sc=0;else if(kk.startsWith(q))sc=1;else if(toks.every(t=>PRN[k].includes(t)))sc=2;if(sc>=0){res.push([sc,k]);if(res.length>400)break;}}
   res.sort((a,b)=>a[0]-b[0]||PR[a[1]].n.localeCompare(PR[b[1]].n,"es"));const top=res.slice(0,7).map(x=>x[1]),txt=inp.value.trim();inp._items=top.concat([{nueva:txt}]);inp._act=0;
-  ul.innerHTML=top.map((k,i)=>`<li role="option" data-pr="${esc(k)}" aria-selected="${i===0}"><b>${esc(k)}</b> ${esc(PR[k].n)}<small>${esc(PR[k].s)}</small></li>`).join("")
+  ul.innerHTML=top.map((k,i)=>`<li role="option" data-pr="${esc(k)}" aria-selected="${i===0}"><b>${esc(k)}</b> ${esc(PR[k].n)}<small>${esc(PR[k].s)}${PR[k].p1?"":" · sin tarifa, precio a mano"}</small></li>`).join("")
     +`<li role="option" class="new" data-nueva="1" aria-selected="${!top.length}">+ Crear prenda «${esc(txt)}» (no está en la web)</li>`;
   ul.hidden=false;inp.setAttribute("aria-expanded","true");}
 function prodPick(inp,ref){const i=+inp.closest(".nl").dataset.i,l=D.ln[i];
