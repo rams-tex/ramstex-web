@@ -1,13 +1,13 @@
-roly: 407 modelos | stamina: 1591 modelos
-Roly + Stamina: 1992 modelos (23098 referencias de color y talla)
+roly: 378 modelos | stamina: 1591 modelos
+Roly + Stamina: 1963 modelos (22433 referencias de color y talla)
   Merchandising / Bolsas: 153
   Merchandising / Mochilas: 110
   Merchandising / Bolígrafos: 94
-  Ropa / Camisetas: 90
-  Ropa / Chaquetas: 85
+  Ropa / Camisetas: 82
+  Ropa / Chaquetas: 79
   Merchandising / Bidones: 77
   Merchandising / Llaveros: 68
-  Ropa / Pantalones: 63
+  Ropa / Pantalones: 60
   Merchandising / Libretas: 56
   Merchandising / Escritura: 52
   Merchandising / Tazas: 51
@@ -15,18 +15,18 @@ Roly + Stamina: 1992 modelos (23098 referencias de color y talla)
   Merchandising / Tazas y vajilla: 46
   Merchandising / Premium & tools: 46
   Merchandising / Vasos: 38
-  Ropa / Polos: 33
   Merchandising / Neceseres: 33
   Merchandising / Accesorios informatica: 32
   Merchandising / Bolsas termicas: 32
+  Ropa / Polos: 31
   Merchandising / Altavoces Bluetooth: 29
-  Ropa / Sudaderas: 26
   Merchandising / Baterias externas: 26
   Merchandising / Gorras: 24
   Merchandising / Salud y belleza: 23
   Merchandising / Christmas: 23
   Merchandising / Juegos: 21
   Merchandising / Paraguas: 20
+  Ropa / Sudaderas: 19
   Merchandising / Accesorios de viaje: 19
   Calzado y accesorios / Calzado de Seguridad: 18
   Merchandising / Lápices: 16
@@ -61,7 +61,6 @@ Roly + Stamina: 1992 modelos (23098 referencias de color y talla)
   Merchandising / Pulseras: 7
   Merchandising / Sombreros: 7
   Merchandising / Tarjeteros: 7
-  Ropa / Camisetas deportiva: 6
   Merchandising / Mantas: 6
   Merchandising / Accesorios coctels: 6
   Merchandising / Abanicos: 6
@@ -69,6 +68,7 @@ Roly + Stamina: 1992 modelos (23098 referencias de color y talla)
   Merchandising / Sanitario: 6
   Merchandising / Sacacorchos: 6
   Merchandising / Ventiladores: 6
+  Ropa / Camisetas deportiva: 5
   Merchandising / Agendas: 5
   Merchandising / Chubasqueros: 5
   Merchandising / Cubiertos: 5
@@ -106,7 +106,6 @@ Roly + Stamina: 1992 modelos (23098 referencias de color y talla)
   Ropa / Monos: 2
   Ropa / Bañadores: 2
   Ropa interior / Calcetines: 2
-  Ropa interior / Ropas interior: 2
   Merchandising / Básculas: 2
   Merchandising / Barbacoa: 2
   Merchandising / Cepillos de dientes: 2
@@ -121,8 +120,8 @@ Roly + Stamina: 1992 modelos (23098 referencias de color y talla)
   Merchandising / Winter days: 2
   Ropa / Faldas: 1
   Headwear & Accesorios / Gorras: 1
-  Ropa Accesorios / Pañuelos: 1
   Ropa / Petos: 1
+  Ropa interior / Ropas interior: 1
   Merchandising / Ambientadores: 1
   Merchandising / Antiestrés: 1
   Merchandising / Colegiales: 1
