@@ -23,9 +23,16 @@ const limpio = (n) => String(n || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s
 const clave = (n) => limpio(n).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
   .replace(/\b(s\.?\s?l\.?\s?u?\.?|s\.?\s?a\.?|scp)\b/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
-async function hol(path, params = {}) {
-  const key = Deno.env.get("HOLDED_API_KEY");
-  if (!key) throw Object.assign(new Error("sin_clave"), { code: "sin_clave" });
+// Holded tiene dos API: la v2 (Bearer) y la v1 clásica (cabecera «key»). Se prueba la v2 y, si no acepta la clave, la v1.
+let MODO = null; // "v2" | "v1"
+const isoD = (t) => (t ? new Date((+t) * 1000).toISOString().slice(0, 10) : "");
+const V1 = { invoices: "invoice", purchases: "purchase", estimates: "estimate" };
+const deV1 = (d) => ({
+  document_number: d.docNumber, contact_name: d.contactName, contact_id: d.contact, date: isoD(d.date), due_date: isoD(d.dueDate || d.date),
+  total: d.total, subtotal: d.subtotal, payments_pending: d.paymentsPending, tags: d.tags || [], description: d.desc || "",
+  status: d.status === 3 ? "cancelled" : (d.paymentsPending > 0.009 ? "outstanding" : "paid"), _v1status: d.status,
+});
+async function holV2(key, path, params) {
   const out = [];
   let cursor = null;
   for (let i = 0; i < 30; i++) {
@@ -33,14 +40,37 @@ async function hol(path, params = {}) {
     Object.entries({ limit: 200, ...params }).forEach(([k, v]) => v != null && u.searchParams.set(k, String(v)));
     if (cursor) u.searchParams.set("cursor", cursor);
     const r = await fetch(u, { headers: { Authorization: "Bearer " + key, Accept: "application/json" } });
-    if (r.status === 401 || r.status === 403) throw Object.assign(new Error("clave"), { code: "clave" });
-    if (!r.ok) throw new Error("holded " + r.status + ": " + (await r.text()).slice(0, 200));
+    if (!r.ok) { const t = (await r.text()).slice(0, 200); console.log("holded v2", path, r.status, t); throw Object.assign(new Error("v2 " + r.status), { st: r.status }); }
     const j = await r.json();
     out.push(...(j.items || []));
     if (!j.has_more || !j.cursor) break;
     cursor = j.cursor;
   }
   return out;
+}
+async function holV1(key, path, params) {
+  const u = new URL("https://api.holded.com/api/invoicing/v1/documents/" + V1[path]);
+  const ini = params.start_date ? Math.floor(Date.parse(params.start_date) / 1000) : Math.floor(Date.now() / 1000) - 2 * 365 * 864e2;
+  u.searchParams.set("starttmp", String(ini));
+  u.searchParams.set("endtmp", String(Math.floor(Date.now() / 1000) + 864e2));
+  u.searchParams.set("sort", "created-desc");
+  const r = await fetch(u, { headers: { key, Accept: "application/json" } });
+  if (!r.ok) { const t = (await r.text()).slice(0, 200); console.log("holded v1", path, r.status, t); throw Object.assign(new Error("v1 " + r.status), { st: r.status }); }
+  const j = await r.json();
+  let L = (Array.isArray(j) ? j : j.items || []).filter((d) => !d.draft).map(deV1);
+  if (params.status === "outstanding") L = L.filter((x) => num(x.payments_pending) > 0.009);
+  if (params.status === "pending" && path === "estimates") L = L.filter((x) => !x._v1status);
+  return L;
+}
+async function hol(path, params = {}) {
+  const key = (Deno.env.get("HOLDED_API_KEY") || "").trim();
+  if (!key) { console.log("holded: no hay HOLDED_API_KEY"); throw Object.assign(new Error("sin_clave"), { code: "sin_clave" }); }
+  if (MODO !== "v1") {
+    try { const L = await holV2(key, path, params); MODO = "v2"; return L; }
+    catch (e) { if (MODO === "v2" && e.st && ![401, 403, 404].includes(e.st)) throw e; }
+  }
+  try { const L = await holV1(key, path, params); MODO = "v1"; return L; }
+  catch (e) { if (e.st === 401 || e.st === 403) throw Object.assign(new Error("clave"), { code: "clave" }); throw e; }
 }
 const esWeb = (x) => String(x.document_number || "").startsWith("WEB") || (x.tags || []).some((t) => /rams23/i.test(t));
 
@@ -130,7 +160,7 @@ Deno.serve(async (req) => {
     CACHE.set(action, { t, data });
     return res({ ...data, actualizado: t });
   } catch (e) {
-    if (e.code) return res({ error: e.code });
+    if (e.code) { console.log("holded error", e.code); return res({ error: e.code }); }
     console.error(e);
     return res({ error: "No se ha podido leer Holded ahora mismo" }, 502);
   }

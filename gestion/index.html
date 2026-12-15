@@ -1367,10 +1367,10 @@ async function cargarHold(k,fresh){if(HOLD.cargando[k])return;HOLD.cargando[k]=1
     let j={};try{j=await r.json();}catch(e){}
     if(j.error||!r.ok){HOLD.err[k]=j.error||"red";HOLD[k]=null;}else{HOLD[k]=j;delete HOLD.err[k];}
   }catch(e){HOLD.err[k]="red";}
-  HOLD.cargando[k]=0;({fac:renderFac,cob:renderCob,an:renderAna})[k]();}
-function holdErr(e){return e==="sin_clave"?`<div class="box" style="max-width:660px"><h4 style="margin:0 0 6px">Falta conectar Holded</h4><p class="note" style="margin:0">Esta pantalla lee Holded al momento, sin cambiar nada allí. Para activarla hace falta una clave de API de Holded con permiso de lectura (facturas de venta, compras y presupuestos), guardada en Supabase con el nombre <b>HOLDED_API_KEY</b>.</p></div>`
-  :e==="clave"?`<div class="box" style="max-width:660px"><h4 style="margin:0 0 6px">Holded no acepta la clave</h4><p class="note" style="margin:0">Revisa que la clave de API siga activa y tenga permiso de lectura de facturas, compras y presupuestos.</p></div>`
-  :`<div class="empty">No se ha podido leer Holded ahora mismo. Prueba con «Actualizar».</div>`;}
+  HOLD.cargando[k]=0;HOLD.at=new Date();({fac:renderFac,cob:renderCob,an:renderAna})[k]();}
+function holdErr(e){const at=HOLD.at?`<p class="note" style="margin:8px 0 0">Comprobado a las ${HOLD.at.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}.</p>`:"";return (e==="sin_clave"?`<div class="box" style="max-width:660px"><h4 style="margin:0 0 6px">Falta conectar Holded</h4><p class="note" style="margin:0">Esta pantalla lee Holded al momento, sin cambiar nada allí. Para activarla hace falta una clave de API de Holded con permiso de lectura (facturas de venta, compras y presupuestos), guardada en Supabase con el nombre <b>HOLDED_API_KEY</b>.</p>${at}</div>`
+  :e==="clave"?`<div class="box" style="max-width:660px"><h4 style="margin:0 0 6px">Holded no acepta la clave</h4><p class="note" style="margin:0">Revisa que la clave de API siga activa y tenga permiso de lectura de facturas, compras y presupuestos.</p>${at}</div>`
+  :`<div class="empty">No se ha podido leer Holded ahora mismo. Prueba con «Actualizar».${at}</div>`);}
 
 /* ================= Por facturar ================= */
 const FACSEL=new Set();let FNO={};try{FNO=JSON.parse(localStorage.getItem("rt-facno")||"{}");}catch(e){}
