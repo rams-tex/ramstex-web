@@ -48,16 +48,32 @@ async function holV2(key, path, params) {
   }
   return out;
 }
-async function holV1(key, path, params) {
+// La v1 no pagina: se pide mes a mes para no perder documentos (cada respuesta tiene un tope).
+async function holV1Rango(key, path, ini, fin) {
   const u = new URL("https://api.holded.com/api/invoicing/v1/documents/" + V1[path]);
-  const ini = params.start_date ? Math.floor(Date.parse(params.start_date) / 1000) : Math.floor(Date.now() / 1000) - 2 * 365 * 864e2;
   u.searchParams.set("starttmp", String(ini));
-  u.searchParams.set("endtmp", String(Math.floor(Date.now() / 1000) + 864e2));
-  u.searchParams.set("sort", "created-desc");
+  u.searchParams.set("endtmp", String(fin));
+  u.searchParams.set("sort", "created-asc");
   const r = await fetch(u, { headers: { key, Accept: "application/json" } });
   if (!r.ok) { const t = (await r.text()).slice(0, 200); console.log("holded v1", path, r.status, t); throw Object.assign(new Error("v1 " + r.status), { st: r.status }); }
   const j = await r.json();
-  let L = (Array.isArray(j) ? j : j.items || []).filter((d) => !d.draft).map(deV1);
+  return Array.isArray(j) ? j : j.items || [];
+}
+async function holV1(key, path, params) {
+  const hoy = new Date();
+  const desde = params.start_date ? new Date(params.start_date + "T00:00:00Z") : new Date(Date.UTC(hoy.getUTCFullYear() - 2, hoy.getUTCMonth(), 1));
+  const tramos = [];
+  for (let d = new Date(Date.UTC(desde.getUTCFullYear(), desde.getUTCMonth(), 1)); d <= hoy; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+    const ini = Math.max(Math.floor(d / 1000), Math.floor(desde / 1000));
+    const fin = Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000) - 1;
+    tramos.push([ini, fin]);
+  }
+  const vistos = new Map();
+  for (let i = 0; i < tramos.length; i += 6) {
+    const partes = await Promise.all(tramos.slice(i, i + 6).map(([a, b]) => holV1Rango(key, path, a, b)));
+    for (const L of partes) for (const d of L) vistos.set(d.id || d.docNumber + "|" + d.date, d);
+  }
+  let L = [...vistos.values()].filter((d) => !d.draft).map(deV1);
   if (params.status === "outstanding") L = L.filter((x) => num(x.payments_pending) > 0.009);
   if (params.status === "pending" && path === "estimates") L = L.filter((x) => !x._v1status);
   return L;
@@ -94,7 +110,7 @@ async function analisis() {
   const [V, C, E] = await Promise.all([
     hol("invoices", { start_date: ini, sort: "date" }),
     hol("purchases", { start_date: ini, sort: "date" }),
-    hol("estimates", { status: "pending", sort: "-date" }),
+    hol("estimates", { status: "pending", sort: "-date", start_date: (y - 1) + "-" + String(new Date().getMonth() + 1).padStart(2, "0") + "-01" }),
   ]);
   const meses = Array.from({ length: 12 }, () => ({ v: 0, web: 0, n: 0, c: 0 }));
   const cl = new Map();
