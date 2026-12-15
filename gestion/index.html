@@ -175,6 +175,10 @@ body:not(:has(#v-tablero.on)) .zb{display:none}
 .sw{width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.15);flex:none}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.talc{display:inline-flex;align-items:center;gap:5px;margin-top:8px;border:0;border-radius:8px;padding:5px 9px;font:inherit;font-size:13px;font-weight:700;background:var(--bluebg);color:var(--ink);cursor:pointer;min-height:30px;transition:transform .1s}
+.talc.no{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line)}
+.talc:active{transform:scale(.96)}
+.qtal button{background:var(--bluebg);color:var(--ink)}.qtal button[aria-pressed=true]{background:#2c5fa8;color:#fff}
 .t-dtf{background:var(--bluebg);color:var(--blue)}.t-fac{background:var(--ambbg);color:var(--amb)}.t-urg{background:var(--urgbg);color:var(--urg)}.t-lis{background:var(--grnbg);color:var(--grn)}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
 .due{font-weight:600;white-space:nowrap}
@@ -617,6 +621,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const eur=v=>v.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const DAY=864e5, today=new Date(); today.setHours(0,0,0,0);
 const addD=n=>new Date(today.getTime()+n*DAY).toISOString().slice(0,10);
+const TALLERES=["Bordafer","Bordats Rabassa","Cinestamp","Mabot"];
 const COLS=[["pedir","Pedir ropa","Falta pedir la ropa al proveedor"],["comprado","Comprado","Pedida, esperando que llegue"],["recibido","Recibido","En el taller, lista para marcar"],["fuera","En producción","Serigrafía o bordado de fuera"],["marcado","Marcado","Estampada, lista para entregar"],["entregado","Entregado","Entregado, aún sin confirmar para facturar"],["listo","Listo para facturar","Se puede hacer la factura sin preguntar"],["facturado","Entregado y facturado","Terminado · aquí salen los 10 últimos"]];
 const TAGS={dtf:["DTF pedido","t-dtf"],fac:["Factura hecha","t-fac"],urg:["Urgente","t-urg"],lis:["Lista para facturar","t-lis"]};
 const Q=[10,25,50,100,250];
@@ -677,19 +682,20 @@ function cardHTML(o){
   const tags=Object.keys(TAGS).filter(k=>k==="urg"?isUrg(o):o.tg[k]).map(k=>`<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span>`).join("");
   const cpar=o.st==="pedir"?udsBuy(o):0;
   const lines=o.ln.map(l=>{const lb=o.st==="pedir"&&lnBuy(l);return `<div class="ln${lb?" comp":""}"><i class="sw" style="background:${color(l.pr,l.co,l)}"></i>${lb?'<span class="ck" title="Ya comprada">✓</span>':""}${uds(l)} ${esc(P(l).n)} ${esc(l.co.toLowerCase())}${l.corte!=="Normal"?" "+esc(l.corte.toLowerCase()):""} · ${esc(estTxt(l))}</div>`;}).join("");
-  return `<div class="card" data-id="${o.id}" tabindex="0" role="button"><div class="hd"><div class="tt">${ttl(o)}</div>${oUds(o)?`<span class="uds">${oUds(o)} uds</span>`:""}<button class="qb" data-q="${o.id}" aria-label="Acciones rápidas" aria-haspopup="true" aria-expanded="${S.qm===o.id}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg></button></div>${(o.imgs||[]).length?`<img class="cardimg" alt="Montaje" ${imgAttr(o.imgs[0])}>`:""}${lines}${!o.ln.length&&o.nota?`<div class="ln desc">${esc(o.nota.split("\n").filter(Boolean).slice(0,3).join("\n"))}${o.nota.split("\n").filter(Boolean).length>3?"…":""}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}${cpar?`<div class="ln" style="color:var(--ora);font-weight:600">Comprado ${cpar} de ${oUds(o)} uds</div>`:""}<div class="mi">${cpar?`<span style="color:var(--ora)">Comprado ${cpar}/${oUds(o)}</span>`:""}${o.nota?`<span title="Tiene descripción">≡</span>`:""}${(o.imgs||[]).length?`<span title="Tiene montaje">▣</span>`:""}${oUds(o)?`<span>${oUds(o)} uds</span>`:""}${o.due?`<span class="${isUrg(o)?"late":""}">${dueTxt(o)}</span>`:""}${o.who?`<span>${esc(o.who)}</span>`:""}</div>${o.due||o.who?`<div class="foot"><span class="due ${isUrg(o)?"late":""}">${o.due?dueTxt(o):""}</span>${o.who?`<span class="av" title="Responsable">${esc(o.who)}</span>`:""}</div>`:""}</div>`;
+  return `<div class="card" data-id="${o.id}" tabindex="0" role="button"><div class="hd"><div class="tt">${ttl(o)}</div>${oUds(o)?`<span class="uds">${oUds(o)} uds</span>`:""}<button class="qb" data-q="${o.id}" aria-label="Acciones rápidas" aria-haspopup="true" aria-expanded="${S.qm===o.id}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg></button></div>${(o.imgs||[]).length?`<img class="cardimg" alt="Montaje" ${imgAttr(o.imgs[0])}>`:""}${lines}${!o.ln.length&&o.nota?`<div class="ln desc">${esc(o.nota.split("\n").filter(Boolean).slice(0,3).join("\n"))}${o.nota.split("\n").filter(Boolean).length>3?"…":""}</div>`:""}${tags?`<div class="tags">${tags}</div>`:""}${o.st==="fuera"?`<button type="button" class="talc${o.tal?"":" no"}" data-tal="${o.id}" aria-label="${o.tal?"Producción en "+esc(o.tal)+". Cambiar":"Elegir dónde está la producción"}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14.5s5-4.3 5-8.3a5 5 0 0 0-10 0c0 4 5 8.3 5 8.3z"/><circle cx="8" cy="6.2" r="1.7"/></svg>${o.tal?esc(o.tal):"¿Dónde está?"}</button>`:""}${cpar?`<div class="ln" style="color:var(--ora);font-weight:600">Comprado ${cpar} de ${oUds(o)} uds</div>`:""}<div class="mi">${cpar?`<span style="color:var(--ora)">Comprado ${cpar}/${oUds(o)}</span>`:""}${o.nota?`<span title="Tiene descripción">≡</span>`:""}${(o.imgs||[]).length?`<span title="Tiene montaje">▣</span>`:""}${oUds(o)?`<span>${oUds(o)} uds</span>`:""}${o.due?`<span class="${isUrg(o)?"late":""}">${dueTxt(o)}</span>`:""}${o.who?`<span>${esc(o.who)}</span>`:""}</div>${o.due||o.who?`<div class="foot"><span class="due ${isUrg(o)?"late":""}">${o.due?dueTxt(o):""}</span>${o.who?`<span class="av" title="Responsable">${esc(o.who)}</span>`:""}</div>`:""}</div>`;
 }
 const addForm=k=>`<form class="addf" data-addf="${k}" autocomplete="off"><div class="combo"><input id="a-cli" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="a-cl" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" placeholder="Cliente" aria-label="Cliente"><ul class="cbl" id="a-cl" role="listbox" hidden></ul></div><input id="a-t" placeholder="Producción (opcional)" aria-label="Nombre de la producción"><div class="ar"><button class="btn pri">Añadir</button><button type="button" class="ax" data-addx aria-label="Cancelar">×</button><button type="button" class="more" data-addfull="${k}">Con prendas y precios</button></div></form>`;
+function talSum(os){const m={};os.forEach(o=>{const t=o.tal||"Sin asignar";m[t]=(m[t]||0)+1;});return Object.entries(m).sort((a,b)=>(a[0]==="Sin asignar")-(b[0]==="Sin asignar")||b[1]-a[1]).map(([t,n])=>`${esc(t)} ${n}`).join(" · ");}
 function renderBoard(){
   /* se guarda dónde estaba cada columna para que, al volver a pintar, nada salte arriba del todo */
   const B=$("board"),keepX=B.scrollLeft,keepY={};B.querySelectorAll(".list").forEach(l=>keepY[l.dataset.st]=l.scrollTop);
   $("board").innerHTML=COLS.map(([k,n,h])=>{const os=S.orders.filter(o=>o.st===k&&visible(o)).sort((a,b)=>(a.ord||0)-(b.ord||0));const u=os.reduce((a,o)=>a+oUds(o),0);
-    return `<section class="col" aria-label="${n}"><h2>${n}<small>${os.length}${u?" · "+u+" uds":""}</small></h2><p class="hint">${h}</p><div class="list" data-st="${k}">${os.map(cardHTML).join("")||'<div class="empty">Arrastra aquí un pedido</div>'}</div>${S.f.arch?"":`<div class="addc">${S.add===k?addForm(k):`<button class="addb" data-add="${k}"><span aria-hidden="true" style="font-size:18px;line-height:1">+</span> Añadir pedido</button>`}</div>`}</section>`;}).join("")+`<datalist id="cli-dl">${CLI.map(c=>`<option value="${esc(c.n)}">`).join("")}</datalist>`;
+    return `<section class="col" aria-label="${n}"><h2>${n}<small>${os.length}${u?" · "+u+" uds":""}</small></h2><p class="hint">${k==="fuera"&&os.length?talSum(os):h}</p><div class="list" data-st="${k}">${os.map(cardHTML).join("")||'<div class="empty">Arrastra aquí un pedido</div>'}</div>${S.f.arch?"":`<div class="addc">${S.add===k?addForm(k):`<button class="addb" data-add="${k}"><span aria-hidden="true" style="font-size:18px;line-height:1">+</span> Añadir pedido</button>`}</div>`}</section>`;}).join("")+`<datalist id="tal-dl">${TALLERES.map(t=>`<option value="${t}">`).join("")}</datalist><datalist id="cli-dl">${CLI.map(c=>`<option value="${esc(c.n)}">`).join("")}</datalist>`;
   B.querySelectorAll(".list").forEach(l=>{if(keepY[l.dataset.st])l.scrollTop=keepY[l.dataset.st];});B.scrollLeft=keepX;
   if(S.moved!=null){const c=B.querySelector(`.card[data-id="${S.moved}"]`),l=c&&c.closest(".list");S.moved=null;
     if(l){const cr=c.getBoundingClientRect(),lr=l.getBoundingClientRect();if(cr.bottom>lr.bottom)l.scrollTop+=cr.bottom-lr.bottom+8;else if(cr.top<lr.top)l.scrollTop-=lr.top-cr.top+8;}}
   if(S.add&&$("a-cli")){combo($("a-cli"),$("a-cl"),c=>{if(c&&document.activeElement===$("a-cli"))$("a-t").focus();});enterNext(document.querySelector(".addf"),()=>finePointer.matches);if(document.activeElement?.id!=="q")$("a-cli").focus({preventScroll:true});}
-  if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:200,delayOnTouchOnly:true,touchStartThreshold:6,filter:".empty,.qb",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:false,
+  if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:200,delayOnTouchOnly:true,touchStartThreshold:6,filter:".empty,.qb,.talc",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:false,
     onStart:e=>{document.body.classList.add("arrastrando");dragStart(e);vibra();},onChange:()=>vibra(),onEnd:e=>{document.body.classList.remove("arrastrando");DRAG=null;S.moved=+e.item.dataset.id;const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
   renderKpis(); if(typeof fillImgs==="function")fillImgs($("board")); paintDots();
 }
@@ -753,6 +759,7 @@ function move(id,st,keepOrd){
   if(st==="facturado"&&!o.tg.fac){o.tg.fac=1;toast("Marcado también como «Factura hecha»");}
   else toast(`${cli(o.cli).n}${o.t?" · "+o.t:""} → ${to}`);
   renderAll(); if(S.open===id)openPanel(id);
+  else if(st==="fuera"&&!o.tal)setTimeout(()=>{const b=document.querySelector(`.qb[data-q="${id}"]`);if(b&&S.qm==null){S.qmTal=1;openQM(id,b);}},60);
 }
 function openPanel(id){
   const o=S.orders.find(x=>x.id===id); S.open=id; const c=cli(o.cli), n=oUds(o);
@@ -767,6 +774,7 @@ function openPanel(id){
   $("p-body").innerHTML=`
    <div class="sec"><label class="field">Nombre de la producción<input id="p-t" value="${esc(o.t||"")}" placeholder="Por ejemplo: Sudaderas staff" autocomplete="off" enterkeyhint="done"></label></div>
    <div class="sec row2"><label class="field">Fase<select id="p-st">${COLS.map(([k,nm])=>`<option value="${k}" ${k===o.st?"selected":""}>${nm}</option>`).join("")}</select></label><label class="field">Entrega<input type="date" id="p-due" value="${o.due||""}"></label></div>
+   <div class="sec"><label class="field">Dónde está la producción<input id="p-tal" list="tal-dl" value="${esc(o.tal||"")}" placeholder="${o.st==="fuera"?"Bordafer, Bordats Rabassa, Cinestamp, Mabot…":"Se usa cuando está en «En producción»"}" autocomplete="off"></label></div>
    <div class="sec"><div class="box cli"><div><b>${esc(c.n)}</b>${c.rs?`<small>${esc(c.rs)}</small>`:""}${c.nif!=="—"?`<small>NIF ${esc(c.nif)}${c.pob?" · "+esc(c.pob):""}</small>`:`<small style="color:var(--urg)">Sin datos fiscales</small>`}${c.tel||c.m!=="—"?`<small>${esc([c.tel,c.m!=="—"?c.m:""].filter(Boolean).join(" · "))}</small>`:""}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn" type="button" id="p-cc" style="min-height:34px;padding:4px 12px;font-size:13px">Cambiar cliente</button><button class="btn" type="button" id="p-ce" style="min-height:34px;padding:4px 12px;font-size:13px">Datos</button></div></div>
      <div class="combo" id="p-ccb" hidden style="margin-top:8px"><input id="p-cq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="p-cl" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Escribe el cliente correcto" class="desc-ed" style="min-height:42px;resize:none"><ul class="cbl" id="p-cl" role="listbox" hidden></ul></div></div>
    <div class="sec"><h4>Descripción</h4><textarea class="desc-ed" id="p-nota" placeholder="Qué lleva el pedido, tallas, detalles…">${esc(o.nota||"")}</textarea></div>
@@ -790,6 +798,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.qm!=null)close
 $("p-body").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-t"){e.preventDefault();e.target.blur();}});
 $("p-body").addEventListener("change",e=>{const o=S.orders.find(x=>x.id===S.open);if(!o)return;const t=e.target;
   if(t.id==="p-st")move(o.id,t.value);
+  else if(t.id==="p-tal"){const v=t.value.trim();if(v===(o.tal||""))return;o.tal=v;addLog(o,v?"puso la producción en «"+v+"»":"quitó dónde está la producción");renderAll();}
   else if(t.id==="p-due"){o.due=t.value;addLog(o,"cambió la fecha de entrega");renderAll();openPanel(o.id);}
   else if(t.dataset.tec){const set=new Set(o.tec||["DTF"]);t.checked?set.add(t.dataset.tec):set.delete(t.dataset.tec);o.tec=[...set];DB.soon();}
   else if(t.id==="p-obs"){o.obs=t.value;addLog(o,"editó las observaciones");}
@@ -848,6 +857,7 @@ $("board").addEventListener("click",e=>{
   if(e.target.closest("[data-addx]")){S.add=null;renderBoard();return;}
   const af=e.target.closest("[data-addfull]"); if(af){S.add=null;renderBoard();openNew(af.dataset.addfull);return;}
   if(e.target.closest(".addf"))return;
+  const tl=e.target.closest("[data-tal]");if(tl){e.stopPropagation();const b=document.querySelector(`.qb[data-q="${tl.dataset.tal}"]`);if(b){S.qmTal=1;openQM(+tl.dataset.tal,b);}return;}
   const q=e.target.closest(".qb");if(q){e.stopPropagation();S.qm===+q.dataset.q?closeQM():openQM(+q.dataset.q,q);return;}const c=e.target.closest(".card");if(c)openPanel(+c.dataset.id);});
 
 /* añadir pedido rápido al final de cada columna, como en Trello */
@@ -865,7 +875,8 @@ let WHO=[];
 function qmHTML(o){
   const tg=[["dtf","DTF pedido"],["fac","Factura hecha"],["urg","Urgente"],["lis","Lista para facturar"]].map(([k,t])=>`<button class="${TAGS[k][1]}" data-qtag="${k}" aria-pressed="${k==="urg"?(!!o.tg.urg||isUrg(o)):!!o.tg[k]}">${t}</button>`).join("");
   const ph=COLS.map(([k,n])=>`<button data-qst="${k}" aria-current="${o.st===k}">${n}</button>`).join("");
-  return `<div class="qt">${ttl(o)}</div>
+  const tal=o.st==="fuera"?`<h5>Dónde está la producción</h5><div class="qtags qtal">${TALLERES.concat(o.tal&&!TALLERES.includes(o.tal)?[o.tal]:[]).map(t=>`<button data-qtal="${esc(t)}" aria-pressed="${o.tal===t}">${esc(t)}</button>`).join("")}</div><input id="q-tal" list="tal-dl" placeholder="Otro taller" autocomplete="off" style="margin-top:6px" value="">`:"";
+  return `<div class="qt">${ttl(o)}</div>${tal}
   <h5>Etiquetas</h5><div class="qtags">${tg}</div>
   <h5>Mover a</h5><div class="qph">${ph}</div>
   <h5>Nombre de la producción</h5><input id="q-t" value="${esc(o.t)}" placeholder="Ej. Sudaderas staff" autocomplete="off">
@@ -883,7 +894,7 @@ function openQM(id,btn){
   const o=S.orders.find(x=>x.id===id); S.qm=id; S.qmBtn=btn;
   document.querySelectorAll('.qb[aria-expanded=true]').forEach(b=>b.setAttribute("aria-expanded","false")); btn.setAttribute("aria-expanded","true");
   const m=$("qm"); m.innerHTML=qmHTML(o); m.classList.add("on"); $("qscrim").classList.add("on"); placeQM(btn);
-  m.querySelector("[data-qtag]").focus({preventScroll:true});
+  (S.qmTal&&m.querySelector("[data-qtal]")||m.querySelector("[data-qtag]")).focus({preventScroll:true});S.qmTal=0;
 }
 function closeQM(){ if(S.qm==null)return; const id=S.qm; S.qm=null; $("qm").classList.remove("on"); $("qscrim").classList.remove("on");
   const b=document.querySelector(`.qb[data-q="${id}"]`); if(b){b.setAttribute("aria-expanded","false");b.focus({preventScroll:true});} }
@@ -891,6 +902,7 @@ function qmRefresh(o){ renderAll(); if(S.open===o.id)openPanel(o.id); const b=do
   if(!b||!visible(o)){closeQM();return;} S.qmBtn=b; b.setAttribute("aria-expanded","true"); const m=$("qm"),f=document.activeElement&&document.activeElement.id; m.innerHTML=qmHTML(o); placeQM(b); if(f&&$(f))$(f).focus(); }
 $("qscrim").onclick=closeQM;
 $("qm").addEventListener("click",e=>{const o=S.orders.find(x=>x.id===S.qm); if(!o)return; const t=e.target.closest("button"); if(!t)return;
+  if(t.dataset.qtal!=null){const v=t.dataset.qtal;o.tal=o.tal===v?"":v;addLog(o,o.tal?"puso la producción en «"+o.tal+"»":"quitó dónde está la producción");qmRefresh(o);return;}
   if(t.dataset.qtag){const k=t.dataset.qtag; if(k==="urg"&&!o.tg.urg&&isUrg(o)){toast("Es urgente por la fecha de entrega: cambia la fecha para quitarlo");return;} if(o.tg[k])delete o.tg[k]; else o.tg[k]=1; addLog(o,(o.tg[k]?"marcó «":"quitó «")+TAGS[k][0]+"»"); qmRefresh(o);}
   else if(t.dataset.qst){ if(o.st!==t.dataset.qst){move(o.id,t.dataset.qst); qmRefresh(o);} }
   else if(t.dataset.qa==="open"){closeQM(); openPanel(o.id);}
@@ -900,6 +912,7 @@ $("qm").addEventListener("click",e=>{const o=S.orders.find(x=>x.id===S.qm); if(!
 $("qm").addEventListener("change",e=>{const o=S.orders.find(x=>x.id===S.qm); if(!o)return;
   if(e.target.id==="q-t"){o.t=e.target.value.trim(); addLog(o,"cambió el nombre a «"+(o.t||"—")+"»");}
   else if(e.target.id==="q-due"){o.due=e.target.value; addLog(o,o.due?"puso entrega el "+o.due.split("-").reverse().join("/"):"quitó la fecha de entrega");}
+  else if(e.target.id==="q-tal"){const v=e.target.value.trim();if(!v)return;o.tal=v;addLog(o,"puso la producción en «"+v+"»");}
   else if(e.target.id==="q-who"){o.who=e.target.value; addLog(o,o.who?"asignó a "+o.who:"quitó el responsable");}
   qmRefresh(o);});
 $("qm").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q-t")e.target.blur();});
@@ -1088,8 +1101,8 @@ const SB_URL="https://zjqupowvpvhvfbgfrygr.supabase.co", SB_KEY="sb_publishable_
 const SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"ramstex-gestion"}});
 const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}":JSON.stringify(v===undefined?null:v);
 const fmtD=t=>new Date(t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-const toRow=o=>({cliente_id:o.cli,titulo:o.t||"",fase:o.st,orden:o.ord||0,entrega:o.due||null,responsable:o.who||"",etiquetas:Object.keys(o.tg||{}).filter(k=>o.tg[k]),tecnicas:o.tec&&o.tec.length?o.tec:["DTF"],nota:o.nota||"",obs:o.obs||"",envio:o.env||{},lineas:o.ln||[],extras:(o.ext||[]).filter(x=>x.c||x.p),imagenes:(o.imgs||[]).filter(x=>!String(x).startsWith("data:")),archivado:!!o.arch});
-const fromRow=r=>({id:r.id,cli:r.cliente_id,t:r.titulo||"",st:r.fase,ord:r.orden||0,due:r.entrega||"",who:r.responsable||"",tg:Object.fromEntries((r.etiquetas||[]).map(k=>[k,1])),tec:r.tecnicas||["DTF"],nota:r.nota||"",obs:r.obs||"",env:r.envio&&r.envio.u?r.envio:null,ln:r.lineas||[],ext:r.extras||[],imgs:r.imagenes||[],arch:!!r.archivado,trello:!!r.trello_id});
+const toRow=o=>({cliente_id:o.cli,titulo:o.t||"",fase:o.st,orden:o.ord||0,entrega:o.due||null,responsable:o.who||"",etiquetas:Object.keys(o.tg||{}).filter(k=>o.tg[k]),tecnicas:o.tec&&o.tec.length?o.tec:["DTF"],nota:o.nota||"",obs:o.obs||"",envio:o.env||{},lineas:o.ln||[],extras:(o.ext||[]).filter(x=>x.c||x.p),imagenes:(o.imgs||[]).filter(x=>!String(x).startsWith("data:")),archivado:!!o.arch,taller:o.tal||null});
+const fromRow=r=>({id:r.id,cli:r.cliente_id,t:r.titulo||"",st:r.fase,ord:r.orden||0,due:r.entrega||"",who:r.responsable||"",tg:Object.fromEntries((r.etiquetas||[]).map(k=>[k,1])),tec:r.tecnicas||["DTF"],nota:r.nota||"",obs:r.obs||"",env:r.envio&&r.envio.u?r.envio:null,ln:r.lineas||[],ext:r.extras||[],imgs:r.imagenes||[],arch:!!r.archivado,trello:!!r.trello_id,tal:r.taller||""});
 const cliRow=c=>({nombre:c.n,nif:c.nif&&c.nif!=="—"?c.nif:null,email:c.m&&c.m!=="—"?c.m:null,contacto:c.p&&c.p!=="—"?c.p:null,telefono:c.tel||null,holded_id:c.h||null,razon_social:c.rs||null,direccion:c.dir||null,poblacion:c.pob||null,cp:c.cp||null,provincia:c.prov||null,pais:c.pais||null,marca:c.marca||null});
 const cliFrom=r=>({id:r.id,n:r.nombre,nif:r.nif||"—",m:r.email||"—",p:r.contacto||"—",tel:r.telefono||"",h:r.holded_id||null,rs:r.razon_social||"",dir:r.direccion||"",pob:r.poblacion||"",cp:r.cp||"",prov:r.provincia||"",pais:r.pais||"",marca:r.marca||"",origen:r.origen||""});
 function status(k){const e=$("sv");e.classList.toggle("err",k==="err");e.textContent=k==="ok"?"Guardado ✓":k==="err"?"Sin guardar · reintentando":k==="off"?"Sin conexión":"Guardando…";}
