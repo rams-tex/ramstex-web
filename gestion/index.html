@@ -774,8 +774,10 @@ function move(id,st,keepOrd){
   renderAll(); if(S.open===id)openPanel(id);
   else if(st==="fuera"&&!o.tal)setTimeout(()=>{const b=document.querySelector(`.qb[data-q="${id}"]`);if(b&&S.qm==null){S.qmTal=1;openQM(id,b);}},60);
 }
-function openPanel(id){
+function openPanel(id,mode){
+  if(mode!==undefined)S.pmode=mode;else if(S.open!==id)S.pmode=null;
   const o=S.orders.find(x=>x.id===id); S.open=id; const c=cli(o.cli), n=oUds(o);
+  if(S.pmode==="fac"){facPanel(o,c);return;}
   $("p-cli").textContent=""; $("p-cli").hidden=true; $("p-tt").innerHTML=ttl(o);
   const lines=o.ln.map((l,i)=>{const p={...P(l),z:zs(l)},u=unit(l,n);
     return `<div class="box" style="margin-bottom:10px"><div class="cli"><div><b>${esc(p.n)}</b><small><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(l.pr,l.co,l)}"></i> ${esc(l.co)} · ${esc(l.corte)} · ${esc(estTxt(l))} · ${esc(p.s)}</small></div><div style="text-align:right"><b>${eur(u*uds(l))}</b><small>${uds(l)} uds × ${eur(u)}</small></div></div>
@@ -805,7 +807,26 @@ function openPanel(id){
    <div class="sec"><h4>Comentarios e historial</h4><ul class="log" id="p-log">${log}</ul><form class="com" id="p-com"><input id="p-ct" placeholder="Escribe un comentario" aria-label="Comentario"><button class="btn">Enviar</button></form></div>`;
   $("scrim").classList.add("on"); $("panel").classList.add("on"); fillImgs($("p-body")); DB.loadLog(o);
 }
-function closePanel(){S.open=null;$("scrim").classList.remove("on");$("panel").classList.remove("on");}
+/* «Ver para la factura»: solo lo que hace falta para hacer la factura en Holded */
+function cliFac(c){const dir=[c.dir,[c.cp,c.pob].filter(Boolean).join(" "),c.prov&&c.prov!==c.pob?c.prov:"",c.pais&&!/^(es|españa|espana|spain)$/i.test(c.pais)?c.pais:""].filter(Boolean).join(", ");
+  return [["Nombre fiscal",c.rs||c.n],["NIF",c.nif!=="—"?c.nif:""],["Dirección",dir],["Email",c.m!=="—"?c.m:""],["Teléfono",c.tel||""]];}
+function facPanel(o,c){
+  const F=cliFac(c),falta=F.filter(([k,v])=>!v&&(k==="NIF"||k==="Dirección")).map(([k])=>k),log=(S.log[o.id]||[]).map(([w,t,d])=>`<li><b>${esc(w)}</b> ${esc(t)} · ${esc(d)}</li>`).join("");
+  const hecha=o.st==="facturado";
+  $("p-cli").textContent="";$("p-cli").hidden=true;$("p-tt").innerHTML=ttl(o);
+  $("p-body").innerHTML=`
+   <div class="sec"><p class="note" style="margin:0">Lo que hay que poner en la factura de Holded.${hecha?" <b>Este pedido ya está facturado.</b>":""}</p></div>
+   <div class="sec"><h4 style="display:flex;align-items:center;gap:8px">Cliente<button class="btn" type="button" id="p-ccp" style="margin-left:auto;min-height:34px;padding:4px 12px;font-size:13px">Copiar</button><button class="btn" type="button" id="p-ce" style="min-height:34px;padding:4px 12px;font-size:13px">Editar datos</button></h4>
+     <div class="box fac"><table>${F.map(([k,v])=>`<tr><th style="width:120px;text-align:left">${k}</th><td style="text-align:left">${v?esc(v):`<span class="note">—</span>`}</td></tr>`).join("")}</table>
+     ${falta.length?`<p class="note" style="margin:8px 0 0;color:var(--urg)">Falta ${falta.join(" y ").toLowerCase()}: pídelo o búscalo en Holded antes de hacer la factura.</p>`:""}</div></div>
+   ${o.ln.length?"":`<div class="sec"><h4>Lo que pone el pedido</h4><div class="box" style="white-space:pre-wrap;font-size:14px">${o.nota?esc(o.nota):`<span class="note">Sin descripción.</span>`}</div><p class="note" style="margin:6px 0 0">Este pedido no tiene prendas de la web: pon las líneas como extras para que salga el total.</p></div>`}
+   ${facHTML(o)}
+   <div class="sec"><h4>Envío</h4><div class="row2"><label class="field">Unidades<input id="p-eu" type="number" min="0" inputmode="numeric" value="${o.env?o.env.u:""}" placeholder="Sin envío"></label><label class="field">Precio por unidad (€)<input id="p-ep" type="number" min="0" step="0.01" inputmode="decimal" value="${o.env&&+o.env.p?o.env.p:""}"></label></div></div>
+   <div class="sec" style="display:flex;gap:8px;flex-wrap:wrap">${hecha?"":`<button class="btn pri" type="button" id="p-fhecha">Factura hecha</button>`}<button class="btn" type="button" id="p-full">Ver el pedido completo</button></div>
+   <div class="sec"><h4>Comentarios</h4><ul class="log" id="p-log">${log}</ul><form class="com" id="p-com"><input id="p-ct" placeholder="Por ejemplo: factura F260601" aria-label="Comentario"><button class="btn">Enviar</button></form></div>`;
+  $("scrim").classList.add("on");$("panel").classList.add("on");DB.loadLog(o);
+}
+function closePanel(){S.pmode=null;S.open=null;$("scrim").classList.remove("on");$("panel").classList.remove("on");}
 $("p-x").onclick=closePanel; $("scrim").onclick=closePanel;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.qm!=null)closeQM();else if(S.add){S.add=null;renderBoard();}else closePanel();}});
 $("p-body").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-t"){e.preventDefault();e.target.blur();}});
@@ -855,6 +876,10 @@ $("p-body").addEventListener("click",e=>{const pt=e.target.closest("[data-ptag]"
     const txt=L.map(x=>`${x.c}\t${x.u}\t${x.p.toFixed(2).replace(".",",")}`).join("\n")+`\n\nBase imponible: ${eur(base)}\nIVA 21%: ${eur(r2(base*.21))}\nTotal: ${eur(r2(base*1.21))}`;
     navigator.clipboard.writeText(txt).then(()=>toast("Copiado: pégalo en la factura de Holded"),()=>toast("No se ha podido copiar"));return;}
   if(e.target.closest("#p-ce")){editCli(cli(o0.cli));return;}
+  if(e.target.closest("#p-full")){openPanel(o0.id,null);$("p-body").scrollTop=0;return;}
+  if(e.target.closest("#p-fhecha")){const id=o0.id;closePanel();move(id,"facturado");return;}
+  if(e.target.closest("#p-ccp")){const txt=cliFac(cli(o0.cli)).filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\n");
+    navigator.clipboard.writeText(txt).then(()=>toast("Datos del cliente copiados"),()=>toast("No se ha podido copiar"));return;}
   if(e.target.closest("#p-cc")){const b=$("p-ccb");b.hidden=!b.hidden;if(!b.hidden){combo($("p-cq"),$("p-cl"),(c,nuevo)=>{if(!c||c.id===o0.cli)return;o0.cli=c.id;addLog(o0,"cambió el cliente a "+c.n);renderAll();openPanel(o0.id);toast("Cliente cambiado"+(nuevo?" (nuevo)":""));});$("p-cq").focus();}return;}
   const b=e.target.closest(".sz");if(!b)return;const o=S.orders.find(x=>x.id===S.open),l=o.ln[+b.dataset.l],z=b.dataset.z;
   if(o.st==="pedir"){const v=!isBuy(l,z);setBuy(l,z,v);addLog(o,(v?"compró ":"desmarcó la compra de ")+z+" de "+P(l).n.toLowerCase());
@@ -1394,12 +1419,12 @@ function renderFac(){
   let h="";
   if(det.length)h+=`<div class="fsec"><h3>Ya facturado en Holded, falta moverlo <small>${det.length}</small></h3>${det.map(d=>`<div class="frow"><div class="fx"><b>${esc(cli(d.o.cli).n)}</b> · ${esc(d.o.t||"Sin título")}<small>Factura ${esc(d.f.doc)} del ${fecha(d.f.fecha)} · ${eur(d.f.base)} + IVA · a nombre de ${esc(d.f.cli)}</small></div><button class="btn pri" data-fsi="${d.o.id}" data-doc="${esc(d.f.doc)}">Sí, pasar a facturado</button><button class="btn" data-fno="${d.o.id}" data-doc="${esc(d.f.doc)}">No es esta</button></div>`).join("")}</div>`;
   h+=`<div class="fsec"><h3>Listo para facturar <small>${listo.length?listo.length+" · "+sum(listo)+" sin IVA":"nada pendiente"}</small></h3>${listo.length?listo.map(o=>`<div class="frow"><div class="fx">${nm(o)}</div><span class="eu">${eur(oTot(o))}</span><button class="btn" data-fver="${o.id}">Ver para la factura</button><button class="btn pri" data-fhecha="${o.id}">Factura hecha</button></div>`).join(""):'<p class="empty">Cuando un pedido pase a «Listo para facturar», aparece aquí con lo que hay que poner en la factura.</p>'}</div>`;
-  h+=`<div class="fsec"><h3>Entregados, sin confirmar <small>${ent.length?ent.length+" · "+sum(ent)+" sin IVA":""}</small><button class="btn" id="f-pasar" style="margin-left:auto" ${FACSEL.size?"":"disabled"}>${FACSEL.size?"Pasar "+FACSEL.size+" a «Listo para facturar»":"Marca los que ya se pueden facturar"}</button></h3>${ent.length?ent.map(o=>`<div class="frow"><label><input type="checkbox" data-fsel="${o.id}" ${FACSEL.has(o.id)?"checked":""}><span class="fx">${nm(o)}</span></label><span class="eu">${eur(oTot(o))}</span><button class="btn" data-fver="${o.id}">Abrir</button></div>`).join(""):'<p class="empty">No hay entregados pendientes de confirmar.</p>'}</div>`;
-  if(fse.length)h+=`<div class="fsec"><h3>Con factura hecha, aún sin entregar <small>${fse.length}</small></h3>${fse.map(o=>`<div class="frow"><div class="fx">${nm(o)}</div><span class="note">${faseN(o.st)}</span><button class="btn" data-fver="${o.id}">Abrir</button></div>`).join("")}</div>`;
+  h+=`<div class="fsec"><h3>Entregados, sin confirmar <small>${ent.length?ent.length+" · "+sum(ent)+" sin IVA":""}</small><button class="btn" id="f-pasar" style="margin-left:auto" ${FACSEL.size?"":"disabled"}>${FACSEL.size?"Pasar "+FACSEL.size+" a «Listo para facturar»":"Marca los que ya se pueden facturar"}</button></h3>${ent.length?ent.map(o=>`<div class="frow"><label><input type="checkbox" data-fsel="${o.id}" ${FACSEL.has(o.id)?"checked":""}><span class="fx">${nm(o)}</span></label><span class="eu">${eur(oTot(o))}</span><button class="btn" data-fver="${o.id}" data-full="1">Abrir</button></div>`).join(""):'<p class="empty">No hay entregados pendientes de confirmar.</p>'}</div>`;
+  if(fse.length)h+=`<div class="fsec"><h3>Con factura hecha, aún sin entregar <small>${fse.length}</small></h3>${fse.map(o=>`<div class="frow"><div class="fx">${nm(o)}</div><span class="note">${faseN(o.st)}</span><button class="btn" data-fver="${o.id}" data-full="1">Abrir</button></div>`).join("")}</div>`;
   if(VER_DETECTAR&&HOLD.err.fac)h+=`<p class="note">${HOLD.err.fac==="sin_clave"?"Cuando Holded esté conectado, aquí saldrán solos los pedidos entregados que ya tienen factura.":"No se ha podido consultar Holded ahora mismo."}</p>`;
   $("facv").innerHTML=h;}
 $("facv").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const id=+(t.dataset.fsi||t.dataset.fno||t.dataset.fver||t.dataset.fhecha||0);
-  if(t.dataset.fver)openPanel(id);
+  if(t.dataset.fver)openPanel(id,t.dataset.full?null:"fac");
   else if(t.dataset.fhecha)move(id,"facturado");
   else if(t.dataset.fsi){const o=S.orders.find(x=>x.id===id);if(o){addLog(o,"factura "+t.dataset.doc+" encontrada en Holded");move(id,"facturado");}}
   else if(t.dataset.fno){FNO[id+"|"+t.dataset.doc]=1;try{localStorage.setItem("rt-facno",JSON.stringify(FNO));}catch(x){}renderFac();}
