@@ -635,7 +635,7 @@ const eur=v=>v.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDi
 const DAY=864e5, today=new Date(); today.setHours(0,0,0,0);
 const addD=n=>new Date(today.getTime()+n*DAY).toISOString().slice(0,10);
 let TALLERES=["Bordafer","Bordats Rabassa","Cinestamp","Mabot"],TALL=[];
-const COLS=[["pedir","Pedir ropa","Falta pedir la ropa al proveedor"],["comprado","Comprado","Pedida, esperando que llegue"],["recibido","Recibido","En el taller, lista para marcar"],["fuera","En producción","Serigrafía o bordado de fuera"],["marcado","Marcado","Estampada, lista para entregar"],["entregado","Entregado","Entregado, aún sin confirmar para facturar"],["listo","Listo para facturar","Se puede hacer la factura sin preguntar"],["facturado","Entregado y facturado","Terminado · aquí salen los 10 últimos"]];
+const COLS=[["pedir","Pedir ropa","Falta pedir la ropa al proveedor"],["comprado","Comprado","Pedida, esperando que llegue"],["recibido","Recibido","En el taller, lista para marcar"],["fuera","En producción","Serigrafía o bordado de fuera"],["marcado","Marcado","Estampada, lista para entregar"],["entregado","Entregado","Entregado, aún sin confirmar para facturar"],["listo","Listo para facturar","Se puede hacer la factura sin preguntar"],["facturado","Entregado y facturado","Terminado · aquí salen los 10 últimos"],["alex","Alex","Producciones que lleva Alex aparte"]];
 const TAGS={dtf:["DTF pedido","t-dtf"],fac:["Factura hecha","t-fac"],urg:["Urgente","t-urg"],lis:["Lista para facturar","t-lis"]};
 const Q=[10,25,50,100,250];
 const SZ=["XS","S","M","L","XL","XXL","3XL"],SZ4=["XS","S","M","L","XL","XXL","3XL","4XL"];
