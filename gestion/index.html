@@ -1305,7 +1305,7 @@ async function enter(session){
   $("me-n").textContent=ME;$("nav-eq").hidden=!ADMIN;$("nav-cob").hidden=!ADMIN;$("nav-an").hidden=!ADMIN;$("pw-who").textContent=ME+" ("+MEMAIL+")";
   $("login").hidden=true;$("loading").hidden=false;
   try{await DB.load();}catch(e){console.error(e);$("loading").textContent="No se han podido cargar los pedidos. Recarga la página.";return;}
-  $("loading").hidden=true;renderAll();updArch();renderEquipo();DB.live();loadCat();loadSol().catch(e=>console.error(e));cargarHold("fac");loadTalleres();
+  $("loading").hidden=true;renderAll();updArch();renderEquipo();DB.live();loadCat();loadSol().catch(e=>console.error(e));if(VER_DETECTAR)cargarHold("fac");loadTalleres();
 }
 $("f-login").addEventListener("submit",async e=>{e.preventDefault();$("l-ok").disabled=true;$("l-err").textContent="";
   const {data,error}=await SB.auth.signInWithPassword({email:$("l-em").value.trim().toLowerCase(),password:$("l-pw").value});
@@ -1373,6 +1373,7 @@ function holdErr(e){const at=HOLD.at?`<p class="note" style="margin:8px 0 0">Com
   :`<div class="empty">No se ha podido leer Holded ahora mismo. Prueba con «Actualizar».${at}</div>`);}
 
 /* ================= Por facturar ================= */
+const VER_DETECTAR=false; // «Ya facturado en Holded, falta moverlo»: oculto a petición de Alex (16/12/2026). Poner true para volver a enseñarlo.
 const FACSEL=new Set();let FNO={};try{FNO=JSON.parse(localStorage.getItem("rt-facno")||"{}");}catch(e){}
 const GEN=new Set(["crossfit","fitness","sport","sports","club","asoc","asociacion","grupo","group","spain","espana","barcelona","studio","studios"]);
 const toks=t=>norm(String(t||"").replace(/\(.*?\)/g," ")).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3&&!GEN.has(w)&&!/^(s\.?l|s\.?a|scp|slu)$/.test(w));
@@ -1387,7 +1388,7 @@ function renderFac(){
   if(!$("facv"))return;
   const os=S.orders.filter(o=>!o.arch),listo=os.filter(o=>o.st==="listo"),ent=os.filter(o=>o.st==="entregado"),fse=os.filter(o=>o.tg.fac&&!DONE.includes(o.st));
   [...FACSEL].forEach(id=>{if(!ent.some(o=>o.id===id))FACSEL.delete(id);});
-  const det=detectar(ent.concat(listo)),n=listo.length+det.length;
+  const det=VER_DETECTAR?detectar(ent.concat(listo)):[],n=listo.length+det.length;
   $("nav-fac").innerHTML="Por facturar"+(n?"<small>"+n+"</small>":"");
   const sum=L=>eur(L.reduce((a,o)=>a+oTot(o),0)),nm=o=>`<b>${esc(cli(o.cli).n)}</b><small>${esc(o.t||"Sin título")} · ${oUds(o)} uds</small>`;
   let h="";
@@ -1395,7 +1396,7 @@ function renderFac(){
   h+=`<div class="fsec"><h3>Listo para facturar <small>${listo.length?listo.length+" · "+sum(listo)+" sin IVA":"nada pendiente"}</small></h3>${listo.length?listo.map(o=>`<div class="frow"><div class="fx">${nm(o)}</div><span class="eu">${eur(oTot(o))}</span><button class="btn" data-fver="${o.id}">Ver para la factura</button><button class="btn pri" data-fhecha="${o.id}">Factura hecha</button></div>`).join(""):'<p class="empty">Cuando un pedido pase a «Listo para facturar», aparece aquí con lo que hay que poner en la factura.</p>'}</div>`;
   h+=`<div class="fsec"><h3>Entregados, sin confirmar <small>${ent.length?ent.length+" · "+sum(ent)+" sin IVA":""}</small><button class="btn" id="f-pasar" style="margin-left:auto" ${FACSEL.size?"":"disabled"}>${FACSEL.size?"Pasar "+FACSEL.size+" a «Listo para facturar»":"Marca los que ya se pueden facturar"}</button></h3>${ent.length?ent.map(o=>`<div class="frow"><label><input type="checkbox" data-fsel="${o.id}" ${FACSEL.has(o.id)?"checked":""}><span class="fx">${nm(o)}</span></label><span class="eu">${eur(oTot(o))}</span><button class="btn" data-fver="${o.id}">Abrir</button></div>`).join(""):'<p class="empty">No hay entregados pendientes de confirmar.</p>'}</div>`;
   if(fse.length)h+=`<div class="fsec"><h3>Con factura hecha, aún sin entregar <small>${fse.length}</small></h3>${fse.map(o=>`<div class="frow"><div class="fx">${nm(o)}</div><span class="note">${faseN(o.st)}</span><button class="btn" data-fver="${o.id}">Abrir</button></div>`).join("")}</div>`;
-  if(HOLD.err.fac)h+=`<p class="note">${HOLD.err.fac==="sin_clave"?"Cuando Holded esté conectado, aquí saldrán solos los pedidos entregados que ya tienen factura.":"No se ha podido consultar Holded ahora mismo."}</p>`;
+  if(VER_DETECTAR&&HOLD.err.fac)h+=`<p class="note">${HOLD.err.fac==="sin_clave"?"Cuando Holded esté conectado, aquí saldrán solos los pedidos entregados que ya tienen factura.":"No se ha podido consultar Holded ahora mismo."}</p>`;
   $("facv").innerHTML=h;}
 $("facv").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const id=+(t.dataset.fsi||t.dataset.fno||t.dataset.fver||t.dataset.fhecha||0);
   if(t.dataset.fver)openPanel(id);
@@ -1460,7 +1461,7 @@ function renderAna(){const v=$("anv");if(!v)return;const A=HOLD.an;
 $("anv").addEventListener("change",e=>{if(e.target.id==="an-c"){ANC=e.target.checked;renderAna();}});
 $("an-ref").onclick=()=>{HOLD.an=null;delete HOLD.err.an;renderAna();cargarHold("an",true);};
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.v;
-  if(v==="cobros"){if(!HOLD.cob)cargarHold("cob");loadRecl();}if(v==="analisis"&&!HOLD.an)cargarHold("an");if(v==="facturar"&&!HOLD.fac)cargarHold("fac");if(v==="calendario")renderCal();}));
+  if(v==="cobros"){if(!HOLD.cob)cargarHold("cob");loadRecl();}if(v==="analisis"&&!HOLD.an)cargarHold("an");if(v==="facturar"&&VER_DETECTAR&&!HOLD.fac)cargarHold("fac");if(v==="calendario")renderCal();}));
 
 
 /* ---------- Talleres: lo que está fuera, taller por taller ---------- */
