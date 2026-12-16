@@ -700,6 +700,9 @@ function cardHTML(o){
 const addForm=k=>`<form class="addf" data-addf="${k}" autocomplete="off"><div class="combo"><input id="a-cli" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="a-cl" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" placeholder="Cliente" aria-label="Cliente"><ul class="cbl" id="a-cl" role="listbox" hidden></ul></div><input id="a-t" placeholder="Producción (opcional)" aria-label="Nombre de la producción"><div class="ar"><button class="btn pri">Añadir</button><button type="button" class="ax" data-addx aria-label="Cancelar">×</button><button type="button" class="more" data-addfull="${k}">Con prendas y precios</button></div></form>`;
 function talSum(os){const m={};os.forEach(o=>{const t=o.tal||"Sin asignar";m[t]=(m[t]||0)+1;});return Object.entries(m).sort((a,b)=>(a[0]==="Sin asignar")-(b[0]==="Sin asignar")||b[1]-a[1]).map(([t,n])=>`${esc(t)} ${n}`).join(" · ");}
 function renderBoard(){
+  /* mientras se arrastra un pedido no se vuelve a pintar el tablero (un cambio de otra persona lo rompía a medio arrastre); se pinta al soltar */
+  if(document.body.classList.contains("arrastrando")){S.rbPend=1;return;}
+  S.rbPend=0;
   /* se guarda dónde estaba cada columna para que, al volver a pintar, nada salte arriba del todo */
   const B=$("board"),keepX=B.scrollLeft,keepY={};B.querySelectorAll(".list").forEach(l=>keepY[l.dataset.st]=l.scrollTop);
   $("board").innerHTML=COLS.map(([k,n,h])=>{const os=S.orders.filter(o=>o.st===k&&visible(o)).sort((a,b)=>(a.ord||0)-(b.ord||0));const u=os.reduce((a,o)=>a+oUds(o),0);
@@ -709,19 +712,19 @@ function renderBoard(){
     if(l){const cr=c.getBoundingClientRect(),lr=l.getBoundingClientRect();if(cr.bottom>lr.bottom)l.scrollTop+=cr.bottom-lr.bottom+8;else if(cr.top<lr.top)l.scrollTop-=lr.top-cr.top+8;}}
   if(S.add&&$("a-cli")){combo($("a-cli"),$("a-cl"),c=>{if(c&&document.activeElement===$("a-cli"))$("a-t").focus();});enterNext(document.querySelector(".addf"),()=>finePointer.matches);if(document.activeElement?.id!=="q")$("a-cli").focus({preventScroll:true});}
   if(window.Sortable)document.querySelectorAll(".list").forEach(el=>new Sortable(el,{group:"b",animation:160,delay:200,delayOnTouchOnly:true,touchStartThreshold:6,filter:".empty,.qb,.talc",preventOnFilter:false,emptyInsertThreshold:120,swapThreshold:.6,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:false,
-    onStart:e=>{document.body.classList.add("arrastrando");dragStart(e);vibra();},onChange:()=>vibra(),onEnd:e=>{document.body.classList.remove("arrastrando");DRAG=null;S.moved=+e.item.dataset.id;const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
+    onStart:e=>{document.body.classList.add("arrastrando");dragStart(e);vibra();},onChange:()=>vibra(),onEnd:e=>{document.body.classList.remove("arrastrando");DRAG=null;S.rbPend=0;S.moved=+e.item.dataset.id;const id=+e.item.dataset.id,o=S.orders.find(x=>x.id===id);if(!o)return renderAll();const pv=e.item.previousElementSibling,nx=e.item.nextElementSibling;const po=pv&&pv.dataset.id?S.orders.find(x=>x.id===+pv.dataset.id):null,no=nx&&nx.dataset.id?S.orders.find(x=>x.id===+nx.dataset.id):null;o.ord=po&&no?((po.ord||0)+(no.ord||0))/2:po?(po.ord||0)+1:no?(no.ord||0)-1:0;if(e.from!==e.to)move(id,e.to.dataset.st,true);else renderAll();}}));
   renderKpis(); if(typeof fillImgs==="function")fillImgs($("board")); paintDots();
 }
 /* desplazamiento propio mientras se arrastra: solo el tablero (a los lados) y la columna (arriba y abajo), nunca la página */
-let DRAG=null;
+let DRAG=null;const coarse=matchMedia("(pointer:coarse)");
 /* vibración corta (Android con vibrate; iPhone con el truco del interruptor nativo de Safari) */
 const VIB=(()=>{const l=document.createElement("label");l.setAttribute("aria-hidden","true");l.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0";const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;l.append(i);document.body.append(l);return l;})();
 function vibra(){try{if(navigator.vibrate&&navigator.vibrate(8))return;VIB.click();}catch(e){}}
 function dragStart(e){const oe=e.originalEvent||{},t=oe.touches&&oe.touches[0]||oe;DRAG={x:t.clientX??-1,y:t.clientY??-1};requestAnimationFrame(dragLoop);}
 function dragLoop(){if(!DRAG)return;const {x,y}=DRAG;
-  if(x>=0){const b=$("board"),r=b.getBoundingClientRect(),movil=r.width<700,E=movil?r.width*.3:Math.min(70,r.width*.1);
-    /* en el móvil la zona que arrastra el tablero es ancha (30% de cada lado) y acelera cuanto más te acercas al borde */
-    const sp=d=>movil?Math.min(22,2+Math.ceil(d*d/(E*E)*20)):Math.min(14,Math.ceil(d/4));
+  if(x>=0){const b=$("board"),r=b.getBoundingClientRect(),movil=r.width<700,tactil=!movil&&coarse.matches,E=movil?r.width*.3:tactil?Math.min(150,r.width*.14):Math.min(70,r.width*.1);
+    /* en el móvil la zona que arrastra el tablero es ancha (30% de cada lado) y acelera cuanto más te acercas al borde; en el iPad, algo más ancha que con ratón */
+    const sp=d=>movil||tactil?Math.min(22,2+Math.ceil(d*d/(E*E)*20)):Math.min(14,Math.ceil(d/4));
     if(x<r.left+E)b.scrollLeft-=sp(r.left+E-x);else if(x>r.right-E)b.scrollLeft+=sp(x-(r.right-E));
     const el=document.elementFromPoint(x,y),col=el&&el.closest&&el.closest(".col"),l=col&&col.querySelector(".list");
     if(l){const lr=l.getBoundingClientRect(),V=50;if(y<lr.top+V)l.scrollTop-=sp(lr.top+V-y);else if(y>lr.bottom-V)l.scrollTop+=sp(y-(lr.bottom-V));}}
@@ -729,6 +732,8 @@ function dragLoop(){if(!DRAG)return;const {x,y}=DRAG;
 document.addEventListener("pointermove",e=>{if(DRAG){DRAG.x=e.clientX;DRAG.y=e.clientY;}},{passive:true});
 document.addEventListener("touchmove",e=>{if(DRAG&&e.touches[0]){DRAG.x=e.touches[0].clientX;DRAG.y=e.touches[0].clientY;}},{passive:true});
 document.addEventListener("mousemove",e=>{if(DRAG){DRAG.x=e.clientX;DRAG.y=e.clientY;}},{passive:true});
+/* por si el sistema corta un arrastre sin avisar: se suelta el bloqueo y se pinta lo pendiente */
+["touchend","touchcancel","pointerup","mouseup"].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>{if(document.body.classList.contains("arrastrando")&&!(window.Sortable&&Sortable.dragged)){document.body.classList.remove("arrastrando");DRAG=null;if(S.rbPend)renderBoard();}},500),{passive:true}));
 /* volver al tablero: botón y deslizar el dedo hacia la derecha, como en las apps del iPhone */
 $("p-back").onclick=()=>closePanel();
 {const pn=$("panel");let sx=0,sy=0,dx=0,on=false,dec=false;
