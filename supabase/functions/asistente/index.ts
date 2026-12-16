@@ -3,7 +3,8 @@
 // cada conversación en asistente_chats / asistente_mensajes para verla en la gestión. Si el cliente quiere presupuesto,
 // deja una solicitud en «Solicitudes». La clave de la IA va en el secreto ANTHROPIC_API_KEY (nunca en el código).
 // @ts-nocheck
-import { prep, buscar, buscarSinColor, colES, GENL, isM } from "./buscador.js";
+// El buscador (el mismo de la web) se publica en ramstex.com/data/asistente-buscador.js y se incluye al desplegar.
+import { prep, buscar, buscarSinColor, colES, GENL, isM } from "https://ramstex.com/data/asistente-buscador.js";
 
 const SITE = "https://ramstex.com";
 const MODEL = "claude-haiku-5-5";
@@ -16,7 +17,10 @@ const LIM_TOTAL_DIA = 2000; // mensajes de todos al día (freno de seguridad del
 // La primera regla que encaja con la búsqueda manda; después van el resto de resultados.
 const OVER = /oversize|oversized|amplia|amplio|ancha|ancho|holgad|boxy/;
 const MUJER = /mujer|chica|senora|dama|femenin/, NINO = /nino|nina|infantil|kids|junior|bebe/;
-const REGLAS = [
+// Reglas por defecto. Las que manda Ramstex están en ramstex.com/data/asistente-ajustes.json (se cambian publicando la web, sin redesplegar).
+const REGLAS_BASE = [
+  { si: /camiset/, y: /\b(deporte|deportiv|tecnic|sport|running|transpirable|dry)/, y2: MUJER, refs: ["CA0305", "CA0431", "CA0408"] }, // deporte mujer: Roly Slam, Estoril, Bahrain
+  { si: /camiset/, y: /\b(deporte|deportiv|tecnic|sport|running|transpirable|dry)/, refs: ["CA0304", "CA0430", "CA0407"] },   // deporte: Roly Slam (la mejor calidad-precio), Estoril y Bahrain (más económica)
   { si: /camiset/, y: OVER, refs: ["03806", "03807", "K3008"] },                             // camiseta oversize: Boxy de Sol's y K3008
   { si: /camiset/, y: NINO, refs: ["TSRK150", "TSRK190"] },
   { si: /camiset/, y: MUJER, refs: ["TSRLCMF", "TSRLPRM"] },
@@ -31,10 +35,10 @@ const REGLAS = [
   { si: /chaquetilla|casaca de cocina/, refs: ["04458", "04459"] },
   { si: /gorra/, refs: ["KP165"] },
 ];
-const DESTACADOS = [...new Set(REGLAS.flatMap((r) => r.refs))];
+let REGLAS = REGLAS_BASE, NOTAS = "";
 function destacadosPara(q) {
   const n = String(q).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const r = REGLAS.find((x) => x.si.test(n) && (!x.y || x.y.test(n)));
+  const r = REGLAS.find((x) => x.si.test(n) && (!x.y || x.y.test(n)) && (!x.y2 || x.y2.test(n)));
   return r ? r.refs : [];
 }
 // Lo que NO encaja según el uso del cliente (se quita de los resultados)
@@ -52,11 +56,16 @@ const TEMAS = ["fibras", "tejidos", "gramaje", "calidad", "tallas", "marcaje", "
 const FICHAS = {};
 async function cargar() {
   if (CAT && Date.now() - CAT_T < 3600e3) return;
-  const [c, p, g] = await Promise.all([
+  const [c, p, g, aj] = await Promise.all([
     fetch(SITE + "/data/catalogo.json").then((r) => r.json()),
     fetch(SITE + "/data/precios.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch(SITE + "/data/guia-textil.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+    fetch(SITE + "/data/asistente-ajustes.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
+  if (aj) {
+    try { if ((aj.reglas || []).length) REGLAS = aj.reglas.map((x) => ({ si: new RegExp(x.si), y: x.y ? new RegExp(x.y) : null, y2: x.y2 ? new RegExp(x.y2) : null, refs: x.refs || [] })); } catch (e) { console.error("ajustes", e); REGLAS = REGLAS_BASE; }
+    NOTAS = (aj.notas || []).map((n) => "- " + String(n)).join("\n");
+  }
   CAT = prep(c); PRE = p; GUIA = g || {}; CAT_T = Date.now();
   CAT.byRef = {}; CAT.items.forEach((it) => (CAT.byRef[it.r.toUpperCase()] = it));
 }
@@ -177,7 +186,7 @@ async function herramienta(name, inp, ctx) {
     const gmin = +inp.gramaje_min || 0, gmax = +inp.gramaje_max || 0;
     const malo = NO_ENCAJA[inp.uso], pega = (it) => (!malo || !malo.test(it.n + " " + (CAT.subs[it.s] || ""))) && (!gmin || (it.w || 0) >= gmin) && (!gmax || (it.w > 0 && it.w <= gmax));
     const r = buscar(q, sec).filter((x) => (!sinCap || !conCap(x.it)) && pega(x.it)), sc = buscarSinColor(q, sec).filter((ref) => (!sinCap || !conCap(CAT.byRef[ref.toUpperCase()])) && pega(CAT.byRef[ref.toUpperCase()]));
-    const fav = destacadosPara(q0).filter((ref) => sc.includes(ref)).slice(0, 4).map((ref) => { const x = r.find((y) => y.it.r === ref); return x ? { ...x, d: 1 } : { it: CAT.byRef[ref.toUpperCase()], ci: -1, d: 1, sinColor: r.length > 0 || sc.length > 0 }; }).filter((x) => x.it);
+    const fav = destacadosPara(q0 + (inp.uso === "deporte" ? " deporte" : "")).filter((ref) => sc.includes(ref)).slice(0, 4).map((ref) => { const x = r.find((y) => y.it.r === ref); return x ? { ...x, d: 1 } : { it: CAT.byRef[ref.toUpperCase()], ci: -1, d: 1, sinColor: r.length > 0 || sc.length > 0 }; }).filter((x) => x.it);
     const out = fav.concat(r.filter((x) => !fav.some((f) => f.it.r === x.it.r))).slice(0, n);
     return out.length ? { resultados: out.map((x) => ({ ...resumenItem(x.it, x.ci), destacado: x.d ? true : undefined, no_tiene_el_color_pedido: x.d && x.ci < 0 && x.sinColor && sc.length !== r.length ? true : undefined, colores_disponibles: x.d && x.ci < 0 ? x.it.k.map((k) => colES(k[0])).slice(0, 20) : undefined })) }
       : { resultados: [], nota: "Nada con esa búsqueda: prueba con otras palabras más generales (solo el producto, color y corte)." };
@@ -218,7 +227,7 @@ async function herramienta(name, inp, ctx) {
 async function claude(messages) {
   const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
     headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 700, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }], tools: TOOLS, messages }) });
+    body: JSON.stringify({ model: MODEL, max_tokens: 700, system: [{ type: "text", text: SYSTEM + (NOTAS ? "\n\nPREFERENCIAS DE RAMSTEX (mandan sobre lo anterior)\n" + NOTAS : ""), cache_control: { type: "ephemeral" } }], tools: TOOLS, messages }) });
   const j = await r.json(); if (!r.ok) throw new Error("ia " + r.status + ": " + JSON.stringify(j).slice(0, 300));
   return j;
 }

@@ -1,0 +1,135 @@
+{
+ "explicacion": "Ajustes del asistente de la web. «reglas»: según lo que se busca (texto sin acentos, en minúsculas), qué referencias salen primero y en ese orden; manda la primera regla que encaja (si = tipo de producto, y = y además dice esto, y2 = y también esto). «notas»: preferencias que el asistente sigue al hablar. Se aplican en menos de una hora tras publicar la web, sin redesplegar.",
+ "notas": [
+  "Camisetas de deporte o técnicas (equipos, gimnasios, carreras, clubes…): prioriza las de Roly, que son las que mejor calidad-precio nos dan. Primero la Slam, después la Estoril y, si buscan algo más económico, la Bahrain. Enséñalas delante de las demás y explica en una frase por qué las recomiendas."
+ ],
+ "reglas": [
+  {
+   "si": "camiset",
+   "y": "\\b(deporte|deportiv|tecnic|sport|running|transpirable|dry)",
+   "y2": "mujer|chica|senora|dama|femenin",
+   "refs": [
+    "CA0305",
+    "CA0431",
+    "CA0408"
+   ],
+   "nota": "deporte mujer: Roly Slam, Estoril, Bahrain"
+  },
+  {
+   "si": "camiset",
+   "y": "\\b(deporte|deportiv|tecnic|sport|running|transpirable|dry)",
+   "refs": [
+    "CA0304",
+    "CA0430",
+    "CA0407"
+   ],
+   "nota": "deporte: Roly Slam (la mejor calidad-precio), Estoril y Bahrain (más económica)"
+  },
+  {
+   "si": "camiset",
+   "y": "oversize|oversized|amplia|amplio|ancha|ancho|holgad|boxy",
+   "refs": [
+    "03806",
+    "03807",
+    "K3008"
+   ],
+   "nota": "camiseta oversize: Boxy de Sol's y K3008"
+  },
+  {
+   "si": "camiset",
+   "y": "nino|nina|infantil|kids|junior|bebe",
+   "refs": [
+    "TSRK150",
+    "TSRK190"
+   ]
+  },
+  {
+   "si": "camiset",
+   "y": "mujer|chica|senora|dama|femenin",
+   "refs": [
+    "TSRLCMF",
+    "TSRLPRM"
+   ]
+  },
+  {
+   "si": "camiset",
+   "refs": [
+    "TSRA150",
+    "TSRA170",
+    "TSRA190"
+   ],
+   "nota": "camiseta normal: JHK 150 (la más económica), 170, 190"
+  },
+  {
+   "si": "sudadera|hoodie|capucha",
+   "y": "oversize|oversized|amplia|amplio|ancha|ancho|holgad|boxy",
+   "refs": [
+    "SWKNGOVER"
+   ],
+   "nota": "sudadera oversize: JHK Oversize"
+  },
+  {
+   "si": "sudadera",
+   "y": "sin capucha|cuello redondo|crew",
+   "refs": [
+    "SWRA290",
+    "SWRK290"
+   ],
+   "nota": "sin capucha: JHK 290"
+  },
+  {
+   "si": "sudadera|hoodie|capucha",
+   "y": "nino|nina|infantil|kids|junior|bebe",
+   "refs": [
+    "SWRKKNG",
+    "SWRK290"
+   ]
+  },
+  {
+   "si": "sudadera|hoodie|capucha",
+   "y": "mujer|chica|senora|dama|femenin",
+   "refs": [
+    "SWULKNG"
+   ]
+  },
+  {
+   "si": "sudadera|hoodie|capucha",
+   "refs": [
+    "SWRAKNG",
+    "SWRA290"
+   ],
+   "nota": "con capucha: JHK canguro (KNG); después la 290"
+  },
+  {
+   "si": "polo",
+   "y": "mujer|chica|senora|dama|femenin",
+   "refs": [
+    "POPL200",
+    "K255"
+   ],
+   "nota": "polo mujer: JHK Regular mujer"
+  },
+  {
+   "si": "polo",
+   "refs": [
+    "PORA210",
+    "POPL200",
+    "K254"
+   ],
+   "nota": "polo: JHK Regular 210"
+  },
+  {
+   "si": "chaquetilla|casaca de cocina",
+   "refs": [
+    "04458",
+    "04459"
+   ]
+  },
+  {
+   "si": "gorra",
+   "refs": [
+    "KP165"
+   ]
+  }
+ ]
+}
