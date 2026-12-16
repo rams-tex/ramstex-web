@@ -3,8 +3,7 @@
 // cada conversación en asistente_chats / asistente_mensajes para verla en la gestión. Si el cliente quiere presupuesto,
 // deja una solicitud en «Solicitudes». La clave de la IA va en el secreto ANTHROPIC_API_KEY (nunca en el código).
 // @ts-nocheck
-// El buscador (el mismo de la web) se publica en ramstex.com/data/asistente-buscador.js y se incluye al desplegar.
-import { prep, buscar, buscarSinColor, colES, GENL, isM } from "https://ramstex.com/data/asistente-buscador.js";
+import { prep, buscar, buscarSinColor, colES, GENL, isM } from "./buscador.js";
 
 const SITE = "https://ramstex.com";
 const MODEL = "claude-haiku-5-5";
@@ -73,7 +72,7 @@ async function ficha(it) {
   if (!FICHAS[it.c]) FICHAS[it.c] = await fetch(SITE + "/data/fichas/" + it.c + ".json").then((r) => r.json()).catch(() => ({}));
   return FICHAS[it.c][it.r] || {};
 }
-function slug(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function slug(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function url(it, ci) {
   let x = slug(it.n); if (x.length > 70) x = x.slice(0, 70).replace(/-[^-]*$/, "");
   return SITE + "/producto/" + slug(it.r) + (x ? "-" + x : "") + "/" + (ci >= 0 ? "?c=" + encodeURIComponent(it.k[ci][0]) : "");
