@@ -786,7 +786,7 @@ function openPanel(id,mode){
   $("p-cli").textContent=""; $("p-cli").hidden=true; $("p-tt").innerHTML=ttl(o);
   const lines=o.ln.map((l,i)=>{const p={...P(l),z:zs(l)},u=unit(l,n);
     return `<div class="box" style="margin-bottom:10px"><div class="cli"><div><b>${esc(p.n)}</b><small><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(l.pr,l.co,l)}"></i> ${esc(l.co)} · ${esc(l.corte)} · ${esc(estTxt(l))} · ${esc(p.s)}</small></div><div style="text-align:right"><b>${eur(u*uds(l))}</b><small>${uds(l)} uds × ${eur(u)}</small></div></div>
-    ${o.st==="pedir"?`<div class="note" style="margin:10px 0 6px">Compra: toca cada talla cuando la compres</div><div class="sizes">${p.z.filter(z=>l.qs[z]).map(z=>{const k=isBuy(l,z);return `<button class="sz ${k?"buy":""}" data-l="${i}" data-z="${z}" aria-pressed="${k}"><b>${l.qs[z]}</b>${z}${k?" ✓":""}</button>`;}).join("")}</div></div>`
+    ${o.st==="pedir"?`<div class="note" style="margin:10px 0 6px">Toca cada talla: una vez al comprarla <span style="color:var(--ora);font-weight:700">(naranja)</span>, otra al recibirla <span style="color:var(--grn);font-weight:700">(verde)</span> y otra para quitarlo</div><div class="sizes">${p.z.filter(z=>l.qs[z]).map(z=>{const r=!!(l.rec&&l.rec[z]),k=isBuy(l,z);return `<button class="sz ${r?"ok":k?"buy":""}" data-l="${i}" data-z="${z}" aria-pressed="${k}" aria-label="${z}: ${r?"recibida":k?"comprada":"por comprar"}"><b>${l.qs[z]}</b>${z}${r||k?" ✓":""}</button>`;}).join("")}</div></div>`
     :`<div class="note" style="margin:10px 0 6px">Recepción: toca cada talla cuando llegue</div><div class="sizes">${p.z.filter(z=>l.qs[z]).map(z=>`<button class="sz ${l.rec[z]?"ok":""}" data-l="${i}" data-z="${z}" aria-pressed="${!!l.rec[z]}"><b>${l.qs[z]}</b>${z}${l.rec[z]?" ✓":""}</button>`).join("")}</div></div>`}`;}).join("");
   const ptags=Object.keys(TAGS).map(k=>`<button type="button" class="${TAGS[k][1]}" data-ptag="${k}" aria-pressed="${k==="urg"?(!!o.tg.urg||isUrg(o)):!!o.tg[k]}">${TAGS[k][0]}</button>`).join("");
   const autoU=!o.tg.urg&&isUrg(o);
@@ -887,8 +887,16 @@ $("p-body").addEventListener("click",e=>{const pt=e.target.closest("[data-ptag]"
     navigator.clipboard.writeText(txt).then(()=>toast("Datos del cliente copiados"),()=>toast("No se ha podido copiar"));return;}
   if(e.target.closest("#p-cc")){const b=$("p-ccb");b.hidden=!b.hidden;if(!b.hidden){combo($("p-cq"),$("p-cl"),(c,nuevo)=>{if(!c||c.id===o0.cli)return;o0.cli=c.id;addLog(o0,"cambió el cliente a "+c.n);renderAll();openPanel(o0.id);toast("Cliente cambiado"+(nuevo?" (nuevo)":""));});$("p-cq").focus();}return;}
   const b=e.target.closest(".sz");if(!b)return;const o=S.orders.find(x=>x.id===S.open),l=o.ln[+b.dataset.l],z=b.dataset.z;
-  if(o.st==="pedir"){const v=!isBuy(l,z);setBuy(l,z,v);addLog(o,(v?"compró ":"desmarcó la compra de ")+z+" de "+P(l).n.toLowerCase());
-    if(pasaComprado(o))toast("Comprado todo: pasa a «Comprado»");renderAll();openPanel(o.id);return;}
+  l.rec=l.rec||{};
+  if(o.st==="pedir"){/* en «Pedir ropa» cada toque va: blanco → comprada (naranja) → recibida (verde) → blanco */
+    const pn=P(l).n.toLowerCase();
+    if(l.rec[z]){delete l.rec[z];setBuy(l,z,false);addLog(o,"desmarcó "+z+" de "+pn);}
+    else if(isBuy(l,z)){l.rec[z]=true;addLog(o,"recibió "+z+" de "+pn);}
+    else{setBuy(l,z,true);addLog(o,"compró "+z+" de "+pn);}
+    const todo=o.ln.every(x=>zq(x).every(k=>x.rec&&x.rec[k]));
+    if(todo){o.ord=ordLlegada(o);o.st="recibido";S.moved=o.id;addLog(o,"movió a «Recibido» (toda la ropa ha llegado)");toast("Ha llegado todo: pasa a «Recibido»");}
+    else if(pasaComprado(o))toast("Comprado todo: pasa a «Comprado»");
+    renderAll();openPanel(o.id);return;}
   l.rec[z]=!l.rec[z];
   const all=o.ln.every(x=>Object.keys(x.qs).filter(k=>x.qs[k]).every(k=>x.rec[k]));
   addLog(o,(l.rec[z]?"recibió ":"desmarcó ")+z+" de "+P(l).n.toLowerCase());
