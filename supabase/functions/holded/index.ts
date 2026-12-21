@@ -1,6 +1,6 @@
 // Lectura de Holded para la gestión (ramstex.com/gestion): cobros pendientes, facturas recientes y análisis del año.
 // SOLO LECTURA: nunca crea ni cambia nada en Holded. La clave va en el secreto HOLDED_API_KEY (con permisos de lectura).
-// Solo responde a personas del equipo con sesión iniciada; cobros y análisis, solo al administrador.
+// Solo responde a personas del equipo con sesión iniciada; cobros, al administrador y a quien tenga el permiso de cobros; análisis, solo al administrador.
 // @ts-nocheck
 const SB_URL = Deno.env.get("SUPABASE_URL");
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -20,7 +20,7 @@ const r2 = (x) => Math.round(x * 100) / 100;
 const hoyISO = () => new Date().toISOString().slice(0, 10);
 const diasDesde = (d) => (d ? Math.floor((Date.parse(hoyISO()) - Date.parse(d)) / 864e5) : 0);
 const limpio = (n) => String(n || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+/g, " ").trim();
-const clave = (n) => limpio(n).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+const clave = (n) => limpio(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .replace(/\b(s\.?\s?l\.?\s?u?\.?|s\.?\s?a\.?|scp)\b/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
 // Holded tiene dos API: la v2 (Bearer) y la v1 clásica (cabecera «key»). Se prueba la v2 y, si no acepta la clave, la v1.
@@ -152,7 +152,7 @@ async function quien(req) {
   if (!u.ok) return null;
   const email = String((await u.json()).email || "").toLowerCase();
   if (!email) return null;
-  const r = await fetch(SB_URL + "/rest/v1/equipo?select=nombre,admin&email=eq." + encodeURIComponent(email), { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+  const r = await fetch(SB_URL + "/rest/v1/equipo?select=nombre,admin,cobros&email=eq." + encodeURIComponent(email), { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
   const [e] = r.ok ? await r.json() : [];
   return e || null;
 }
@@ -168,7 +168,8 @@ Deno.serve(async (req) => {
     const { action, fresh } = await req.json().catch(() => ({}));
     const fns = { cobros, facturas, analisis };
     if (!fns[action]) return res({ error: "Acción desconocida" }, 400);
-    if (action !== "facturas" && !yo.admin) return res({ error: "Solo para el administrador" }, 403);
+    if (action === "analisis" && !yo.admin) return res({ error: "Solo para el administrador" }, 403);
+    if (action === "cobros" && !yo.admin && !yo.cobros) return res({ error: "No tienes acceso a Cobros" }, 403);
     const c = CACHE.get(action);
     if (!fresh && c && Date.now() - c.t < 5 * 60e3) return res({ ...c.data, actualizado: c.t });
     const data = await fns[action]();

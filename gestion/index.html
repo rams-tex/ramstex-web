@@ -646,7 +646,7 @@ const zLbl=z=>z==="XXL"?"2XL":z;
 let PR={}, PRQ=[10,25,50,100,250];
 const CLI=[];
 let S={f:{},q:"",orders:[],log:{}};
-let ME="",MEMAIL="",ADMIN=false,EQUIPO=[];
+let ME="",MEMAIL="",ADMIN=false,COBROS=false,EQUIPO=[];
 const now=()=>new Date().toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const addLog=(o,txt)=>{const e=[ME,txt,now()];(S.log[o.id]=S.log[o.id]||[]).unshift(e);DB.log(o,txt,e);};
 const uds=l=>Object.values(l.qs).reduce((a,b)=>a+(+b||0),0);
@@ -1314,7 +1314,7 @@ async function fn(body){const {data:{session}}=await SB.auth.getSession();
   let j={};try{j=await r.json();}catch(e){}if(!r.ok||j.error)throw new Error(j.error||("Error "+r.status));return j;}
 async function loadEquipo(){const {data,error}=await SB.from("equipo").select("*").order("nombre");if(error)throw error;EQUIPO=data;WHO=data.map(x=>x.nombre);renderEquipo();}
 function renderEquipo(){if(!ADMIN)return;
-  $("equipo").innerHTML=`<tr><th>Nombre</th><th>Correo</th><th></th></tr>`+EQUIPO.map(x=>`<tr><td><b>${esc(x.nombre)}</b>${x.admin?' <span class="note">· administrador</span>':""}</td><td>${esc(x.email)}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-eqpw="${esc(x.email)}">Nueva contraseña</button>${x.email!==MEMAIL?` <button class="btn" data-eqdel="${esc(x.email)}">Quitar</button>`:""}</td></tr>`).join("");}
+  $("equipo").innerHTML=`<tr><th>Nombre</th><th>Correo</th><th></th></tr>`+EQUIPO.map(x=>`<tr><td><b>${esc(x.nombre)}</b>${x.admin?' <span class="note">· administrador</span>':x.cobros?' <span class="note">· ve Cobros</span>':""}</td><td>${esc(x.email)}</td><td style="text-align:right;white-space:nowrap"><button class="btn" data-eqpw="${esc(x.email)}">Nueva contraseña</button>${x.email!==MEMAIL?` <button class="btn" data-eqdel="${esc(x.email)}">Quitar</button>`:""}</td></tr>`).join("");}
 $("f-eq").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter||$("f-eq").querySelector("button");b.disabled=true;
   try{await fn({accion:"alta",nombre:$("e-n").value.trim(),email:$("e-m").value.trim(),password:$("e-p").value});toast(`${$("e-n").value.trim()} ya puede entrar`);$("f-eq").reset();await loadEquipo();}
   catch(err){toast(err.message);}finally{b.disabled=false;}});
@@ -1331,8 +1331,8 @@ async function enter(session){
   if(error){showLogin("No se ha podido conectar. Revisa la conexión y vuelve a probar.");return;}
   const yo=(eq||[]).find(x=>x.email===MEMAIL);
   if(!yo){await SB.auth.signOut();showLogin("Este correo no está dado de alta en el equipo. Pídeselo a Alex.");return;}
-  ME=yo.nombre;ADMIN=!!yo.admin;EQUIPO=eq;WHO=eq.map(x=>x.nombre);
-  $("me-n").textContent=ME;$("nav-eq").hidden=!ADMIN;$("nav-cob").hidden=!ADMIN;$("nav-an").hidden=!ADMIN;$("pw-who").textContent=ME+" ("+MEMAIL+")";
+  ME=yo.nombre;ADMIN=!!yo.admin;COBROS=ADMIN||!!yo.cobros;EQUIPO=eq;WHO=eq.map(x=>x.nombre);
+  $("me-n").textContent=ME;$("nav-eq").hidden=!ADMIN;$("nav-cob").hidden=!COBROS;$("nav-an").hidden=!ADMIN;$("pw-who").textContent=ME+" ("+MEMAIL+")";
   $("login").hidden=true;$("loading").hidden=false;
   try{await DB.load();}catch(e){console.error(e);$("loading").textContent="No se han podido cargar los pedidos. Recarga la página.";return;}
   $("loading").hidden=true;renderAll();updArch();renderEquipo();DB.live();loadCat();loadSol().catch(e=>console.error(e));if(VER_DETECTAR)cargarHold("fac");loadTalleres();
