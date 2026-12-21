@@ -1,70 +1,71 @@
-Productos activos: 2650 (de 2946)
-Descarga: intento 1: 200 | intento 2: 200 | archivo: 2946 productos
+Productos activos: 2880 (de 3088)
+Descarga: intento 1: 200 | intento 2: 200 | archivo: 3088 productos
 
-Ropa: 1553
-   - Camisetas: 248
-   - Chaquetas: 237
-   - Sudaderas: 197
-   - Pantalones: 169
-   - Polos: 146
-   - Camisas / Sobrecamisas: 116
-   - Bermudas / Shorts: 90
-   - Chalecos acolchados: 66
-   - Delantales: 61
+Ropa: 1622
+   - Camisetas: 269
+   - Chaquetas: 245
+   - Sudaderas: 205
+   - Pantalones: 175
+   - Polos: 148
+   - Camisas / Sobrecamisas: 119
+   - Bermudas / Shorts: 95
+   - Chalecos acolchados: 69
+   - Delantales: 60
+   - Chalecos: 43
    - Jerseys / Cárdigans: 40
-   - Chalecos: 36
-   - Tirantes: 23
+   - Tirantes: 25
    - Batas de trabajo: 21
+   - Camisetas deportiva: 17
    - Vestidos: 14
-   - Camisetas deportiva: 13
    - Túnicas: 12
    - Faldas: 11
    - Vaqueros: 10
    - Camisas / Blusas: 10
    - Petos: 10
+   - Ponchos: 9
    - Monos: 8
-   - Ponchos: 8
    - Bodys: 4
    - Bañadores: 3
-Headwear & Accesorios: 378
-   - Gorras: 204
-   - Gorros: 71
-   - Guantes: 24
+Headwear & Accesorios: 496
+   - Gorras: 300
+   - Gorros: 78
+   - Guantes: 27
    - Gorro Bobs: 19
-   - Pañuelos / Bufandas / Bragas de cuello: 15
-   - Sombreros & accesorios: 13
-   - Cascos: 12
+   - Sombreros & accesorios: 17
+   - Pañuelos / Bufandas / Bragas de cuello: 16
+   - Cascos: 15
    - Cintas Cabeza: 7
-   - Boinas: 4
-   - Bandanas: 4
+   - Bandanas: 6
+   - Boinas: 5
    - Pasamontañas: 3
-   - Sombreros bandana: 1
+   - Sombreros bandana: 2
    - Tapones: 1
-Equipaje: 366
-   - Bolsas: 337
+Equipaje: 397
+   - Bolsas: 367
    - Maletas: 13
-   - Accesorios Equipaje: 11
+   - Accesorios Equipaje: 12
    - Fundas: 4
    - Cestas: 1
-Calzado y accesorios: 85
+Calzado y accesorios: 87
    - Calzado de Seguridad: 52
-   - Zapatos Lifestyle / Ocio: 13
-   - Calzado de trabajo: 12
+   - Zapatos Lifestyle / Ocio: 14
+   - Calzado de trabajo: 13
    - Accesorios para calzado: 8
-Ropa Accesorios: 56
-   - Pañuelos: 29
+Ropa Accesorios: 59
+   - Pañuelos: 32
    - Cinturones: 12
    - Corbatas: 8
    - Rodilleras: 5
    - Cinta para cuello: 1
    - Tirantes: 1
-Ropa interior: 50
-   - Calcetines: 34
+Ropa interior: 52
+   - Calcetines: 35
    - Ropas interior: 6
    - Boxers / Caleçons: 6
    - Sujetadores Deporte: 4
-Línea de hogar: 41
-   - Baño: 28
+   - Bragas: 1
+Línea de hogar: 45
+   - Baño: 32
    - Mesa / Cocina: 9
    - Decoración: 4
 Accesorios: 36
@@ -74,8 +75,8 @@ Accesorios: 36
    - Brazaletes: 5
    - Poches d'identité: 3
    - Bandes réfléchissantes: 2
-Equipamientos deportivos: 33
-   - Accesorios deportivos: 21
+Equipamientos deportivos: 34
+   - Accesorios deportivos: 22
    - Balones y accesorios: 8
    - Equipo de inflado: 2
    - Tacos y accesorios: 1
@@ -89,7 +90,7 @@ Drinkwear: 7
    - Botellas de deporte: 4
    - Portabotellas: 3
 
-VISTAS DE COLOR: {"BACK":19038,"FACE":27246,"SIDE":16778,"FACE SIDE":3304,"undefined":34,"FLATSHOT FACE":340,"FACE CAP":358,"FLATSHOT BACK":176}
+VISTAS DE COLOR: {"BACK":20592,"FACE":28970,"SIDE":18130,"FACE SIDE":4034,"undefined":28,"FLATSHOT FACE":404,"FACE CAP":486,"FLATSHOT BACK":180}
 
 CAMPOS PRODUCTO:
   2in1 = "0"
@@ -125,7 +126,7 @@ CAMPOS PRODUCTO:
   images = [{"image_id":"634497","last_update":"2025-06-12 01:15:52.000000","rights_end":"2027-12-31-00-00-00","rights_start":"2024-11-20-00-00-00","url":"https://media.eu…
   labelType = "no_label"
   largeSizes = "1"
-  lastChange = "2026-12-14 19:08:44"
+  lastChange = "2026-12-20 13:09:14"
   lining = [{"es":""}]
   mainMaterials = []
   moreThanTenColors = "1"
@@ -171,7 +172,7 @@ CAMPOS COLOR:
   colorsPantoneTCX = ["Based on 13-4108TCX"]
   colorsRGB = []
   createdDate = "2022-04-17 13:56:35"
-  lastChange = "2026-12-13 13:16:37"
+  lastChange = "2026-12-20 13:16:37"
   packshots = {"BACK":{"image_id":"385693","last_update":"2025-09-11 05:55:15.000000","rights_end":null,"rights_start":null,"url":"https://media.europeancatalog.com/ws.php?ac…
   saleState = "active"
 CAMPOS TALLA:
