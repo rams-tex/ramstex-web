@@ -1,4 +1,4 @@
-Falk&Ross: 2215 estilos; 644 ya están en TopTex (no se suben); 0 sin foto; 1571 modelos importados, 5902 colores
+Falk&Ross: 2215 estilos; 727 ya están en TopTex (no se suben); 0 sin foto; 1488 modelos importados, 5604 colores
 
 No subidos por estar ya en TopTex:
 B&C Outerwear FG001
@@ -73,6 +73,8 @@ Bagbase BG150
 Bagbase BG153
 Bagbase BG168
 Bagbase BG186
+Bagbase BG194
+Bagbase BG197
 Bagbase BG21
 Bagbase BG23
 Bagbase BG286
@@ -91,6 +93,7 @@ Bagbase BG540
 Bagbase BG542
 Bagbase BG544
 Bagbase BG613
+Bagbase BG701
 Bagbase BG71
 Bagbase BG744
 Bagbase BG745
@@ -105,26 +108,33 @@ Bagbase BG842
 Bagbase BG853
 Bagbase BG855
 Bagbase BG873
+Bagbase BG884
 Bagbase BG901
 Beechfield B10
 Beechfield B105
+Beechfield B10b
 Beechfield B15
+Beechfield B155R
 Beechfield B159
 Beechfield B15c
 Beechfield B166R
 Beechfield B187
+Beechfield B188
 Beechfield B191R
 Beechfield B196
 Beechfield B20
 Beechfield B220R
 Beechfield B230
+Beechfield B25
 Beechfield B285
 Beechfield B310
 Beechfield B33
 Beechfield B336R
 Beechfield B337R
 Beechfield B34
+Beechfield B340A
 Beechfield B341B
+Beechfield B380
 Beechfield B383R
 Beechfield B390
 Beechfield B412
@@ -142,14 +152,18 @@ Beechfield B45
 Beechfield B450
 Beechfield B450N
 Beechfield B456
+Beechfield B470
 Beechfield B479
 Beechfield B490
+Beechfield B500
 Beechfield B501
 Beechfield B505
 Beechfield B508R
+Beechfield B530R
 Beechfield B540
 Beechfield B57
 Beechfield B58
+Beechfield B59
 Beechfield B600
 Beechfield B610
 Beechfield B610c
@@ -161,16 +175,22 @@ Beechfield B640
 Beechfield B640B
 Beechfield B641
 Beechfield B645
+Beechfield B646
 Beechfield B65
 Beechfield B653
 Beechfield B655
+Beechfield B657
+Beechfield B66
+Beechfield B660
 Beechfield B673
 Beechfield B679
 Beechfield B687
 Beechfield B694
 Beechfield B740
+Beechfield B788R
 Beechfield B790R
 Beechfield B900
+Beechfield B920
 Build Your Brand BY004
 Build Your Brand BY011
 Build Your Brand BY012
@@ -181,6 +201,7 @@ Build Your Brand BY163
 Build Your Brand BY189
 Build Your Brand BY268
 Build Your Brand BY284
+Build Your Brand BY285
 Classics 110
 Classics 6005FF
 Classics 6006
@@ -189,58 +210,116 @@ Classics 6007
 Classics 6089M
 Classics 6089M
 Classics 6089MT
+Classics 6245CM
 Classics 6363V
 Classics 6606
 Classics 6606CF
 Classics 6606RC
 Classics 6606T
+Classics RXZ2109
+Flexfit 110C
 Flexfit 110M
+Flexfit 110MRC
 Flexfit 110MT
 Flexfit 110P
+Flexfit 110PT
+Flexfit 110RA
+Flexfit 110ST
+Flexfit 110T
 Flexfit 1500KC
+Flexfit 1501KC
+Flexfit 1502RB
+Flexfit 1535TH
+Flexfit 1545K
 Flexfit 180
+Flexfit 180A
 Flexfit 180AP
 Flexfit 180M
+Flexfit 5001
 Flexfit 5003
 Flexfit 5003AB
+Flexfit 5003BD
 Flexfit 5003CB
+Flexfit 5003FB
 Flexfit 5003OC
 Flexfit 5003OE
 Flexfit 5004AH
+Flexfit 5389AP
+Flexfit 5511UP
 Flexfit 5789M
 Flexfit 6005FC
 Flexfit 6005FW
+Flexfit 6006T
+Flexfit 6089BD
 Flexfit 6089CA
+Flexfit 6089CH
+Flexfit 6089CO
 Flexfit 6089F
 Flexfit 6089MC
+Flexfit 6089MS
 Flexfit 6089OC
+Flexfit 6089VM
+Flexfit 6100NU
 Flexfit 6110NU
 Flexfit 6196
+Flexfit 6197
 Flexfit 6210
+Flexfit 6245CD
+Flexfit 6245CW
+Flexfit 6245DC
 Flexfit 6245GW
 Flexfit 6245OC
+Flexfit 6245PT
 Flexfit 6245RP
 Flexfit 6277
 Flexfit 6277
 Flexfit 6277 FV
+Flexfit 6277AS
+Flexfit 6277CA
+Flexfit 6277DC
 Flexfit 6277FM
+Flexfit 6277HM
 Flexfit 6277MC
 Flexfit 6277OC
+Flexfit 6277P
 Flexfit 6277RP
 Flexfit 6308
+Flexfit 6355
+Flexfit 6377
+Flexfit 6389
+Flexfit 6477
+Flexfit 6502
 Flexfit 6506
+Flexfit 6506CB
 Flexfit 6506T
 Flexfit 6511
+Flexfit 6511RM
 Flexfit 6533
 Flexfit 6560
+Flexfit 6584
+Flexfit 6588
 Flexfit 6606C
+Flexfit 6606CT
 Flexfit 6606MC
 Flexfit 6606RT
+Flexfit 6606TR
+Flexfit 6689M
+Flexfit 6777
 Flexfit 6778
+Flexfit 6789M
+Flexfit 6988
+Flexfit 6997
 Flexfit 7005
+Flexfit 7077RS
 Flexfit 7706
+Flexfit 7706FF
 Flexfit 7707
+Flexfit 8110
+Flexfit 8888
+Flexfit 9180
 Flexfit 9293
+Flexfit 9294
+Flexfit 9295
 Flexfit 9297
 Flexfit 9300
 Flexfit 9303
@@ -249,6 +328,7 @@ Fruit of the Loom 061362
 Fruit of the Loom 0613630
 Fruit of the Loom 062276
 Fruit of the Loom 062278
+Fruit of the Loom 0622880
 Fruit of the Loom 0622920
 Fruit of the Loom 0622940
 Fruit of the Loom 0640520
@@ -303,6 +383,7 @@ Gildan 18500B
 Gildan 18600
 Gildan 18900
 Gildan 19000
+Gildan 19500
 Gildan 2000
 Gildan 2400
 Gildan 3000
@@ -338,6 +419,8 @@ Quadra QD513
 Quadra QD610
 Quadra QD612
 Quadra QD613
+Quadra QD632
+Quadra QD633
 Quadra QD650
 Quadra QD810
 Quadra QD813
