@@ -455,6 +455,28 @@ html{background:#8a1f1a;overscroll-behavior:none}body{overscroll-behavior:none}
   .hamb{display:none!important}
 }
 @media (max-width:700px){.cala{display:block;margin-top:12px}.crow{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.crow>span:nth-child(2){grid-row:span 2}.crow .h7{display:none}.crow .mo{display:block}.crow.hd{display:none}.calnav b{min-width:120px}}
+
+/* Presupuestos */
+.plist{display:flex;flex-direction:column;gap:8px;max-width:980px}
+.prow{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.prow .px{flex:1;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:4px;min-width:0}.prow .px small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.pedit{max-width:980px;display:flex;flex-direction:column;gap:12px;background:var(--bg);color:var(--ink);border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.pbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pbar b{font-size:18px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pedit input,.pedit select,.pedit textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:42px;width:100%}
+.pedit textarea{resize:vertical;min-height:auto}
+.plines{display:flex;flex-direction:column;gap:10px}
+.pl{display:grid;grid-template-columns:120px 1fr;gap:14px;background:var(--col);border:1px solid var(--line);border-radius:14px;padding:12px}
+.pph{width:120px;height:120px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}.pph img{width:100%;height:100%;object-fit:contain}
+.plb{display:flex;flex-direction:column;gap:8px;min-width:0}
+.plh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.plh b{font-size:16px}.plh small{color:var(--mut)}.plx{margin-left:auto;display:flex;gap:6px}.plx .btn{min-height:34px;padding:4px 12px;font-size:13px}
+.plg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.pa{margin:-2px 0 0}
+.padd{display:flex;gap:8px;align-items:center}.padd .search{flex:1;max-width:none}
+.pres-res{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.pres-res button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;color:var(--ink);font:inherit}
+.pres-res img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;flex:none}.pres-res small{display:block;color:var(--mut);font-size:12px}
+@media (max-width:700px){.pedit{padding:12px;border-radius:14px}.plg{grid-template-columns:1fr 1fr}.pgrid{grid-template-columns:1fr}.pl{grid-template-columns:84px 1fr;gap:10px}.pph{width:84px;height:84px}.plx{margin-left:0;width:100%}.prow{flex-wrap:wrap}.prow .px{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -475,6 +497,7 @@ html{background:#8a1f1a;overscroll-behavior:none}body{overscroll-behavior:none}
     <button data-v="talleres" id="nav-tal">Talleres</button>
     <button data-v="calendario">Calendario</button>
     <button data-v="facturar" id="nav-fac">Por facturar</button>
+    <button data-v="presupuestos">Presupuestos</button>
     <button data-v="cobros" id="nav-cob" hidden>Cobros</button>
     <button data-v="analisis" id="nav-an" hidden>Análisis</button>
     <button data-v="solicitudes" id="nav-sol">Solicitudes</button>
@@ -516,6 +539,10 @@ html{background:#8a1f1a;overscroll-behavior:none}body{overscroll-behavior:none}
   <section class="view" id="v-facturar">
     <div class="bar"><h1>Por facturar</h1><span class="note">Lo que ya se puede facturar, lo entregado sin confirmar y lo que Holded dice que ya está facturado.</span></div>
     <div class="wrap"><div id="facv"></div></div>
+  </section>
+  <section class="view" id="v-presupuestos">
+    <div class="bar"><h1>Presupuestos</h1><span class="note">Productos de la web con foto, precio y enlace, listos para enviar en PDF.</span><button class="btn pri" id="pres-new" type="button" style="margin-left:auto">+ Nuevo presupuesto</button></div>
+    <div class="wrap"><div id="presv"></div></div>
   </section>
   <section class="view" id="v-cobros">
     <div class="bar"><h1>Cobros pendientes</h1><span class="note" id="cob-act"></span><button class="btn" id="cob-ref" style="margin-left:auto">Actualizar</button></div>
@@ -1331,6 +1358,129 @@ $("equipo").addEventListener("click",async e=>{const pw=e.target.closest("[data-
     if(del){if(!confirm("¿Quitar a "+del.dataset.eqdel+"? Ya no podrá entrar."))return;await fn({accion:"baja",email:del.dataset.eqdel});toast("Quitado del equipo");await loadEquipo();}}
   catch(err){toast(err.message);}});
 
+/* ================= Presupuestos ================= */
+// Catálogo y precios de la web (los mismos que ve el cliente), fichas para la descripción y fotos del proveedor.
+const PRS={list:[],cur:null,cat:null,pre:null,by:{},fich:{},del:null,t:null,q:""};
+const PIMG={R:"https://static.gorfactory.es/images/models/",J:"https://s3-eu-west-1.amazonaws.com/resources.jhktshirt.com/pictures/",S:"https://s7g3.scene7.com/is/image/soloinvest/"};
+function fotoUrl(st){if(!st)return "";const s=st.slice(2);
+  if(st.startsWith("R:"))return PIMG.R+s+".jpg";if(st.startsWith("J:"))return PIMG.J+s+".jpg";if(st.startsWith("S:"))return PIMG.S+s+"?wid=600";
+  if(st.startsWith("F:"))return "https://download.falk-ross.eu/ws/picture/"+s+".jpg";if(st.startsWith("T:"))return "/st/"+s.replace(/\.\w+$/,"")+".webp";
+  if(st.startsWith("K:"))return "/mk/"+s+".webp";return "https://cdn.europeancatalog.com/"+st+(st.startsWith("packshots/")?".png":".jpg")+"?w=600";}
+const pslug=s=>norm(String(s||"")).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+function prodUrl(it,ci){let x=pslug(it.n);if(x.length>70)x=x.slice(0,70).replace(/-[^-]*$/,"");const k=it.k[ci];return "https://ramstex.com/producto/"+pslug(it.r)+(x?"-"+x:"")+"/"+(k?"?c="+encodeURIComponent(k[0]):"");}
+async function presCat(){if(PRS.cat)return;
+  const [c,p]=await Promise.all([fetch("/data/catalogo.json").then(r=>r.json()),fetch("/data/precios.json").then(r=>r.json())]);
+  c.items.forEach(it=>{it._n=norm(it.r+" "+it.n+" "+(c.subs[it.s]||"")+" "+(it.v||[]).join(" "));PRS.by[it.r]=it;});PRS.cat=c;PRS.pre=p;}
+function presFicha(it){if(!PRS.fich[it.c])PRS.fich[it.c]=fetch("/data/fichas/"+it.c+".json").then(r=>r.ok?r.json():{}).catch(()=>({}));return PRS.fich[it.c].then(f=>f[it.r]||{});}
+function corto(t,n=230){t=String(t||"").replace(/\s+/g," ").trim();if(t.length<=n)return t;const c=t.slice(0,n);const i=c.lastIndexOf(". ");return i>80?c.slice(0,i+1):c.replace(/\s\S*$/,"")+"…";}
+function tecs(r){const p=PRS.pre&&PRS.pre.p[r];if(!p)return [];if(p.x)return p.x.map(t=>t[0]);return (p.tb||p.lb)?["Delante","Delante y detrás"]:["Delante"];}
+function tramo(Q,arr,q){let i=0;Q.forEach((x,k)=>{if(q>=x)i=k;});return arr[i];}
+function presAuto(l){const p=l.r&&PRS.pre&&PRS.pre.p[l.r];if(!p||!(l.q>0))return null;
+  if(p.x){const t=p.x.find(x=>x[0]===l.tec)||p.x[0];return tramo(PRS.pre.qm,t[1],l.q);}
+  const L=p.t?[p.t]:p.l;if(!L)return null;let j=0;if(p.l&&p.k&&p.k[l.ci]>=0)j=p.k[l.ci];let m=L[j];
+  if(l.tec==="Delante y detrás"){const b=p.tb||(p.lb&&p.lb[j]);if(b)m=b;}
+  return tramo(PRS.pre.q,m,l.q);}
+function mkAuto(l){if(!l.tec)return "";if(/^Delante/.test(l.tec))return "DTF a todo color "+(l.tec==="Delante y detrás"?"delante y detrás":"delante")+".";
+  return l.tec+(/Serigraf|Tampograf/.test(l.tec)?" a 1 color":"")+".";}
+const pPrecio=l=>l.p!=null&&l.p!==""?+l.p:presAuto(l);
+const eur2=v=>v==null||isNaN(v)?"—":(+v).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+async function loadPres(){const {data,error}=await SB.from("presupuestos").select("*").order("created_at",{ascending:false});if(error){console.error(error);toast("No se han podido cargar los presupuestos");return;}PRS.list=data||[];renderPres();}
+function presOpen(){if(!PRS.cur)loadPres();presCat().then(()=>{if(PRS.cur)renderPres();}).catch(e=>console.error(e));}
+function renderPres(){const box=$("presv");if(!box)return;
+  if(!PRS.cur){$("pres-new").hidden=false;
+    box.innerHTML=PRS.list.length?`<div class="plist">${PRS.list.map(p=>{const n=(p.lineas||[]).length;return `<div class="prow"><button type="button" class="px" data-popen="${p.id}"><b>${esc(p.numero)}</b> · ${esc(p.cliente||"Sin cliente")}${p.titulo?` · ${esc(p.titulo)}`:""}<small>${n} producto${n===1?"":"s"} · ${new Date(p.updated_at).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})}${p.creado_por?" · "+esc(p.creado_por):""}</small></button>
+      <button class="btn" type="button" data-ppdf="${p.id}">PDF</button><button class="btn" type="button" data-pcopy="${p.id}">Duplicar</button><button class="btn" type="button" data-pdel="${p.id}">${PRS.del===p.id?"¿Seguro? Borrar":"Borrar"}</button></div>`;}).join("")}</div>`
+      :`<div class="box" style="max-width:640px"><b>Aún no hay presupuestos.</b><p class="note" style="margin:6px 0 0">Pulsa «+ Nuevo presupuesto», busca los productos de la web y pon las cantidades: el precio, la foto y el enlace salen solos.</p></div>`;return;}
+  $("pres-new").hidden=true;const P=PRS.cur;
+  const lines=P.lineas.map((l,i)=>{const it=l.r&&PRS.by[l.r];const T=l.r?tecs(l.r):[];const au=presAuto(l);
+    const col=it?`<label class="field">Color<select data-pk="ci" data-i="${i}">${it.k.map((k,j)=>`<option value="${j}" ${j===l.ci?"selected":""}>${esc(k[0])}</option>`).join("")}</select></label>`:`<label class="field">Nombre<input data-pk="n" data-i="${i}" value="${esc(l.n)}" placeholder="Por ejemplo: camiseta full print"></label>`;
+    return `<div class="pl"><div class="pph">${l.img?`<img src="${esc(fotoUrl(l.img))}" alt="" loading="lazy">`:`<span class="note">Sin foto</span>`}</div><div class="plb">
+      <div class="plh"><b>${esc(l.n||"Producto a medida")}</b><small>${l.r?"Ref. "+esc(l.r):"A medida"}</small><span class="plx"><button type="button" class="btn" data-pmv="-1" data-i="${i}" aria-label="Subir">↑</button><button type="button" class="btn" data-pmv="1" data-i="${i}" aria-label="Bajar">↓</button><button type="button" class="btn" data-prm="${i}">Quitar</button></span></div>
+      <div class="plg">${col}<label class="field">Cantidad<input type="number" min="1" inputmode="numeric" data-pk="q" data-i="${i}" value="${l.q||""}"></label>
+      ${T.length?`<label class="field">Marcaje<select data-pk="tec" data-i="${i}">${T.map(t=>`<option ${t===l.tec?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`:""}
+      <label class="field">Precio/ud (€)<input type="number" step="0.01" min="0" inputmode="decimal" data-pk="p" data-i="${i}" value="${l.p??""}" placeholder="${au!=null?String(au).replace(".",","):"Pon el precio"}"></label></div>
+      <p class="note pa">${au!=null?(l.p!=null&&l.p!==""?`Precio de la web: ${eur2(au)} · has puesto ${eur2(l.p)}`:`Precio de la web para ${l.q} uds: ${eur2(au)}`):"Sin precio en la web: pon el precio a mano."}</p>
+      <label class="field">Marcaje (lo que sale en el presupuesto)<input data-pk="mk" data-i="${i}" value="${esc(l.mk||"")}" placeholder="Por ejemplo: grabado láser en el cuerpo"></label>
+      <label class="field">Descripción<textarea rows="2" data-pk="d" data-i="${i}">${esc(l.d||"")}</textarea></label></div></div>`;}).join("");
+  box.innerHTML=`<div class="pedit"><div class="pbar"><button class="btn" type="button" id="p-back">‹ Presupuestos</button><b>${esc(P.numero||"Nuevo presupuesto")}</b><span class="note" id="p-sv"></span><button class="btn pri" type="button" id="p-pdf" style="margin-left:auto">Ver PDF</button></div>
+    <div class="pgrid"><label class="field">Cliente (opcional)<input id="pc-cli" list="pc-dl" value="${esc(P.cliente||"")}" placeholder="Si lo dejas vacío no sale ningún cliente"></label>
+    <label class="field">Título (opcional)<input id="pc-tit" value="${esc(P.titulo||"")}" placeholder="Por ejemplo: regalos de empresa"></label></div>
+    <datalist id="pc-dl">${CLI.filter(c=>!c.tmp).map(c=>`<option value="${esc(c.n)}">`).join("")}</datalist>
+    <label class="field">Texto de presentación<textarea id="pc-nota" rows="2">${esc(P.nota||"")}</textarea></label>
+    <div class="plines">${lines||`<p class="note">Todavía no hay productos. Búscalos aquí abajo.</p>`}</div>
+    <div class="padd"><input class="search" id="pc-q" type="search" placeholder="${PRS.cat?"Buscar producto de la web: nombre o referencia":"Cargando el catálogo…"}" value="${esc(PRS.q)}" aria-label="Buscar producto" autocomplete="off"><button class="btn" type="button" id="pc-custom">+ Producto a medida</button></div>
+    <ul class="pres-res" id="pc-res"></ul></div>`;
+  presRes();}
+function presRes(){const ul=$("pc-res");if(!ul)return;const q=norm(PRS.q);if(!q||!PRS.cat){ul.innerHTML="";return;}
+  const t=q.split(/\s+/).filter(Boolean),R=q.replace(/\s/g,"");
+  const m=PRS.cat.items.filter(it=>t.every(w=>it._n.includes(w))).sort((a,b)=>((norm(b.r)===R)-(norm(a.r)===R))||((norm(b.n).startsWith(q))-(norm(a.n).startsWith(q)))||((PRS.pre.p[b.r]?1:0)-(PRS.pre.p[a.r]?1:0))).slice(0,12);
+  ul.innerHTML=m.length?m.map(it=>`<li><button type="button" data-padd="${esc(it.r)}"><img src="${esc(fotoUrl(it.k[0]&&it.k[0][3]||it.i))}" alt="" loading="lazy"><span><b>${esc(it.n)}</b><small>Ref. ${esc(it.r)}${PRS.pre.p[it.r]?"":" · sin precio en la web"}</small></span></button></li>`).join(""):`<li class="note" style="padding:8px">No hay nada con «${esc(PRS.q)}».</li>`;}
+function presSave(now){clearTimeout(PRS.t);const s=$("p-sv");if(s)s.textContent="Guardando…";PRS.t=setTimeout(presSaveYa,now?0:800);}
+async function presSaveYa(){const P=PRS.cur;if(!P)return;const c=findCli(P.cliente||"");
+  const row={numero:P.numero,cliente:P.cliente||"",cliente_id:c&&!c.tmp?c.id:null,titulo:P.titulo||"",nota:P.nota||"",lineas:P.lineas,updated_at:new Date().toISOString()};
+  let r;if(P.id)r=await SB.from("presupuestos").update(row).eq("id",P.id).select().single();else r=await SB.from("presupuestos").insert({...row,creado_por:ME}).select().single();
+  const s=$("p-sv");if(r.error){console.error(r.error);if(s)s.textContent="No se ha podido guardar";toast("No se ha podido guardar el presupuesto");return;}
+  P.id=r.data.id;const k=PRS.list.findIndex(x=>x.id===P.id);if(k>=0)PRS.list[k]=r.data;else PRS.list.unshift(r.data);if(s)s.textContent="Guardado";}
+function presNum(){const y=String(new Date().getFullYear()).slice(2);const n=Math.max(0,...PRS.list.map(p=>(p.numero.match(new RegExp("^P"+y+"-(\\d+)"))||[])[1]|0));return "P"+y+"-"+String(n+1).padStart(3,"0");}
+const NOTA0="Os pasamos el presupuesto de los productos que hemos hablado. Precios por unidad con el marcaje incluido. IVA no incluido.";
+function presEditar(p){PRS.cur=JSON.parse(JSON.stringify(p));PRS.q="";renderPres();window.scrollTo(0,0);}
+$("pres-new").onclick=()=>{PRS.cur={numero:presNum(),cliente:"",titulo:"",nota:NOTA0,lineas:[]};PRS.q="";renderPres();presCat().then(renderPres);setTimeout(()=>{const q=$("pc-q");if(q)q.focus();},50);};
+async function presAddProd(r){const it=PRS.by[r];if(!it)return;const P=PRS.cur;const last=P.lineas[P.lineas.length-1];
+  const T=tecs(r);const l={r,n:it.n,ci:0,img:(it.k[0]&&it.k[0][3])||it.i,q:last?last.q:100,tec:T[0]||"",p:null,d:"",url:prodUrl(it,0)};l.mk=mkAuto(l);
+  P.lineas.push(l);PRS.q="";renderPres();presSave();
+  const f=await presFicha(it);l.d=corto(f.d||"");renderPres();presSave();}
+$("presv").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.popen){const p=PRS.list.find(x=>x.id===+b.dataset.popen);if(p)presEditar(p);return;}
+  if(b.dataset.ppdf){const p=PRS.list.find(x=>x.id===+b.dataset.ppdf);if(p)presDoc(p);return;}
+  if(b.dataset.pcopy){const p=PRS.list.find(x=>x.id===+b.dataset.pcopy);if(!p)return;PRS.cur={...JSON.parse(JSON.stringify(p)),id:null,numero:presNum()};PRS.q="";renderPres();presSave(1);toast("Copia creada: "+PRS.cur.numero);return;}
+  if(b.dataset.pdel){const id=+b.dataset.pdel;if(PRS.del!==id){PRS.del=id;renderPres();return;}
+    const {error}=await SB.from("presupuestos").delete().eq("id",id);if(error){toast("No se ha podido borrar");return;}PRS.del=null;PRS.list=PRS.list.filter(x=>x.id!==id);renderPres();toast("Presupuesto borrado");return;}
+  if(b.id==="p-back"){await presSaveYa();PRS.cur=null;renderPres();return;}
+  if(b.id==="p-pdf"){const w=window.open("","_blank");await presSaveYa();presDoc(PRS.cur,w);return;}
+  if(b.id==="pc-custom"){PRS.cur.lineas.push({r:null,n:"",ci:0,img:"",q:(PRS.cur.lineas.at(-1)||{}).q||100,tec:"",p:null,mk:"",d:"",url:""});renderPres();presSave();return;}
+  if(b.dataset.padd){presAddProd(b.dataset.padd);return;}
+  if(b.dataset.prm!=null){PRS.cur.lineas.splice(+b.dataset.prm,1);renderPres();presSave();return;}
+  if(b.dataset.pmv){const i=+b.dataset.i,j=i+ +b.dataset.pmv,L=PRS.cur.lineas;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];renderPres();presSave();}
+});
+$("presv").addEventListener("input",e=>{const t=e.target;const P=PRS.cur;if(!P)return;
+  if(t.id==="pc-q"){PRS.q=t.value;presRes();return;}
+  if(t.id==="pc-cli"){P.cliente=t.value;presSave();return;}if(t.id==="pc-tit"){P.titulo=t.value;presSave();return;}if(t.id==="pc-nota"){P.nota=t.value;presSave();return;}
+  const k=t.dataset.pk;if(!k||t.tagName==="SELECT")return;const l=P.lineas[+t.dataset.i];
+  if(k==="q"){l.q=Math.max(0,parseInt(t.value)||0);}else if(k==="p"){l.p=t.value===""?null:+String(t.value).replace(",",".");}else{l[k]=t.value;if(k==="mk")l.mkEd=1;}
+  const pa=t.closest(".plb").querySelector(".pa"),au=presAuto(l);if(pa)pa.textContent=au!=null?(l.p!=null?`Precio de la web: ${eur2(au)} · has puesto ${eur2(l.p)}`:`Precio de la web para ${l.q} uds: ${eur2(au)}`):"Sin precio en la web: pon el precio a mano.";
+  const pin=t.closest(".plb").querySelector('[data-pk="p"]');if(pin&&au!=null)pin.placeholder=String(au).replace(".",",");
+  if(k==="n"){const h=t.closest(".plb").querySelector(".plh b");if(h)h.textContent=l.n||"Producto a medida";}
+  presSave();});
+$("presv").addEventListener("change",e=>{const t=e.target;if(t.tagName!=="SELECT"||!PRS.cur)return;const l=PRS.cur.lineas[+t.dataset.i];const k=t.dataset.pk;
+  if(k==="ci"){l.ci=+t.value;const it=PRS.by[l.r];if(it){l.img=(it.k[l.ci]&&it.k[l.ci][3])||it.i;l.url=prodUrl(it,l.ci);}}
+  if(k==="tec"){l.tec=t.value;if(!l.mkEd)l.mk=mkAuto(l);}
+  renderPres();presSave();});
+function presDoc(P,w0){const w=w0||window.open("","_blank");if(!w){toast("Deja que el navegador abra ventanas para ver el PDF");return;}
+  const L=(P.lineas||[]).filter(l=>l.n||l.r),abs=u=>u?new URL(u,location.href).href:"";
+  const fecha=new Date(P.created_at||Date.now()).toLocaleDateString("es-ES");
+  const rows=L.map(l=>{const pr=pPrecio(l);const nm=l.url?`<a href="${esc(l.url)}">${esc(l.n)}</a>`:esc(l.n);const it=l.r&&PRS.by[l.r];const col=it&&it.k[l.ci]?it.k[l.ci][0]:"";
+    return `<tr><td class="ph">${l.img?`<img src="${esc(abs(fotoUrl(l.img)))}" alt="">`:""}</td><td class="pr"><div class="nm">${nm}</div><div class="ref">${l.r?"Ref. "+esc(l.r):"Fabricación a medida"}${col?" · "+esc(col):""}</div>${l.d?`<p>${esc(l.d)}</p>`:""}${l.url?`<a class="ver" href="${esc(l.url)}">Ver en la web ↗</a>`:""}</td>
+      <td class="qt">${l.q?(+l.q).toLocaleString("es-ES")+" uds":""}</td><td class="mk">${esc(l.mk||"")}</td><td class="pz"><b>${eur2(pr)}</b><span>por unidad</span></td></tr>`;}).join("");
+  const css=`@page{size:A4;margin:13mm}*{box-sizing:border-box}body{margin:0;font-family:"Open Sans",-apple-system,"Segoe UI",sans-serif;font-size:8.8pt;color:#222;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact}a{color:#8a1a1f;text-decoration:none}
+  .tool{position:sticky;top:0;background:#8a1a1f;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px}.tool button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#8a1a1f;cursor:pointer}
+  .pg{max-width:190mm;margin:0 auto;padding:8mm 0}@media print{.tool{display:none}.pg{padding:0;max-width:none}}
+  .top{display:grid;grid-template-columns:40mm 1fr auto;gap:6mm;align-items:start}.lr{width:40mm}.emp{font-size:8pt;line-height:1.5}.emp b{color:#8a1a1f}.doc{text-align:right;font-size:8pt;line-height:1.6}.doc h1{margin:0 0 .5mm;font-size:17pt;color:#8a1a1f;letter-spacing:.02em}
+  .hero{margin:8mm 0 6mm;padding:5mm 6mm;background:#f6f4f3;border-radius:2mm}.lab{margin:0 0 1mm;color:#8a1a1f;font-weight:700;font-style:italic}.cli{font-size:12pt;font-weight:700;margin:0 0 2mm}.hero p.n{margin:0}
+  table{width:100%;border-collapse:collapse}thead th{background:#8a1a1f;color:#fff;text-align:left;font-size:7.8pt;text-transform:uppercase;letter-spacing:.04em;padding:2.4mm 3mm}thead th.r{text-align:right}
+  tbody tr{break-inside:avoid}td{border-bottom:.3mm solid #e4e0de;padding:3mm;vertical-align:top}.ph{width:40mm;padding-left:0}.ph img{width:38mm;height:38mm;object-fit:contain;display:block}
+  .nm{font-size:10.5pt;font-weight:700}.nm a{color:#222}.ref{color:#777;font-size:7.8pt;margin:.4mm 0 1.4mm}.pr p{margin:0 0 1.6mm}.ver{font-weight:700;font-size:8pt}.qt{white-space:nowrap;font-weight:600}
+  .pz{text-align:right;white-space:nowrap}.pz b{display:block;font-size:13pt}.pz span{display:block;color:#777;font-size:7.6pt}
+  .cond{margin-top:7mm;padding:4mm 6mm;background:#f6f4f3;border-radius:2mm;break-inside:avoid}.cond h3{margin:0 0 1.5mm;font-size:9.5pt;color:#8a1a1f}.cond ul{margin:0;padding-left:4.5mm}.cond li{margin-bottom:.8mm}.ct{margin:2.5mm 0 0;font-weight:600}`;
+  const tit="Presupuesto "+(P.numero||"")+(P.cliente?" - "+P.cliente:"");
+  w.document.open();w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(tit)}</title><style>${css}</style></head><body>
+  <div class="tool"><b>${esc(tit)}</b><button onclick="print()">Guardar PDF / Imprimir</button></div><div class="pg">
+  <header class="top"><img class="lr" src="${abs("logo-doc.png")}" alt="Rams 23 · Ramstex"><div class="emp"><b>RAMS 23 SOLUTIONS S.L.</b><br>B67466557 · Via Sergia 65 BIS Planta 1<br>Mataró (08302), Barcelona<br>alex@rams23.com · +34 682 368 645</div>
+  <div class="doc"><h1>PRESUPUESTO</h1><div><b>Nº</b> ${esc(P.numero||"")}</div><div><b>Fecha</b> ${fecha}</div><div><b>Validez</b> 30 días</div></div></header>
+  <section class="hero">${P.cliente?`<p class="lab">Para</p><p class="cli">${esc(P.cliente)}</p>`:""}${P.titulo?`<p class="lab">${esc(P.titulo)}</p>`:""}${P.nota?`<p class="n">${esc(P.nota)}</p>`:""}</section>
+  <table><thead><tr><th>Producto</th><th></th><th>Cantidad</th><th>Marcaje</th><th class="r">Precio</th></tr></thead><tbody>${rows}</tbody></table>
+  <section class="cond"><h3>Condiciones</h3><ul><li>Precios por unidad con el marcaje indicado incluido, para la cantidad de cada producto. IVA no incluido.</li><li>Diseño y montaje del logo gratis. Antes de producir os enviamos una simulación para aprobarla.</li><li>Plazo: unos 7 a 10 días laborables desde la aprobación del diseño (con bordado o serigrafía, unas 2 semanas).</li><li>Si queréis, os preparamos muestras antes del pedido. En la ropa se pueden mezclar tallas sin coste.</li><li>Envío a la península: 24-48 h.</li></ul>
+  <p class="ct">Cualquier cambio de color, producto o cantidad, nos lo decís y os lo ajustamos. · info@ramstex.com · WhatsApp 682 368 645</p></section></div></body></html>`);w.document.close();}
+
 /* ================= Entrar / salir ================= */
 function showLogin(msg){$("loading").hidden=true;$("login").hidden=false;$("l-err").textContent=msg||"";setTimeout(()=>$("l-em").focus(),50);}
 async function enter(session){
@@ -1355,7 +1505,7 @@ $("f-pw").addEventListener("submit",async e=>{const v=e.submitter&&e.submitter.v
   if(v==="out"){await DB.flush();await SB.auth.signOut();location.reload();return;}
   if(v!=="ok")return;e.preventDefault();const p=$("pw-n").value;if(p.length<8){$("pw-err").textContent="Tiene que tener 8 caracteres o más.";return;}
   const {error}=await SB.auth.updateUser({password:p});if(error){$("pw-err").textContent=error.message;return;}$("dlgp").close();toast("Contraseña cambiada");});
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.v==="equipo"&&ADMIN)loadEquipo().catch(()=>{});}));
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.v==="equipo"&&ADMIN)loadEquipo().catch(()=>{});if(b.dataset.v==="presupuestos")presOpen();}));
 /* ================= Calendario de entregas ================= */
 const CAL={y:today.getFullYear(),m:today.getMonth(),sel:null};
 const DONE=["entregado","listo","facturado"];
