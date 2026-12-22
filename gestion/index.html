@@ -503,6 +503,7 @@ html{background:#8a1f1a;overscroll-behavior:none}body{overscroll-behavior:none}
     <button data-v="calendario">Calendario</button>
     <button data-v="facturar" id="nav-fac">Por facturar</button>
     <button data-v="presupuestos">Presupuestos</button>
+    <button data-v="albaranes">Albaranes</button>
     <button data-v="cobros" id="nav-cob" hidden>Cobros</button>
     <button data-v="analisis" id="nav-an" hidden>Análisis</button>
     <button data-v="solicitudes" id="nav-sol">Solicitudes</button>
@@ -548,6 +549,10 @@ html{background:#8a1f1a;overscroll-behavior:none}body{overscroll-behavior:none}
   <section class="view" id="v-presupuestos">
     <div class="bar"><h1>Presupuestos</h1><span class="note">Productos de la web con foto, precio y enlace, listos para enviar en PDF.</span><button class="btn pri" id="pres-new" type="button" style="margin-left:auto">+ Nuevo presupuesto</button></div>
     <div class="wrap"><div id="presv"></div></div>
+  </section>
+  <section class="view" id="v-albaranes">
+    <div class="bar"><h1>Albaranes</h1><input class="search" id="alb-q" type="search" placeholder="Buscar por número, cliente o pedido" aria-label="Buscar albarán"><span class="note" id="alb-n"></span></div>
+    <div class="wrap"><div id="albv"></div></div>
   </section>
   <section class="view" id="v-cobros">
     <div class="bar"><h1>Cobros pendientes</h1><span class="note" id="cob-act"></span><button class="btn" id="cob-ref" style="margin-left:auto">Actualizar</button></div>
@@ -1553,6 +1558,21 @@ function albDoc(a,o,w0){const w=w0||window.open("","_blank");if(!w){toast("Deja 
   <div class="firma"><p class="lab">Recibido conforme</p><div class="fc"><div><span>Nombre</span></div><div><span>DNI</span></div><div><span>Fecha</span></div><div><span>Firma y sello</span></div></div></div>
   <footer>${val?"Albarán valorado":"Albarán sin precios"} · los importes definitivos constan en la factura</footer></section></body></html>`);w.document.close();}
 
+
+/* Listado de albaranes */
+let ALBQ="";
+function renderAlbList(){const box=$("albv");if(!box)return;const q=norm(ALBQ);
+  const all=Object.values(ALB).flat().sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""));
+  const L=all.filter(a=>{if(!q)return true;const o=S.orders.find(x=>x.id===a.pedido_id);return norm([a.numero,(a.cliente||{}).nombre,(a.cliente||{}).n,a.pedido_id,o&&o.t].join(" ")).includes(q);});
+  $("alb-n").textContent=all.length?`${L.length} de ${all.length}`:"";
+  box.innerHTML=L.length?`<div class="plist">${L.map(a=>{const o=S.orders.find(x=>x.id===a.pedido_id);const u=(a.lineas||[]).reduce((s,l)=>s+(+l.u||0),0);const C=a.cliente||{};
+    return `<div class="prow"><div class="px"><b>${esc(a.numero)}</b> · ${esc(C.nombre||C.n||"Sin cliente")}<small>${new Date(a.fecha).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})} · pedido ${a.pedido_id||"—"}${o&&o.t?" · "+esc(o.t):""} · ${u} uds · ${a.valorado?"con precios":"sin precios"}${a.creado_por?" · "+esc(a.creado_por):""}</small></div>
+    <button class="btn" type="button" data-albl="${a.id}">Ver / imprimir</button>${o?`<button class="btn" type="button" data-albp="${o.id}">Abrir pedido</button>`:""}</div>`;}).join("")}</div>`
+    :`<div class="box" style="max-width:640px"><b>${all.length?"No hay ningún albarán con esa búsqueda.":"Aún no se ha hecho ningún albarán."}</b><p class="note" style="margin:6px 0 0">Los albaranes se hacen desde cada pedido, en el apartado «Albarán», y quedan guardados aquí.</p></div>`;}
+$("alb-q").oninput=e=>{ALBQ=e.target.value;renderAlbList();};
+$("albv").addEventListener("click",e=>{const v=e.target.closest("[data-albl]");if(v){const a=Object.values(ALB).flat().find(x=>x.id===+v.dataset.albl);if(a)albDoc(a,S.orders.find(x=>x.id===a.pedido_id));return;}
+  const p=e.target.closest("[data-albp]");if(p)openPanel(+p.dataset.albp);});
+
 /* ================= Entrar / salir ================= */
 function showLogin(msg){$("loading").hidden=true;$("login").hidden=false;$("l-err").textContent=msg||"";setTimeout(()=>$("l-em").focus(),50);}
 async function enter(session){
@@ -1577,7 +1597,7 @@ $("f-pw").addEventListener("submit",async e=>{const v=e.submitter&&e.submitter.v
   if(v==="out"){await DB.flush();await SB.auth.signOut();location.reload();return;}
   if(v!=="ok")return;e.preventDefault();const p=$("pw-n").value;if(p.length<8){$("pw-err").textContent="Tiene que tener 8 caracteres o más.";return;}
   const {error}=await SB.auth.updateUser({password:p});if(error){$("pw-err").textContent=error.message;return;}$("dlgp").close();toast("Contraseña cambiada");});
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.v==="equipo"&&ADMIN)loadEquipo().catch(()=>{});if(b.dataset.v==="presupuestos")presOpen();}));
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.v==="equipo"&&ADMIN)loadEquipo().catch(()=>{});if(b.dataset.v==="presupuestos")presOpen();if(b.dataset.v==="albaranes"){renderAlbList();loadAlb().then(renderAlbList);}}));
 /* ================= Calendario de entregas ================= */
 const CAL={y:today.getFullYear(),m:today.getMonth(),sel:null};
 const DONE=["entregado","listo","facturado"];
