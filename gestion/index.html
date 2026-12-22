@@ -477,6 +477,11 @@ html{background:#8a1f1a;overscroll-behavior:none}body{overscroll-behavior:none}
 .pres-res button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;color:var(--ink);font:inherit}
 .pres-res img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;flex:none}.pres-res small{display:block;color:var(--mut);font-size:12px}
 @media (max-width:700px){.pedit{padding:12px;border-radius:14px}.plg{grid-template-columns:1fr 1fr}.pgrid{grid-template-columns:1fr}.pl{grid-template-columns:84px 1fr;gap:10px}.pph{width:84px;height:84px}.plx{margin-left:0;width:100%}.prow{flex-wrap:wrap}.prow .px{flex-basis:100%}}
+
+/* Albaranes */
+.alb{display:flex;flex-direction:column;gap:8px}.albr{display:flex;gap:10px;align-items:center;justify-content:space-between}.albr .note{display:block;font-size:13px}
+.albn{display:flex;flex-direction:column;gap:8px}.albchk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.alb .field input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
 </style>
 </head>
 <body>
@@ -835,6 +840,7 @@ function openPanel(id,mode){
      <label class="field" style="margin-bottom:10px">Observaciones<textarea class="ta" id="p-obs" placeholder="Por ejemplo: estampado delantero centrado y grande en la espalda">${esc(o.obs||"")}</textarea></label>
      <div class="row2" style="margin-bottom:12px"><label class="field">Envío · unidades<input id="p-eu" type="number" min="0" inputmode="numeric" value="${o.env?o.env.u:""}" placeholder="Sin envío"></label><label class="field">Envío · precio por unidad (€)<input id="p-ep" type="number" min="0" step="0.01" inputmode="decimal" value="${o.env&&+o.env.p?o.env.p:""}"></label></div>
      <button class="btn pri" id="p-ficha" type="button">Ver ficha de producción</button></div></div>
+   <div class="sec"><h4>Albarán</h4><div class="box alb">${albBox(o)}</div></div>
    <div class="sec"><h4>Factura</h4><div class="box"><div class="cli"><span class="note">De momento se hace a mano en Holded. El pedido ya guarda las líneas y el cliente para poder crearla con un botón más adelante.</span><button class="btn" disabled title="Más adelante">Crear factura en Holded</button></div></div></div>
    <div class="sec"><h4>Comentarios e historial</h4><ul class="log" id="p-log">${log}</ul><form class="com" id="p-com"><input id="p-ct" placeholder="Escribe un comentario" aria-label="Comentario"><button class="btn">Enviar</button></form></div>`;
   $("scrim").classList.add("on"); $("panel").classList.add("on"); fillImgs($("p-body")); DB.loadLog(o);
@@ -847,7 +853,7 @@ function facPanel(o,c){
   const hecha=o.st==="facturado";
   $("p-cli").textContent="";$("p-cli").hidden=true;$("p-tt").innerHTML=ttl(o);
   $("p-body").innerHTML=`
-   <div class="sec"><p class="note" style="margin:0">Lo que hay que poner en la factura de Holded.${hecha?" <b>Este pedido ya está facturado.</b>":""}</p></div>
+   <div class="sec"><p class="note" style="margin:0">Lo que hay que poner en la factura de Holded.${hecha?" <b>Este pedido ya está facturado.</b>":""}${(ALB[o.id]||[]).length?" Albarán: <b>"+ALB[o.id].map(a=>esc(a.numero)).join(", ")+"</b>.":""}</p></div>
    <div class="sec"><h4 style="display:flex;align-items:center;gap:8px">Cliente<button class="btn" type="button" id="p-ccp" style="margin-left:auto;min-height:34px;padding:4px 12px;font-size:13px">Copiar</button><button class="btn" type="button" id="p-ce" style="min-height:34px;padding:4px 12px;font-size:13px">Editar datos</button></h4>
      <div class="box fac"><table>${F.map(([k,v])=>`<tr><th style="width:120px;text-align:left">${k}</th><td style="text-align:left">${v?esc(v):`<span class="note">—</span>`}</td></tr>`).join("")}</table>
      ${falta.length?`<p class="note" style="margin:8px 0 0;color:var(--urg)">Falta ${falta.join(" y ").toLowerCase()}: pídelo o búscalo en Holded antes de hacer la factura.</p>`:""}</div></div>
@@ -863,6 +869,8 @@ $("p-x").onclick=closePanel; $("scrim").onclick=closePanel;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.qm!=null)closeQM();else if(S.add){S.add=null;renderBoard();}else closePanel();}});
 $("p-body").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="p-t"){e.preventDefault();e.target.blur();}});
 $("p-body").addEventListener("change",e=>{const o=S.orders.find(x=>x.id===S.open);if(!o)return;const t=e.target;
+  if(t.dataset.albm!=null){const x=(ALBM[o.id]||[])[+t.dataset.albm];if(x)x[t.dataset.albk]=t.dataset.albk==="c"?t.value.trim():t.value;return;}
+  if(t.id==="alb-val"||t.id==="alb-obs")return;
   if(t.id==="p-st")move(o.id,t.value);
   else if(t.id==="p-tal"){const v=t.value.trim();if(v===(o.tal||""))return;o.tal=v;o.tdesde=new Date().toISOString();addLog(o,v?"puso la producción en «"+v+"»":"quitó dónde está la producción");renderAll();}
   else if(t.id==="p-due"){o.due=t.value;addLog(o,"cambió la fecha de entrega");renderAll();openPanel(o.id);}
@@ -900,6 +908,12 @@ $("p-body").addEventListener("click",e=>{const pt=e.target.closest("[data-ptag]"
     if(o.tg[k])delete o.tg[k];else o.tg[k]=1;addLog(o,(o.tg[k]?"marcó «":"quitó «")+TAGS[k][0]+"»");renderAll();openPanel(o.id);return;}
   const o0=S.orders.find(x=>x.id===S.open);
   if(e.target.id==="p-ficha"){ficha(o0);return;}
+  {const ab=e.target.closest("[data-albver]");if(ab){const a=Object.values(ALB).flat().find(x=>x.id===+ab.dataset.albver);if(a)albDoc(a,o0);return;}}
+  if(e.target.id==="alb-new"){albCrear(o0);return;}
+  if(e.target.id==="alb-otro"){S.albOtro=o0.id;openPanel(o0.id);return;}
+  if(e.target.id==="alb-cancel"){S.albOtro=null;openPanel(o0.id);return;}
+  if(e.target.id==="alb-madd"){(ALBM[o0.id]=ALBM[o0.id]||[]).push({c:"",u:"",p:""});openPanel(o0.id);const r=document.querySelectorAll("[data-albk=c]");if(r.length)r[r.length-1].focus();return;}
+  {const md=e.target.closest("[data-albmdel]");if(md){(ALBM[o0.id]||[]).splice(+md.dataset.albmdel,1);openPanel(o0.id);return;}}
   const rm=e.target.closest("[data-rmimg]");if(rm){const [x]=o0.imgs.splice(+rm.dataset.rmimg,1);DB.rmImg(x);addLog(o0,"quitó una imagen del montaje");renderBoard();openPanel(o0.id);return;}
   if(e.target.closest("#p-edln")){openNew(o0.st,o0);return;}
   if(e.target.closest("#p-exadd")){o0.ext=(o0.ext||[]).concat([{c:"",u:1,p:""}]);openPanel(o0.id);const ins=$("p-body").querySelectorAll('[data-exk="c"]');ins[ins.length-1].focus();return;}
@@ -1481,6 +1495,64 @@ function presDoc(P,w0){const w=w0||window.open("","_blank");if(!w){toast("Deja q
   <section class="cond"><h3>Condiciones</h3><ul><li>Precios por unidad con el marcaje indicado incluido, para la cantidad de cada producto. IVA no incluido.</li><li>Diseño y montaje del logo gratis. Antes de producir os enviamos una simulación para aprobarla.</li><li>Plazo: unos 7 a 10 días laborables desde la aprobación del diseño (con bordado o serigrafía, unas 2 semanas).</li><li>Si queréis, os preparamos muestras antes del pedido. En la ropa se pueden mezclar tallas sin coste.</li><li>Envío a la península: 24-48 h.</li></ul>
   <p class="ct">Cualquier cambio de color, producto o cantidad, nos lo decís y os lo ajustamos. · info@ramstex.com · WhatsApp 682 368 645</p></section></div></body></html>`);w.document.close();}
 
+/* ================= Albaranes (uno por producción) ================= */
+let ALB={};const ALBM={};  // ALB: pedido -> albaranes · ALBM: líneas escritas a mano antes de crear el albarán
+async function loadAlb(){try{const {data,error}=await SB.from("albaranes").select("*").order("created_at");if(error)throw error;ALB={};(data||[]).forEach(a=>(ALB[a.pedido_id]=ALB[a.pedido_id]||[]).push(a));}catch(e){console.error(e);}}
+const ZORD=["XXS","XS","S","M","L","XL","XXL","3XL","4XL","5XL"];
+function albLineas(o){const n=oUds(o),L=[];
+  o.ln.forEach(l=>{const u=uds(l);if(!u)return;const p=P(l),qs={};const z=(l.z||(PR[l.pr]&&PR[l.pr].z)||Object.keys(l.qs));z.concat(Object.keys(l.qs)).forEach(k=>{if(+l.qs[k]&&qs[k]==null)qs[k]=+l.qs[k];});
+    L.push({c:p.n,ref:l.pr||"",col:l.co||"",est:estTxt(l),qs,u,p:unit(l,n)});});
+  (o.ext||[]).forEach(x=>{if(x.c)L.push({c:x.c,u:+x.u||1,p:+x.p||0});});
+  (ALBM[o.id]||[]).forEach(x=>{if(x.c&&+x.u)L.push({c:x.c,u:+x.u,p:x.p===""||x.p==null?null:+x.p});});
+  return L;}
+function albBox(o){const A=ALB[o.id]||[],M=ALBM[o.id]||[],auto=o.ln.some(l=>uds(l))||(o.ext||[]).some(x=>x.c);const nuevo=!A.length||S.albOtro===o.id;
+  const ex=A.map(a=>`<div class="albr"><div><b>${esc(a.numero)}</b><span class="note">${new Date(a.fecha).toLocaleDateString("es-ES")} · ${a.valorado?"con precios":"sin precios"}${a.creado_por?" · "+esc(a.creado_por):""}</span></div><button class="btn" type="button" data-albver="${a.id}">Ver / imprimir</button></div>`).join("");
+  const man=`<div class="albm">${M.map((x,i)=>`<div class="ex"><input data-albm="${i}" data-albk="c" value="${esc(x.c||"")}" placeholder="Qué se entrega (por ejemplo: sudadera negra)"><input data-albm="${i}" data-albk="u" type="number" min="0" inputmode="numeric" value="${x.u??""}" placeholder="Uds" aria-label="Unidades"><input data-albm="${i}" data-albk="p" type="number" min="0" step="0.01" inputmode="decimal" value="${x.p??""}" placeholder="€/ud" aria-label="Precio por unidad"><button type="button" data-albmdel="${i}" aria-label="Quitar línea">×</button></div>`).join("")}</div>
+    <button class="btn" type="button" id="alb-madd" style="min-height:36px;padding:4px 12px;font-size:13px">+ Añadir línea a mano</button>`;
+  return ex+(nuevo?`<div class="albn">${A.length?`<p class="note" style="margin:0">Otro albarán para este pedido (por ejemplo, una segunda entrega).</p>`:`<p class="note" style="margin:0">Para los clientes que lo piden. ${auto?"Sale con las prendas y los extras del pedido.":"Este pedido no tiene prendas: escribe lo que se entrega."}</p>`}
+    ${man}<label class="albchk"><input type="checkbox" id="alb-val"> Con precios (albarán valorado)</label>
+    <label class="field">Observaciones del albarán<input id="alb-obs" placeholder="Por ejemplo: entregado en recepción"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="alb-new">Crear albarán</button>${A.length?`<button class="btn" type="button" id="alb-cancel">Cancelar</button>`:""}</div></div>`
+    :`<button class="btn" type="button" id="alb-otro" style="margin-top:8px">+ Otro albarán</button>`);}
+function albNum(){const y=String(new Date().getFullYear()).slice(2);let n=0;Object.values(ALB).flat().forEach(a=>{const m=(a.numero||"").match(new RegExp("^AL"+y+"-(\\d+)"));if(m)n=Math.max(n,+m[1]);});return "AL"+y+"-"+String(n+1).padStart(4,"0");}
+async function albCrear(o){const L=albLineas(o);if(!L.length){toast("Añade al menos una línea con unidades");return;}
+  const w=window.open("","_blank");const c=cli(o.cli);
+  const row={numero:albNum(),pedido_id:o.id,fecha:new Date().toISOString().slice(0,10),valorado:$("alb-val").checked,obs:$("alb-obs").value.trim(),
+    cliente:{n:c.rs||c.n,nombre:c.n,datos:cliFac(c).filter(([k,v])=>v&&k!=="Nombre fiscal")},lineas:L,creado_por:ME};
+  await loadAlb();row.numero=albNum();
+  const {data,error}=await SB.from("albaranes").insert(row).select().single();
+  if(error){console.error(error);if(w)w.close();toast("No se ha podido crear el albarán");return;}
+  (ALB[o.id]=ALB[o.id]||[]).push(data);delete ALBM[o.id];S.albOtro=null;addLog(o,"hizo el albarán "+data.numero);openPanel(o.id);albDoc(data,o,w);toast("Albarán "+data.numero+" creado");}
+function albDoc(a,o,w0){const w=w0||window.open("","_blank");if(!w){toast("Deja que el navegador abra ventanas para ver el albarán");return;}
+  const L=a.lineas||[],abs=u=>new URL(u,location.href).href,e2=v=>(+v).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+  const zs=[];L.forEach(l=>Object.keys(l.qs||{}).forEach(k=>{if(!zs.includes(k))zs.push(k);}));zs.sort((x,y)=>{const i=ZORD.indexOf(x),j=ZORD.indexOf(y);return (i<0?99:i)-(j<0?99:j);});
+  const val=a.valorado,tot=L.reduce((s,l)=>s+(+l.u||0),0),base=L.reduce((s,l)=>s+(l.p!=null?l.p*l.u:0),0);
+  const rows=L.map(l=>`<tr><td><b>${esc(l.c)}</b>${l.ref||l.col||l.est?`<span class="ref">${[l.ref&&"Ref. "+esc(l.ref),l.col&&esc(l.col),l.est&&"estampado "+esc(l.est)].filter(Boolean).join(" · ")}</span>`:""}</td>${zs.map(z=>`<td class="t">${l.qs&&l.qs[z]?l.qs[z]:""}</td>`).join("")}<td class="n b">${l.u}</td>${val?`<td class="n">${l.p!=null?e2(l.p):""}</td><td class="n">${l.p!=null?e2(l.p*l.u):""}</td>`:""}</tr>`).join("");
+  const C=a.cliente||{},dat=(C.datos||[]).map(([k,v])=>esc(v)).join("<br>"),dir=(C.datos||[]).find(([k])=>k==="Dirección");
+  const pedido=o?`${o.id}${o.t?" · "+esc(o.t):""}`:(a.pedido_id||"");
+  const css=`@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Open Sans",-apple-system,"Segoe UI",sans-serif;font-size:9.5pt;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#eee}
+  .tool{position:sticky;top:0;z-index:2;background:#8a1a1f;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px}.tool button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#8a1a1f;cursor:pointer}
+  .pg{width:210mm;min-height:297mm;margin:10px auto;background:#fff;padding:16mm 16mm 40mm;position:relative}@media print{body{background:#fff}.tool{display:none}.pg{margin:0;height:297mm}}
+  header{display:grid;grid-template-columns:44mm 1fr auto;gap:6mm;align-items:start}header img{width:44mm}.emp{font-size:8.5pt;line-height:1.45}.emp b{color:#8a1a1f}.doc{text-align:right;font-size:8.5pt;line-height:1.6}.doc h1{margin:0 0 1mm;font-size:17pt;color:#8a1a1f;letter-spacing:.02em}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin:12mm 0 8mm;line-height:1.5}.lab{margin:0 0 1mm;color:#8a1a1f;font-weight:700;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:9pt}thead th{background:#8a1a1f;color:#fff;font-weight:700;text-align:left;padding:2.6mm 3mm;font-size:8.5pt;text-transform:uppercase;letter-spacing:.03em}
+  td{padding:2.4mm 3mm;border-bottom:.3mm solid #e6e6e6;vertical-align:top}tbody tr:nth-child(odd) td{background:#f6f6f6}.ref{display:block;color:#666;font-size:8pt;margin-top:.6mm}.t{text-align:center;width:11mm}.n{text-align:right;white-space:nowrap}.b{font-weight:700}tfoot td{font-weight:700;background:#ececec;border:0}
+  .tot{margin:5mm 0 0 auto;width:72mm;background:#ececec;padding:3mm 4mm}.tot div{display:flex;justify-content:space-between;padding:1mm 0}.tot span{font-weight:700;text-transform:uppercase;font-size:8.5pt}.tot .g{border-top:.3mm solid #ccc;margin-top:1mm;padding-top:2mm}
+  .obs{margin-top:9mm}.obs p{margin:0}.firma{position:absolute;left:16mm;right:16mm;bottom:22mm}.fc{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.6fr;gap:4mm}.fc div{border-bottom:.3mm solid #999;height:16mm;position:relative}.fc span{position:absolute;bottom:-5mm;left:0;font-size:8pt;color:#777}
+  footer{position:absolute;left:16mm;right:16mm;bottom:8mm;font-size:7.5pt;color:#999;text-align:right}`;
+  const tit="Albarán "+a.numero+(C.nombre?" - "+C.nombre:"");
+  w.document.open();w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(tit)}</title><style>${css}</style></head><body>
+  <div class="tool"><b>${esc(tit)}</b><button onclick="print()">Guardar PDF / Imprimir</button></div><section class="pg">
+  <header><img src="${abs("logo-doc.png")}" alt="Rams 23 · Ramstex"><div class="emp"><b>RAMS 23 SOLUTIONS S.L.</b><br>B67466557<br>Via Sergia 65 BIS Planta 1<br>Mataró (08302), Barcelona, España<br>alex@rams23.com<br>+34 682 368 645</div>
+  <div class="doc"><h1>ALBARÁN</h1><div># ${esc(a.numero)}</div><div><b>Fecha</b> ${new Date(a.fecha).toLocaleDateString("es-ES")}</div><div><b>Pedido</b> ${pedido}</div></div></header>
+  <div class="dos"><div><p class="lab">Cliente</p><b>${esc(C.n||"")}</b><br>${dat}</div>${dir?`<div><p class="lab">Entregar en</p>${esc(dir[1])}</div>`:"<div></div>"}</div>
+  <table><thead><tr><th>Concepto</th>${zs.map(z=>`<th class="t">${esc(z)}</th>`).join("")}<th class="n">Uds.</th>${val?'<th class="n">Precio</th><th class="n">Importe</th>':""}</tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td>Total unidades</td>${zs.map(z=>`<td class="t">${L.reduce((s,l)=>s+((l.qs||{})[z]||0),0)||""}</td>`).join("")}<td class="n b">${tot}</td>${val?"<td></td><td></td>":""}</tr></tfoot></table>
+  ${val?`<div class="tot"><div><span>Base imponible</span><b>${e2(base)}</b></div><div><span>IVA 21%</span><b>${e2(base*.21)}</b></div><div class="g"><span>Total</span><b>${e2(base*1.21)}</b></div></div>`:""}
+  ${a.obs?`<div class="obs"><p class="lab">Observaciones</p><p>${esc(a.obs)}</p></div>`:""}
+  <div class="firma"><p class="lab">Recibido conforme</p><div class="fc"><div><span>Nombre</span></div><div><span>DNI</span></div><div><span>Fecha</span></div><div><span>Firma y sello</span></div></div></div>
+  <footer>${val?"Albarán valorado":"Albarán sin precios"} · los importes definitivos constan en la factura</footer></section></body></html>`);w.document.close();}
+
 /* ================= Entrar / salir ================= */
 function showLogin(msg){$("loading").hidden=true;$("login").hidden=false;$("l-err").textContent=msg||"";setTimeout(()=>$("l-em").focus(),50);}
 async function enter(session){
@@ -1493,7 +1565,7 @@ async function enter(session){
   $("me-n").textContent=ME;$("nav-eq").hidden=!ADMIN;$("nav-cob").hidden=!COBROS;$("nav-an").hidden=!ADMIN;$("pw-who").textContent=ME+" ("+MEMAIL+")";
   $("login").hidden=true;$("loading").hidden=false;
   try{await DB.load();}catch(e){console.error(e);$("loading").textContent="No se han podido cargar los pedidos. Recarga la página.";return;}
-  $("loading").hidden=true;renderAll();updArch();renderEquipo();DB.live();loadCat();loadSol().catch(e=>console.error(e));if(VER_DETECTAR)cargarHold("fac");loadTalleres();
+  $("loading").hidden=true;renderAll();updArch();renderEquipo();DB.live();loadCat();loadSol().catch(e=>console.error(e));if(VER_DETECTAR)cargarHold("fac");loadTalleres();loadAlb();
 }
 $("f-login").addEventListener("submit",async e=>{e.preventDefault();$("l-ok").disabled=true;$("l-err").textContent="";
   const {data,error}=await SB.auth.signInWithPassword({email:$("l-em").value.trim().toLowerCase(),password:$("l-pw").value});
