@@ -1,5 +1,5 @@
 Makito: 4260 productos, 11365 colores, 18392 variantes en la API · fotos distintas: 13150
-Descartados: {"ropa (no se importa)":271,"sin variantes":13}
+Descartados: {"ropa (no se importa)":271,"sin variantes":1}
 Por categoría (productos / colores):
   m-bol: 570 / 1738
   m-dep: 288 / 720
