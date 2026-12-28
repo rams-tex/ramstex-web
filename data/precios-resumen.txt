@@ -1,9 +1,9 @@
-Precios 2026-12-27: 9232 productos con precio de 5134 en 9 categorías
+Precios 2026-12-28: 9233 productos con precio de 5131 en 9 categorías
 Merch: 4229/4255 (sin tarifa del artículo: 0, sin técnica con precio: 26)
 JHK: 221/221
-TopTex: 2490/2490 (tarifa: 74831 filas)
+TopTex: 2490/2490 (tarifa: 74832 filas)
 Roly (tarifa Excel): 226
-Roly: 24/112 con precio (hoy leídos 1, 6 cortes por límite)
+Roly: 25/109 con precio (hoy leídos 1, 6 cortes por límite)
 Sol's: 463/489 (227 colores con precio especial)
 Stanley/Stella: 154/158
 Falk&Ross: 1438/1438
