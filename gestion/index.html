@@ -172,6 +172,7 @@ body:not(:has(#v-tablero.on)) .zb{display:none}
 .tt .sep,h3 .sep,.qt .sep{color:var(--mut);font-weight:400;margin:0 .05em}
 .card .uds{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap;flex:none}
 .card .ln{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.refp{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--col);color:var(--ink);font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;vertical-align:2px;cursor:pointer;white-space:nowrap;transition:transform .12s ease,border-color .15s ease}.refp:active{transform:scale(.96)}@media (hover:hover){.refp:hover{border-color:var(--mut)}}
 .sw{width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.15);flex:none}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
@@ -691,6 +692,9 @@ const oUds=o=>o.ln.reduce((a,l)=>a+uds(l),0);
 const tier=n=>{let i=0;Q.forEach((q,k)=>{if(n>=q)i=k;});return i;};
 const P=l=>{const p=PR[l.pr]||{};return {n:l.pn||p.n||l.pr||"Prenda",s:l.ps||p.s||"—",p1:l.p1||p.p1,p2:l.p2||p.p2||l.p1||p.p1};};
 const unit=(l,n)=>{if(l.pu>0)return l.pu;const p=P(l);const a=(l.est==2?p.p2:p.p1);return a?a[tier(n)]:0;};
+/* referencia del proveedor (la de su web/tarifa) para buscarla rápido al hacer el pedido; Makito sin el prefijo MK */
+const refProv=l=>{const r=l&&l.pr||"";if(!r)return "";const s=(PR[r]||{}).s||l.ps||"";return s==="Makito"&&/^MK/.test(r)?r.slice(2):r;};
+const refBtn=l=>{const r=refProv(l);return r?`<button type="button" class="refp" data-cpref="${esc(r)}" title="Copiar referencia" aria-label="Referencia ${esc(r)}, toca para copiar">${esc(r)}</button>`:"";};
 const estTxt=l=>l.est==2?"delante y detrás":l.est=="o"?(l.estTxt||"otros"):"delante";
 const oPren=o=>{const n=oUds(o);return o.ln.reduce((a,l)=>a+unit(l,n)*uds(l),0);};
 const oEnv=o=>o.env?(+o.env.u||0)*(+o.env.p||0):0;
@@ -822,7 +826,7 @@ function openPanel(id,mode){
   if(S.pmode==="fac"){facPanel(o,c);return;}
   $("p-cli").textContent=""; $("p-cli").hidden=true; $("p-tt").innerHTML=ttl(o);
   const lines=o.ln.map((l,i)=>{const p={...P(l),z:zs(l)},u=unit(l,n);
-    return `<div class="box" style="margin-bottom:10px"><div class="cli"><div><b>${esc(p.n)}</b><small><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(l.pr,l.co,l)}"></i> ${esc(l.co)} · ${esc(l.corte)} · ${esc(estTxt(l))} · ${esc(p.s)}</small></div><div style="text-align:right"><b>${eur(u*uds(l))}</b><small>${uds(l)} uds × ${eur(u)}</small></div></div>
+    return `<div class="box" style="margin-bottom:10px"><div class="cli"><div style="flex:1 1 0;min-width:min(60%,260px)"><b>${esc(p.n)}</b>${refBtn(l)}<small><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(l.pr,l.co,l)}"></i> ${esc(l.co)} · ${esc(l.corte)} · ${esc(estTxt(l))} · ${esc(p.s)}</small></div><div style="text-align:right"><b>${eur(u*uds(l))}</b><small>${uds(l)} uds × ${eur(u)}</small></div></div>
     ${o.st==="pedir"?`<div class="note" style="margin:10px 0 6px">Toca cada talla: una vez al comprarla <span style="color:var(--ora);font-weight:700">(naranja)</span>, otra al recibirla <span style="color:var(--grn);font-weight:700">(verde)</span> y otra para quitarlo</div><div class="sizes">${p.z.filter(z=>l.qs[z]).map(z=>{const r=!!(l.rec&&l.rec[z]),k=isBuy(l,z);return `<button class="sz ${r?"ok":k?"buy":""}" data-l="${i}" data-z="${z}" aria-pressed="${k}" aria-label="${z}: ${r?"recibida":k?"comprada":"por comprar"}"><b>${l.qs[z]}</b>${z}${r||k?" ✓":""}</button>`;}).join("")}</div></div>`
     :`<div class="note" style="margin:10px 0 6px">Recepción: toca cada talla cuando llegue</div><div class="sizes">${p.z.filter(z=>l.qs[z]).map(z=>`<button class="sz ${l.rec[z]?"ok":""}" data-l="${i}" data-z="${z}" aria-pressed="${!!l.rec[z]}"><b>${l.qs[z]}</b>${z}${l.rec[z]?" ✓":""}</button>`).join("")}</div></div>`}`;}).join("");
   const ptags=Object.keys(TAGS).map(k=>`<button type="button" class="${TAGS[k][1]}" data-ptag="${k}" aria-pressed="${k==="urg"?(!!o.tg.urg||isUrg(o)):!!o.tg[k]}">${TAGS[k][0]}</button>`).join("");
@@ -1036,7 +1040,7 @@ function renderCompras(){
   const sups=Object.keys(g);S.sups=sups;
   $("compras").innerHTML=sups.length?sups.map(s=>{const it=Object.values(g[s]),ids=[...new Set(it.flatMap(x=>[...x.os]))];
     return `<div class="box sup"><h3>${esc(s)}</h3><div class="note">${ids.length} pedido${ids.length>1?"s":""}: ${ids.map(i=>{const o=S.orders.find(o=>o.id===i);return esc(cli(o.cli).n+(o.t?" · "+o.t:""));}).join(", ")}</div><div class="scroll"><table><tr><th>Prenda</th>${(it.ZC=zsAll(it.map(x=>({...x.l,qs:x.qs})))).map(z=>`<th>${esc(zLbl(z))}</th>`).join("")}<th>Total</th>${ADMIN?"<th>Coste/ud</th><th>Coste</th>":""}</tr>${it.map(x=>{const n=Object.values(x.qs).reduce((a,b)=>a+(+b||0),0),c=ADMIN?costeDe(x.pr,x.co):null;if(c)it.CT=(it.CT||0)+c.v*n;else if(ADMIN)it.SC=(it.SC||0)+1;
-      return `<tr><td><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(x.pr,x.co,x.l)}"></i> ${esc(P(x.l).n)} ${esc(x.co.toLowerCase())}</td>${it.ZC.map(z=>`<td>${x.qs[z]||""}</td>`).join("")}<td><b>${n}</b></td>${ADMIN?`<td>${c?(c.aprox?"≈ ":"")+eur(c.v):"—"}</td><td>${c?eur(c.v*n):"—"}</td>`:""}</tr>`;}).join("")}</table></div>
+      return `<tr><td><i class="sw" style="display:inline-block;vertical-align:-1px;background:${color(x.pr,x.co,x.l)}"></i> ${esc(P(x.l).n)} ${esc(x.co.toLowerCase())}${refBtn(x.l)}</td>${it.ZC.map(z=>`<td>${x.qs[z]||""}</td>`).join("")}<td><b>${n}</b></td>${ADMIN?`<td>${c?(c.aprox?"≈ ":"")+eur(c.v):"—"}</td><td>${c?eur(c.v*n):"—"}</td>`:""}</tr>`;}).join("")}</table></div>
      ${ADMIN&&(it.CT||it.SC)?`<div class="costet"><span>Coste del pedido a ${esc(s)} <span class="note">(sin IVA ni portes${COSTF?", tarifa del "+COSTF:""})</span></span><b>${eur(it.CT||0)}</b></div>${it.SC?`<div class="note" style="text-align:right">${it.SC} prenda${it.SC>1?"s":""} sin coste conocido (no está en la tarifa o es una prenda propia).</div>`:""}`:""}
      <div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn pri" data-buy="${sups.indexOf(s)}">Marcar como pedido a ${esc(s)}</button></div></div>`;}).join("")
    +(sinL.length?`<div class="box sup"><h3>Sin prendas enlazadas</h3><div class="note">Pedidos sin prendas del catálogo: ábrelos desde Producción para ver qué hay que pedir.</div><ul class="log">${sinL.map(o=>`<li><b>${esc(cli(o.cli).n)}</b>${o.t?" · "+esc(o.t):""}</li>`).join("")}</ul></div>`:"")
@@ -1858,6 +1862,8 @@ $("ch-pr").onclick=()=>{SOL.pr=!SOL.pr;$("ch-pr").setAttribute("aria-pressed",SO
 (async()=>{const {data:{session}}=await SB.auth.getSession();if(session)enter(session);else showLogin();})();
 
 }
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cpref]");if(!b)return;e.stopPropagation();const r=b.dataset.cpref;
+  (navigator.clipboard?navigator.clipboard.writeText(r):Promise.reject()).then(()=>toast("Referencia "+r+" copiada"),()=>prompt("Copia la referencia:",r));},true);
 </script>
 </body>
 </html>
