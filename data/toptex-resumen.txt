@@ -1,5 +1,5 @@
-Productos activos: 2880 (de 3088)
-Descarga: intento 1: 200 | intento 2: 200 | archivo: 3088 productos
+Productos activos: 2880 (de 3087)
+Descarga: intento 1: 200 | intento 2: 200 | archivo: 3087 productos
 
 Ropa: 1622
    - Camisetas: 269
@@ -90,7 +90,7 @@ Drinkwear: 7
    - Botellas de deporte: 4
    - Portabotellas: 3
 
-VISTAS DE COLOR: {"BACK":20592,"FACE":28970,"SIDE":18130,"FACE SIDE":4034,"undefined":28,"FLATSHOT FACE":404,"FACE CAP":486,"FLATSHOT BACK":180}
+VISTAS DE COLOR: {"BACK":20578,"FACE":28956,"SIDE":18118,"FACE SIDE":4030,"undefined":28,"FLATSHOT FACE":404,"FACE CAP":484,"FLATSHOT BACK":180}
 
 CAMPOS PRODUCTO:
   2in1 = "0"
@@ -123,10 +123,10 @@ CAMPOS PRODUCTO:
   gender = [{"es":"Hombre"}]
   hiVizStandards = [""]
   hood = "Oui"
-  images = [{"image_id":"634497","last_update":"2025-06-12 01:15:52.000000","rights_end":"2027-12-31-00-00-00","rights_start":"2024-11-20-00-00-00","url":"https://media.eu…
+  images = [{"image_id":"829913","last_update":"2026-12-21 21:13:52.000000","rights_end":"2029-12-31-00-00-00","rights_start":"2026-09-01-00-00-00","url":"https://media.eu…
   labelType = "no_label"
   largeSizes = "1"
-  lastChange = "2026-12-20 13:09:14"
+  lastChange = "2026-12-27 13:07:43"
   lining = [{"es":""}]
   mainMaterials = []
   moreThanTenColors = "1"
@@ -172,7 +172,7 @@ CAMPOS COLOR:
   colorsPantoneTCX = ["Based on 13-4108TCX"]
   colorsRGB = []
   createdDate = "2022-04-17 13:56:35"
-  lastChange = "2026-12-20 13:16:37"
+  lastChange = "2026-12-27 13:16:28"
   packshots = {"BACK":{"image_id":"385693","last_update":"2025-09-11 05:55:15.000000","rights_end":null,"rights_start":null,"url":"https://media.europeancatalog.com/ws.php?ac…
   saleState = "active"
 CAMPOS TALLA:
@@ -192,7 +192,7 @@ CAMPOS TALLA:
   createdDate = "2022-04-17 13:41:06"
   crotchSizeCm = ""
   crotchSizeInch = ""
-  customsCode = "61102099"
+  customsCode = "61102091"
   customsWeight = "0,516 kg"
   diameter = ""
   dimensions = ""
